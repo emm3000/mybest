@@ -59,13 +59,9 @@ fun HistoryScreen(
             Box {
                 DayDetailContent(
                     detail = detail,
-                    callbacks = DayDetailCallbacks(
-                        onClose = { viewModel.onIntent(HistoryIntent.OnDateDismiss) },
-                        onDeleteWeight = { viewModel.onIntent(HistoryIntent.OnDeleteWeight(detail.date)) },
-                        onDeletePhoto = { viewModel.onIntent(HistoryIntent.OnDeletePhoto(it)) },
-                        onReplacePhoto = onReplacePhoto,
-                        onSeePhotosClick = onSeePhotosClick,
-                    ),
+                    onIntent = viewModel::onIntent,
+                    onReplacePhoto = onReplacePhoto,
+                    onSeePhotosClick = onSeePhotosClick,
                 )
                 HSnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
             }
