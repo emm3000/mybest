@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import com.emm.mybest.core.datetime.YearMonthValue
 import com.emm.mybest.features.history.presentation.calendar.DayMarksState
 import com.emm.mybest.features.history.presentation.daydetail.DayDetailState
+import com.emm.mybest.features.history.presentation.logbook.LogbookDayState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf

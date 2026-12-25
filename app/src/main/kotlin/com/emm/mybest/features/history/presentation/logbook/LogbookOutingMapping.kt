@@ -1,10 +1,11 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.logbook
 
 import com.emm.mybest.R
 import com.emm.mybest.core.money.formatPen
 import com.emm.mybest.domain.models.OutingKind
 import com.emm.mybest.domain.models.RelapseReason
 import com.emm.mybest.domain.usecase.history.LogbookEntry
+import com.emm.mybest.features.history.presentation.labelRes
 
 internal fun LogbookEntry.OutingEntry.toOutingRow(): LogbookRowState {
     val isRelapse = relapseReasons.isNotEmpty()

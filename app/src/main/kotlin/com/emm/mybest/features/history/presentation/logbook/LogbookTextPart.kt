@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.logbook
 
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes

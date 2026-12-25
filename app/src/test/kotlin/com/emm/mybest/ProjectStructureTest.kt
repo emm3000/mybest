@@ -24,7 +24,7 @@ class ProjectStructureTest {
         "domain/models" to 53,
         "features/checkin/presentation" to 17,
         "features/goal/presentation" to 20,
-        "features/history/presentation" to 28,
+        "features/history/presentation" to 19,
         "features/home/presentation" to 30,
         "features/preouting/presentation" to 18,
         "features/summary/presentation" to 21,

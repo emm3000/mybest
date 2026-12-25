@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.logbook
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,6 +11,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
+import com.emm.mybest.features.history.presentation.HISTORY_GUT
+import com.emm.mybest.features.history.presentation.LogbookCallbacks
 import com.emm.mybest.ui.components.ButtonVariant
 import com.emm.mybest.ui.components.HButton
 import com.emm.mybest.ui.components.atelier.Hairline

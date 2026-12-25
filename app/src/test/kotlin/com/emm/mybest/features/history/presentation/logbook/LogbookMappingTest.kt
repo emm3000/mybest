@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.logbook
 
 import com.emm.mybest.R
 import com.emm.mybest.core.money.Money

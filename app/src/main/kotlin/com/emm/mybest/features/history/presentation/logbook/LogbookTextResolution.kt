@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.logbook
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
