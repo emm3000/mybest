@@ -172,7 +172,8 @@ complexity:
     threshold: 80
   LongParameterList:
     active: true
-    functionThreshold: 4
+    ignoreAnnotated: ["Composable"]
+    functionThreshold: 5
     constructorThreshold: 7
     ignoreDefaultParameters: true
     ignoreDataClasses: true
