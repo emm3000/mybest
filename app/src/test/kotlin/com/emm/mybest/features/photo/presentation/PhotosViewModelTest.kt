@@ -196,7 +196,7 @@ class PhotosViewModelTest {
     }
 
     @Test
-    fun `a failed save emits one ShowError with the cause`() = runTest {
+    fun `a failed photo save is reported without its cause`() = runTest {
         coEvery { savePhotosUseCase(any()) } throws IllegalStateException("db")
         val viewModel = buildViewModel()
         advanceUntilIdle()
@@ -204,14 +204,14 @@ class PhotosViewModelTest {
         viewModel.effect.test {
             viewModel.onIntent(PhotosIntent.OnPhotoCaptured("/tmp/photo.jpg", PhotoType.TRUNK))
             advanceUntilIdle()
-            assertEquals(PhotosEffect.ShowError("Error al guardar: db"), awaitItem())
+            assertEquals(PhotosEffect.SaveFailed, awaitItem())
             expectNoEvents()
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
-    fun `a failed delete emits one ShowError with the cause`() = runTest {
+    fun `a failed photo delete is reported without its cause`() = runTest {
         coEvery { deletePhotoUseCase(any()) } throws IllegalStateException("db")
         val viewModel = buildViewModel()
         advanceUntilIdle()
@@ -219,7 +219,7 @@ class PhotosViewModelTest {
         viewModel.effect.test {
             viewModel.onIntent(PhotosIntent.DeletePhoto("photo-123"))
             advanceUntilIdle()
-            assertEquals(PhotosEffect.ShowError("Error al eliminar: db"), awaitItem())
+            assertEquals(PhotosEffect.DeleteFailed, awaitItem())
             expectNoEvents()
             cancelAndIgnoreRemainingEvents()
         }

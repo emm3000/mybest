@@ -39,6 +39,8 @@ fun PhotosScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val saveFailedMessage = stringResource(R.string.photos_save_failed)
+    val deleteFailedMessage = stringResource(R.string.photos_delete_failed)
 
     val cameraHandler = rememberPhotoCameraHandler(
         snackbarHostState = snackbarHostState,
@@ -49,7 +51,8 @@ fun PhotosScreen(
     LaunchedEffect(viewModel.effect) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                is PhotosEffect.ShowError -> snackbarHostState.showSnackbar(effect.message)
+                PhotosEffect.SaveFailed -> snackbarHostState.showSnackbar(saveFailedMessage)
+                PhotosEffect.DeleteFailed -> snackbarHostState.showSnackbar(deleteFailedMessage)
                 is PhotosEffect.NavigateToCompare -> callbacks.onCompare(effect.beforeId, effect.afterId)
             }
         }

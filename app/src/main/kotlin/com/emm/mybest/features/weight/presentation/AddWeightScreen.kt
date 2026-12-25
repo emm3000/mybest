@@ -55,15 +55,14 @@ fun AddWeightScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val currentOnBackClick by rememberUpdatedState(onBackClick)
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
+    val saveFailedMessage = stringResource(R.string.add_weight_save_failed)
 
     LaunchedEffect(Unit) {
         viewModel.effect.collectLatest { effect ->
             when (effect) {
                 AddWeightEffect.NavigateBack -> currentOnBackClick()
                 AddWeightEffect.OpenSettings -> currentOnOpenSettings()
-                is AddWeightEffect.ShowError -> {
-                    snackbarHostState.showSnackbar(effect.message)
-                }
+                AddWeightEffect.SaveFailed -> snackbarHostState.showSnackbar(saveFailedMessage)
             }
         }
     }

@@ -78,8 +78,8 @@ class AddWeightViewModel(
                 )
             }.onSuccess {
                 _effect.emit(AddWeightEffect.NavigateBack)
-            }.onFailure { error ->
-                _effect.emit(AddWeightEffect.ShowError("Error al guardar: ${error.message}"))
+            }.onFailure {
+                _effect.emit(AddWeightEffect.SaveFailed)
             }
             _state.update { it.copy(isLoading = false) }
         }

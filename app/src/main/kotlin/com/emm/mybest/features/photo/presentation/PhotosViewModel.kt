@@ -67,8 +67,8 @@ class PhotosViewModel(
         viewModelScope.launch {
             attempt {
                 savePhotosUseCase(listOf(NewProgressPhoto(photoPath = uri, type = type, date = appDayClock.today())))
-            }.onFailure { error ->
-                _effect.emit(PhotosEffect.ShowError("Error al guardar: ${error.message}"))
+            }.onFailure {
+                _effect.emit(PhotosEffect.SaveFailed)
             }
         }
     }
@@ -77,8 +77,8 @@ class PhotosViewModel(
         viewModelScope.launch {
             attempt {
                 deletePhotoUseCase(id)
-            }.onFailure { error ->
-                _effect.emit(PhotosEffect.ShowError("Error al eliminar: ${error.message}"))
+            }.onFailure {
+                _effect.emit(PhotosEffect.DeleteFailed)
             }
         }
     }
