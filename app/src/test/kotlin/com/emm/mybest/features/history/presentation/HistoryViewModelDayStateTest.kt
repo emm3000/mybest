@@ -24,6 +24,7 @@ import com.emm.mybest.domain.usecase.weight.DeleteWeightByDateUseCase
 import com.emm.mybest.features.history.presentation.calendar.MarkKind
 import com.emm.mybest.features.history.presentation.daydetail.CheckAnswer
 import com.emm.mybest.features.history.presentation.daydetail.DayDetailState
+import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
 import com.emm.mybest.features.history.presentation.daydetail.PhotoRowState
 import com.emm.mybest.features.history.presentation.daydetail.WonNightDetailState
 import com.emm.mybest.testing.FixedClock
@@ -80,7 +81,7 @@ class HistoryViewModelDayStateTest {
             getHistory,
             getLogbook,
             mockk<DeleteWeightByDateUseCase>(),
-            HistoryPhotoUseCases(mockk(), mockk()),
+            PhotoEditor(mockk(), mockk()),
             HistoryNoteUseCases(mockk(), mockk(), mockk()),
             clock,
         )
