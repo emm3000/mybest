@@ -7,7 +7,6 @@ import com.emm.mybest.domain.models.Debt
 import com.emm.mybest.domain.models.DebtPayment
 import com.emm.mybest.domain.models.InstallmentReminder
 import com.emm.mybest.testing.FakeDebtRepository
-import com.emm.mybest.testing.FakeUserPreferencesRepository
 import com.emm.mybest.testing.FixedClock
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -28,10 +27,8 @@ class GetInstallmentRemindersUseCaseTest {
     private fun useCase(
         appDay: LocalDate,
         debts: FakeDebtRepository,
-        preferences: FakeUserPreferencesRepository = FakeUserPreferencesRepository(),
     ) = GetInstallmentRemindersUseCase(
         debts,
-        preferences,
         AppDayClock(FixedClock(LocalDateTime(appDay, MORNING).toInstant(LIMA)), LIMA),
     )
 
@@ -83,12 +80,5 @@ class GetInstallmentRemindersUseCaseTest {
     @Test
     fun `reminds nothing without debts`() = runTest {
         assertTrue(useCase(LocalDate(2026, 10, 12), FakeDebtRepository())().isEmpty())
-    }
-
-    @Test
-    fun `reminds nothing when notifications are off`() = runTest {
-        val preferences = FakeUserPreferencesRepository(isNotificationsEnabled = false)
-
-        assertTrue(useCase(LocalDate(2026, 10, 12), FakeDebtRepository(listOf(CARD)), preferences)().isEmpty())
     }
 }

@@ -90,7 +90,7 @@ Goals and limits, reminder times, the weigh-in day, the photo reminder switch, b
 
 ## Backup
 
-Exports and restores the database file from Ajustes. Photo files, the onboarding flag and the notifications preference are not in it.
+Exports and restores the database file from Ajustes. Photo files and the onboarding flag are not in it.
 
 After a restore the app relaunches itself. A backup from another schema version or an unreadable file is refused. If a restore fails after the database was closed, the data stays as it was and the app relaunches too.
 

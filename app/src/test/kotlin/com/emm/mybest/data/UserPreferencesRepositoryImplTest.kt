@@ -11,13 +11,6 @@ import java.io.File
 class UserPreferencesRepositoryImplTest {
 
     @Test
-    fun `notifications are true by default`() = runTest {
-        val repository = UserPreferencesRepositoryImpl(createStore(backgroundScope))
-
-        assertEquals(true, repository.notificationsEnabled.first())
-    }
-
-    @Test
     fun `onboarding is not completed when no key is stored`() = runTest {
         val repository = UserPreferencesRepositoryImpl(createStore(backgroundScope))
 

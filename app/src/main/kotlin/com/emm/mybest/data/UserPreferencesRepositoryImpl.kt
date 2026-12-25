@@ -19,18 +19,7 @@ class UserPreferencesRepositoryImpl(
     constructor(context: Context) : this(context.dataStore)
 
     private object PreferencesKeys {
-        val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
-    }
-
-    override val notificationsEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
-        preferences[PreferencesKeys.NOTIFICATIONS_ENABLED] ?: true
-    }
-
-    override suspend fun updateNotificationsEnabled(enabled: Boolean) {
-        dataStore.edit { preferences ->
-            preferences[PreferencesKeys.NOTIFICATIONS_ENABLED] = enabled
-        }
     }
 
     override val onboardingCompleted: Flow<Boolean> = dataStore.data.map { preferences ->

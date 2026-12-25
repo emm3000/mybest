@@ -46,7 +46,7 @@ Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr
 |---|---|
 | All records | Room database `my_best_db`, tables below |
 | Photos | JPEG files in the app's `files/photos/`; `progress_photo` keeps the address of each file |
-| Onboarding finished, notifications on or off | DataStore file `user_preferences` |
+| Onboarding finished | DataStore file `user_preferences` |
 
 | Table | Holds |
 |---|---|
@@ -70,7 +70,7 @@ Version 10 is the v1 schema. Only older databases are recreated; every later cha
 
 1. `MyBestApp` starts `SyncRemindersUseCase`, which watches the reminder times in the setup.
 2. When a time changes it calls a scheduler: the contract is in `domain/reminder/`, the WorkManager version in `data/reminder/`.
-3. When the work runs, the worker asks a use case in `domain/usecase/reminder/` whether the reminder still applies, and posts the notification.
+3. When the work runs, the worker posts the notification. The check-in, debt and photo reminders first ask a use case in `domain/usecase/reminder/` whether they still apply.
 
 ## Notification capture
 

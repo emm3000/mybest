@@ -83,7 +83,7 @@ The device clock is the only time source: `di/AppModule.kt` binds `Clock.System`
 
 ## Reminders
 
-Each reminder is unique periodic work named `pre_outing_reminder_friday`, `pre_outing_reminder_saturday`, `check_in_reminder`, `weight_reminder` or `debt_reminder`. It is scheduled at app start and when its time changes. Work already queued for the same time and zone is kept, so after a clock jump the old delay stays until the time is changed in Ajustes. Each worker checks its condition again when it runs.
+Each reminder is unique periodic work named `pre_outing_reminder_friday`, `pre_outing_reminder_saturday`, `check_in_reminder`, `weight_reminder` or `debt_reminder`. It is scheduled at app start and when its time changes. Work already queued for the same time and zone is kept, so after a clock jump the old delay stays until the time is changed in Ajustes. The check-in, debt and photo reminders check their condition again when they run.
 
 | ID | Method | Status |
 |---|---|---|

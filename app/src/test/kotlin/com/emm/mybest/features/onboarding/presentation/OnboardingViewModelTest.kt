@@ -194,10 +194,6 @@ private const val READ_FAILURE = "read failed"
 private class FailingPreferencesRepository(
     override val onboardingCompleted: Flow<Boolean>,
 ) : UserPreferencesRepository {
-    override val notificationsEnabled: Flow<Boolean> = flowOf(true)
-
-    override suspend fun updateNotificationsEnabled(enabled: Boolean) = Unit
-
     override suspend fun updateOnboardingCompleted(completed: Boolean) {
         throw IOException("write failed")
     }

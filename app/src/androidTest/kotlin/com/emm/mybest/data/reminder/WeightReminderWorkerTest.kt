@@ -13,7 +13,6 @@ import com.emm.mybest.domain.models.ProgressPhoto
 import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.domain.repository.PhotoRepository
 import com.emm.mybest.domain.repository.SetupRepository
-import com.emm.mybest.domain.repository.UserPreferencesRepository
 import com.emm.mybest.domain.usecase.reminder.IsPhotoReminderDueUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -50,7 +49,6 @@ class WeightReminderWorkerTest {
         startKoin {
             modules(
                 module {
-                    single<UserPreferencesRepository> { FakeUserPreferencesRepository(enabled = true) }
                     single { ReminderNotifier(context) }
                     single {
                         IsPhotoReminderDueUseCase(
@@ -81,35 +79,6 @@ class WeightReminderWorkerTest {
         assertEquals(ListenableWorker.Result.success(), result)
         assertTrue(active.any { it.id == PHOTO_REMINDER_NOTIFICATION_ID })
     }
-
-    @Test
-    fun doWork_returns_success_and_skips_notification_when_disabled() = runBlocking {
-        stopKoin()
-        startKoin {
-            modules(
-                module {
-                    single<UserPreferencesRepository> { FakeUserPreferencesRepository(enabled = false) }
-                },
-            )
-        }
-
-        val worker = TestListenableWorkerBuilder.from(context, WeightReminderWorker::class.java).build()
-
-        val result = worker.doWork()
-
-        assertEquals(ListenableWorker.Result.success(), result)
-    }
-}
-
-private class FakeUserPreferencesRepository(enabled: Boolean) : UserPreferencesRepository {
-
-    override val notificationsEnabled: Flow<Boolean> = flowOf(enabled)
-
-    override suspend fun updateNotificationsEnabled(enabled: Boolean) = Unit
-
-    override val onboardingCompleted: Flow<Boolean> = flowOf(true)
-
-    override suspend fun updateOnboardingCompleted(completed: Boolean) = Unit
 }
 
 private class FakeSetupRepository(private val setup: Setup) : SetupRepository {

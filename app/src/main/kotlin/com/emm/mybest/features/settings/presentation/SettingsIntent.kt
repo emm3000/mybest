@@ -5,7 +5,6 @@ import com.emm.mybest.features.settings.presentation.reminders.ReminderField
 import kotlinx.datetime.DayOfWeek
 
 sealed class SettingsIntent {
-    data class OnNotificationsToggle(val enabled: Boolean) : SettingsIntent()
     object OnReplayOnboarding : SettingsIntent()
 
     sealed class BackupIntent : SettingsIntent()

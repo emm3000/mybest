@@ -13,7 +13,6 @@ import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.Debt
 import com.emm.mybest.domain.models.DebtPayment
 import com.emm.mybest.domain.repository.DebtRepository
-import com.emm.mybest.domain.repository.UserPreferencesRepository
 import com.emm.mybest.domain.usecase.reminder.GetInstallmentRemindersUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -54,7 +53,6 @@ class DebtReminderWorkerTest {
                     single {
                         GetInstallmentRemindersUseCase(
                             UnpaidDebtRepository(listOf(CARD, LOAN)),
-                            NotificationsOnPreferences(),
                             AppDayClock(StoppedClock(THREE_DAYS_BEFORE_THE_15TH), LIMA),
                         )
                     }
@@ -95,17 +93,6 @@ private class UnpaidDebtRepository(private val debts: List<Debt>) : DebtReposito
     override suspend fun deleteDebt(id: Long) = Unit
 
     override suspend fun markInstallmentPaid(debtId: Long, month: YearMonthValue) = Unit
-}
-
-private class NotificationsOnPreferences : UserPreferencesRepository {
-
-    override val notificationsEnabled: Flow<Boolean> = flowOf(true)
-
-    override suspend fun updateNotificationsEnabled(enabled: Boolean) = Unit
-
-    override val onboardingCompleted: Flow<Boolean> = flowOf(true)
-
-    override suspend fun updateOnboardingCompleted(completed: Boolean) = Unit
 }
 
 private class StoppedClock(private val instant: Instant) : Clock {
