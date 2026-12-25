@@ -1,98 +1,81 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+MyBest is a personal Android app in Kotlin: one module, `app`, with Compose, Room, WorkManager and Koin. What it does, how to build it and where each thing lives: [README.md](README.md).
 
-## Build & Verification
+If a doc contradicts the code, the code wins. Fix the doc.
 
-Use JDK 17 and run Gradle from the repo root.
+## Rules that never bend
 
-- Detekt (hard quality gate — `config/detekt/detekt.yml` runs with `warningsAsErrors: true` and `maxIssues: 0`): `./gradlew :app:detekt`
-- Unit tests: `./gradlew :app:testDebugUnitTest`
-- Single unit test: `./gradlew :app:testDebugUnitTest --tests "com.emm.mybest.SomeClassTest.someMethod"`
-- Instrumented test compile check (no device needed): `./gradlew :app:compileDebugAndroidTestKotlin`
-- Coverage report: `./gradlew :app:jacocoTestReport` (Kover is also configured; see `app/build.gradle.kts`)
-- Fast validation APK: `./gradlew :app:assembleQa` — `qa` is a `release`-initialized build type with minification disabled, used for daily validation. Only use `:app:assembleRelease` when release-specific (R8/shrink) behavior matters.
+- **No comments.** Rename or extract until the code says it. The three exceptions are in `.claude/rules/readability.md`.
+- **`domain/` is pure Kotlin.** No Android, Room, WorkManager or Compose. To reach outward, it declares an interface that `data/` implements.
+- **Time is injected.** Logic takes a `Clock`; it never calls `Clock.System.now()`.
+- **Guards first.** Refusals and empty cases leave at the top, and the happy path is not nested.
+- **The gate is green before every commit that changes code**, never skipped with `--no-verify`:
+  `./gradlew :app:detekt :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin`
+- **No AI attribution** in a commit, pull request, issue or comment. `scripts/mybest-trailer-check` blocks it in commits and pull requests.
+- **Never push `main` from a worktree.** `scripts/mybest-push-check` blocks it. From the main checkout, push it only when the owner asks, or for the log commit that closes a wave.
+- **English** for code, commits, issues and docs. Text the user reads is Spanish and lives in `app/src/main/res/values/strings.xml`.
 
-Detekt autocorrect is enabled in `app/build.gradle.kts`, so a Detekt run may modify files.
+## Detailed rules
 
-## Signing
+Each file loads when you touch a path it covers. A peer session does not see Claude's memory of this project, so a rule it must follow is written here.
 
-`keystore.properties` at the repo root is optional. Release and QA signing is wired through `buildSrc/src/main/kotlin/AppSigning.kt` (`loadReleaseSigningProperties()` / `hasRequiredReleaseSigningKeys()`). When the file is missing or incomplete, both `qa` and `release` fall back to the debug signing config — no manual edits needed for local builds.
-
-Passing `-PrequireReleaseSigning=true` turns the fallback off for `release`: any `release` build fails with an error naming `keystore.properties` and the missing keys. The `Build APK` step in `.github/workflows/uploadApk.yml` passes it, so CI never ships a debug-signed APK when the signing secrets are missing or incomplete. Local builds without the property keep the debug fallback.
-
-## Coverage exclusions
-
-JaCoCo and Kover share an exclusion set defined in `buildSrc/src/main/kotlin/JacocoConfig.kt` (`appJacocoExcludes`) plus the Kover `excludes` block in `app/build.gradle.kts`. UI previews, DI, navigation glue, and generated classes (`BuildConfig`, `R`, `R$*`, `*Preview*`, `*.di.*`, `*.core.navigation.*`) are excluded by design — do not treat these as regressions.
-
-## Architecture
-
-Single-module Android app under `app/`. Compose + Room + WorkManager + Koin. Package root: `com.emm.mybest` under `app/src/main/kotlin/` (note: Kotlin source set is `kotlin/`, not `java/`).
-
-Layer boundaries (keep intact):
-
-- `features/<name>/` — UI (Compose) and per-feature ViewModels. MVI-like: each feature exposes `State`, `Intent`, and `Effect`; ViewModels expose `StateFlow` for state and `SharedFlow` for one-shot effects.
-- `domain/` — `models/`, `repository/` contracts, `usecase/`, `validation/`, `reminder/`, `media/`. Business rules live here, not in composables.
-- `data/` — Room entities/DAOs, repository implementations, `mappers/`, `reminder/` (workers).
-- `di/AppModule.kt` — single Koin module wiring everything. Composables get dependencies via `koinViewModel()` / Koin injection; register new bindings here.
-- `core/` — cross-cutting `datetime/` and `navigation/`.
-- `ui/components/` and `ui/theme/` — shared UI helpers.
-
-Feature areas: `home`, `onboarding`, `checkin`, `preouting`, `debts`, `goal`, `capture`, `summary`, `history`, `weight`, `photo`, `settings`. See `docs/ARCHITECTURE.md` and `docs/FEATURES.md` for the layer model and feature behavior — link to these instead of duplicating their content.
-
-## Conventions
-
-- Kotlin official style; `.editorconfig` enables trailing commas — preserve them.
-- Keep dependency versions in `gradle/libs.versions.toml`; do not hardcode versions in Gradle files.
-- Room schema output is committed under `app/schemas/` — update it whenever DB structure changes (KSP arg `room.schemaLocation` is wired in `app/build.gradle.kts`).
-- Opt-ins habilitados a nivel de proyecto en `kotlin.compilerOptions` (`app/build.gradle.kts`): `ExperimentalMaterial3Api`, `ExperimentalFoundationApi`, `ExperimentalCoroutinesApi`. No añadas `@OptIn` para estos marcadores en código.
-- minSdk 30, compileSdk 37, targetSdk 36, JVM target 17.
-
-## Rules
-
-Path-scoped rules live in `.claude/rules/` and load when matching files are touched. Peer sessions run in worktrees and do not see Claude's per-project memory, so every rule they must follow is versioned here.
-
-| File | Covers |
+| File in `.claude/rules/` | Covers |
 |---|---|
-| `.claude/rules/architecture.md` | Layers, `ForbiddenImport`, MVI contract, Koin wiring |
-| `.claude/rules/kotlin-style.md` | Comments, function size, one type per file, forbidden constructs |
-| `.claude/rules/room.md` | Schema files, versioning, explicit migrations |
-| `.claude/rules/testing.md` | The three-task gate, clock-independent flows, coverage exclusions |
-| `.claude/rules/ui.md` | Container/presentational, Atelier Dark theme, previews |
+| `architecture.md` | Layers, what each may import, MVI, Koin |
+| `readability.md` | The four questions a review asks of every file, names, folders, comments |
+| `principles.md` | What to build, what to reject, which rule wins |
+| `kotlin-style.md` | Functions, one type per file, forbidden constructs |
+| `ui.md` | Container and presentational composables, theme, previews |
+| `room.md` | Schema files, versions, migrations |
+| `testing.md` | The gate, test-first, flows that loop on the clock, coverage |
+| `verification.md` | The evidence each kind of change owes |
+| `docs.md` | Which Markdown file owns which fact |
+
+## Gradle
+
+- Use JDK 17 and run from the repo root.
+- One test: `./gradlew :app:testDebugUnitTest --tests "com.emm.mybest.SomeClassTest.someMethod"`.
+- Detekt corrects as it runs, so it may modify files.
+- For a daily APK use `:app:assembleQa`, which is a release without minification. Use `:app:assembleRelease` only when R8 matters.
+- Signing and coverage exclusions: `buildSrc/CLAUDE.md`.
 
 ## Commits
 
-History on `main` is linear and every commit is atomic and reviewable by a human. Applies to the main session and to every peer.
+The history of `main` is linear, and a person can review each commit.
 
-- Conventional commits. Never `Co-Authored-By` or other AI attribution; a `PreToolUse` hook in `.claude/settings.json` blocks it.
-- One logical change per commit. Feature code, refactors, formatting and dependency bumps go in separate commits, even when done in the same session.
-- Every commit passes `./gradlew :app:detekt :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin` on its own, so `git bisect` works.
-- No commit that adds nothing for a reader: no `wip`, no `fix review`, no `address comments`, no merge commits.
-- A defect caught before merge is folded into the commit it belongs to: `git commit --fixup=<sha>`, then `GIT_SEQUENCE_EDITOR=true git rebase --autosquash origin/main`, then `git push --force-with-lease` to the own branch. Re-run the gate on the rewritten commits.
-- Update a branch with `git rebase origin/main`, never `git merge main`.
-- Only rewrite history that is not on `main`. A defect already on `main` gets its own `fix:` commit.
+- Conventional commits, one logical change each. Features, refactors, formatting and dependency bumps are separate commits.
+- Every commit passes the gate on its own, so `git bisect` works.
+- No `wip`, no `fix review`, no merge commits. Update a branch with `git rebase origin/main`.
+- A defect found before the merge is folded into its commit: `git commit --fixup=<sha>`, `GIT_SEQUENCE_EDITOR=true git rebase --autosquash origin/main`, the gate again, then `git push --force-with-lease` to your own branch.
+- Never rewrite what is on `main`. A defect there gets its own `fix:` commit.
 
-## Agent workflow
+## Tickets
 
-Tickets are GitHub issues labeled `ready-for-agent` in `emm3000/mybest`; one peer session works one ticket in its own worktree and opens one PR with `Closes #N`. CI (`.github/workflows/ci.yml`) is the gate and merges are rebase-only. This supersedes the earlier local fast-forward merge habit for peer work.
+Work is a GitHub issue of `emm3000/mybest` with the label `ready-for-agent`. One peer session takes it in its own worktree and opens one pull request, a fresh reviewer reads it, and `scripts/mybest-merge` merges it by rebase.
 
-- Playbook: `docs/agents/multi-session.md`. Read before dispatching.
-- `/wave <issues>` boots peers (max 3) and dispatches (`.claude/skills/wave/SKILL.md`).
-- `/checks` runs `:app:detekt :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin` and reports per task.
-- `/agents-review` reviews the pending diff against `.claude/rules/`.
-- Issue tracker: `docs/agents/issue-tracker.md`; labels: `docs/agents/triage-labels.md`. Dispatch history: `docs/agents/dispatch-log.md`.
-- Subagents: `pr-reviewer` (read-only MERGE / FIX FIRST) and `ticket-writer` in `.claude/agents/`.
+| You are | Read |
+|---|---|
+| The orchestrator | `docs/agents/multi-session.md`, and run `/wave <issues>` |
+| A peer with a ticket | `docs/agents/peer.md` |
+| Writing or triaging issues | `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md` |
+| Naming a concept or making a decision | `GLOSSARY.md`, `docs/adr/`, `docs/agents/domain.md` |
 
-## Agent skills
+- Agents: `ticket-writer` writes the issues and `pr-reviewer` answers MERGE or FIX FIRST.
+- The owner can type `/checks` to run the gate and `/agents-review` to review the pending diff.
+- `scripts/test-mybest` tests the scripts. CI runs it beside the gate.
 
-### Issue tracker
+## Models and effort
 
-Issues live in GitHub Issues for `emm3000/mybest`, driven with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+They live in `.claude/skills/wave/SKILL.md` and in the frontmatter of `.claude/agents/`. Only the owner changes them. Pass `model` on every Agent call that has no definition of its own.
 
-### Triage labels
+## Skills
 
-The five canonical labels, each string equal to its role: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+Load the one that fits before you start:
 
-### Domain docs
-
-Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily by `/domain-modeling`. See `docs/agents/domain.md`.
+- `mattpocock-skills:tdd`: new or changed behavior.
+- `mattpocock-skills:diagnosing-bugs`: a bug whose cause is unknown.
+- `mattpocock-skills:grilling`: a plan to stress-test before it becomes tickets.
+- `mattpocock-skills:domain-modeling`: a new term or an ADR.
+- `mattpocock-skills:research`: a question to settle against primary sources.
+- `mattpocock-skills:writing-for-agents`: this file, a rule, a skill or an agent.
