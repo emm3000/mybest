@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.daydetail
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,7 +48,7 @@ private val BODY_TEXT_STYLE = TextStyle(
 )
 
 @Composable
-internal fun HistoryBodyDetail(
+internal fun BodyDetail(
     weight: WeightRowState?,
     photos: ImmutableList<PhotoRowState>,
     onDeleteWeight: () -> Unit,
@@ -158,10 +158,10 @@ private fun PhotoRowReplace(canReplace: Boolean, onReplace: () -> Unit) {
 
 @Preview(backgroundColor = 0xFF0A0A0C, showBackground = true)
 @Composable
-private fun HistoryBodyDetailPreview() {
+private fun BodyDetailPreview() {
     val photo = ProgressPhoto("p1", LocalDate(2026, 11, 10), PhotoType.TRUNK, "", 0L)
     AtelierTheme {
-        HistoryBodyDetail(
+        BodyDetail(
             weight = null,
             photos = persistentListOf(
                 PhotoRowState(photo, canDelete = true, descriptionRes = R.string.history_photo_trunk_description),

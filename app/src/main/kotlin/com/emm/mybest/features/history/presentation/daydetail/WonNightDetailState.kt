@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.daydetail
 
 sealed interface WonNightDetailState {
     data class Estimated(val amountLabel: String) : WonNightDetailState

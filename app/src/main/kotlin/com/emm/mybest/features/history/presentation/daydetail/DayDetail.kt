@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.daydetail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.sp
 import com.emm.mybest.R
 import com.emm.mybest.core.datetime.longEs
 import com.emm.mybest.domain.models.ProgressPhoto
+import com.emm.mybest.features.history.presentation.HISTORY_GUT
+import com.emm.mybest.features.history.presentation.HistoryIntent
+import com.emm.mybest.features.history.presentation.formatRecentDate
 import com.emm.mybest.ui.components.HAlertDialog
 import com.emm.mybest.ui.components.HIconButton
 import com.emm.mybest.ui.components.atelier.Hairline
@@ -39,7 +42,7 @@ import kotlinx.datetime.LocalDate
 private val DETAIL_SERIF_SIZE = 38.sp
 
 @Composable
-internal fun DayDetailContent(
+internal fun DayDetail(
     detail: DayDetailState,
     onIntent: (HistoryIntent.DayDetailIntent) -> Unit,
     onReplacePhoto: (ProgressPhoto) -> Unit,
@@ -151,10 +154,10 @@ private fun DetailSections(
     onReplacePhoto: (ProgressPhoto) -> Unit,
     onDeletePhoto: (ProgressPhoto) -> Unit,
 ) {
-    detail.outing?.let { HistoryOutingDetail(outing = it) }
-    detail.wonNight?.let { HistoryWonNightDetail(wonNight = it) }
-    HistoryChecksDetail(checks = detail.checks)
-    HistoryBodyDetail(
+    detail.outing?.let { OutingDetail(outing = it) }
+    detail.wonNight?.let { WonNightDetail(wonNight = it) }
+    ChecksDetail(checks = detail.checks)
+    BodyDetail(
         weight = detail.weight,
         photos = detail.photos,
         onDeleteWeight = onDeleteWeight,

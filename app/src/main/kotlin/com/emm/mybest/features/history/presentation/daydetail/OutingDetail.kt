@@ -1,18 +1,21 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.daydetail
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.emm.mybest.R
+import com.emm.mybest.domain.models.LimitKind
 import com.emm.mybest.domain.models.RelapseReason
+import com.emm.mybest.features.history.presentation.labelRes
 import com.emm.mybest.ui.components.LimitOutcomeState
 import com.emm.mybest.ui.components.message
 
 @Composable
-internal fun HistoryOutingDetail(outing: OutingDetailState, modifier: Modifier = Modifier) {
+internal fun OutingDetail(outing: OutingDetailState, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        HistoryDetailLine(
+        DetailLine(
             label = stringResource(R.string.history_detail_outing_label),
             value = stringResource(outing.kind.labelRes()),
         )
@@ -26,7 +29,7 @@ internal fun HistoryOutingDetail(outing: OutingDetailState, modifier: Modifier =
 
 @Composable
 private fun PendingCheckInLine() {
-    HistoryDetailLine(
+    DetailLine(
         label = stringResource(R.string.history_detail_spent_label),
         value = stringResource(R.string.history_detail_check_in_pending),
     )
@@ -34,16 +37,23 @@ private fun PendingCheckInLine() {
 
 @Composable
 private fun SpentLine(spentLabel: String) {
-    HistoryDetailLine(label = stringResource(R.string.history_detail_spent_label), value = spentLabel)
+    DetailLine(label = stringResource(R.string.history_detail_spent_label), value = spentLabel)
 }
 
 @Composable
 private fun OutcomeLine(outcome: LimitOutcomeState) {
-    HistoryDetailLine(
+    DetailLine(
         label = stringResource(outcome.kind.labelRes()),
         value = outcome.message(),
         tone = outcome.tone(),
     )
+}
+
+@StringRes
+private fun LimitKind.labelRes(): Int = when (this) {
+    LimitKind.MONEY -> R.string.history_detail_limit_money
+    LimitKind.DRINKS -> R.string.history_detail_limit_drinks
+    LimitKind.RETURN_TIME -> R.string.history_detail_limit_return_time
 }
 
 private fun LimitOutcomeState.tone(): DetailLineTone = when (this) {
@@ -56,7 +66,7 @@ private fun LimitOutcomeState.tone(): DetailLineTone = when (this) {
 
 @Composable
 private fun MoodLine(mood: Int) {
-    HistoryDetailLine(
+    DetailLine(
         label = stringResource(R.string.history_detail_mood_label),
         value = stringResource(R.string.history_detail_mood_value, mood),
     )
@@ -64,7 +74,7 @@ private fun MoodLine(mood: Int) {
 
 @Composable
 private fun ReasonLine(reason: RelapseReason) {
-    HistoryDetailLine(
+    DetailLine(
         label = stringResource(R.string.history_detail_relapse_label),
         value = stringResource(reason.labelRes()),
         tone = DetailLineTone.ALERT,
