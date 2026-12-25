@@ -78,4 +78,4 @@ Version 10 is the v1 schema. Only older databases are recreated; every later cha
 
 ## Backup
 
-`BackupRepositoryImpl` copies the database file out and back in. A restore first checks that the file has the same schema version and identity, then closes the database, swaps the file and relaunches the app, because the open connection cannot be reused.
+`BackupRepositoryImpl` copies the database file out and back in. An export looks at the chosen document before writing: it refuses one with content, reports success only once the bytes are on disk, and after a failure it deletes only one it saw empty. A restore first checks that the file has the same schema version and identity, then closes the database, swaps the file and relaunches the app, because the open connection cannot be reused.

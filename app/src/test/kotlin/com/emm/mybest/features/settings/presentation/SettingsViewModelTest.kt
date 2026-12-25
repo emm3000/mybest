@@ -7,6 +7,7 @@ import com.emm.mybest.domain.models.Debt
 import com.emm.mybest.domain.models.PurchaseGoal
 import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.domain.repository.AppRestarter
+import com.emm.mybest.domain.repository.BackupRepository.ExportResult
 import com.emm.mybest.domain.repository.RestoreResult
 import com.emm.mybest.domain.repository.UserPreferencesRepository
 import com.emm.mybest.domain.usecase.ExportDatabaseBackupUseCase
@@ -84,7 +85,7 @@ class SettingsViewModelTest {
     )
 
     private fun stubDefaults() {
-        coEvery { exportUseCase.invoke(any()) } returns Result.success(Unit)
+        coEvery { exportUseCase.invoke(any()) } returns Result.success(ExportResult.EXPORTED)
         coEvery { restoreUseCase.invoke(any()) } returns Result.success(RestoreResult.RequiresRestart)
     }
 
