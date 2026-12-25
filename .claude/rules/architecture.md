@@ -15,7 +15,7 @@ Single module `app`, package root `com.emm.mybest`, source set `kotlin/` (never 
 | `domain/` | models, repository contracts, use cases, validation, reminder and media contracts | Kotlin stdlib, `core` |
 | `data/` | Room entities and DAOs, repository implementations, mappers, reminder workers | `domain`, `core` |
 | `di/AppModule.kt` | the single Koin module | everything |
-| `core/` | `datetime/`, `navigation/` | nothing above it |
+| `core/` | cross-cutting code such as `datetime/`, `money/`, `navigation/` | nothing above it, except `navigation/`, which imports `features` |
 | `ui/components/`, `ui/theme/` | shared UI | `core` |
 
 - `domain/` is pure Kotlin: no `android.*`, `androidx.*`, Room, WorkManager, Compose. If it needs to reach outward, declare an interface in `domain/` and implement it in `data/`.

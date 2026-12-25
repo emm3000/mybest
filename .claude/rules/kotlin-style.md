@@ -9,18 +9,18 @@ Kotlin official style. Detekt (`config/detekt/detekt.yml`) is the hard gate: `wa
 
 ## Comments
 
-- Zero comments. No `//`, no banners, no commented-out code. Rename or extract until the code explains itself.
-- Allowed: KDoc on public APIs, and `TODO` with a ticket reference.
+None, KDoc included. The three one-line exceptions are in `readability.md`, Comments.
 
 ## Functions
 
-- At most 20 lines. At most 3 parameters; beyond that, introduce a `data class` or sealed type.
+- About 20 lines for logic. A composable may be longer while it reads as one flat layout. The hard limits live in `config/detekt/detekt.yml`.
+- At most 4 parameters without a default. A composable has no such limit: it takes named values, never a bag (`readability.md`, Pass values, not bags).
 - One job per function. Prefer guard clauses over nested `if`.
 - No nested functions: never declare `fun` inside another function or lambda. Precompute a collection, inline, extract a private method, or as a last resort a private top-level function.
 
 ## Types and files
 
-- One public top-level `class` / `interface` / `object` / `enum` / `sealed` type per `.kt` file, named after the file. A `State`, `Intent` and `Effect` each get their own file.
+- One public top-level `class` / `interface` / `object` / `enum` / `sealed` type per `.kt` file, named after the file and written first in it. A `State`, `Intent` and `Effect` each get their own file.
 - Allowed in the same file: private or internal helpers used only by that file's type, and nested `companion object` / `object`. Test files may keep private fixtures.
 - Moving a file: `git mv`, then confirm no duplicate class remains. *Why: copy-without-delete left duplicate classes.*
 
@@ -33,7 +33,7 @@ Kotlin official style. Detekt (`config/detekt/detekt.yml`) is the hard gate: `wa
 ## Naming
 
 - Booleans start with `is`, `has`, `should`, `can`. Constants are `UPPER_SNAKE_CASE`. Classes are nouns, functions are verbs.
-- Names reveal intent; no `data`, `temp`, `manager`, `helper`, `util`.
+- Names reveal intent: `readability.md`, Names.
 
 ## Formatting and opt-ins
 
