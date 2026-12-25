@@ -58,11 +58,11 @@ class SettingsReplayOnboardingFailureTest {
     )
 
     @Test
-    fun `a failed replay write shows an error`() = runTest {
+    fun `a failed preference write is reported without its cause`() = runTest {
         val viewModel = buildViewModel()
 
         viewModel.onIntent(SettingsIntent.OnReplayOnboarding)
 
-        assertEquals(SettingsEffect.ShowError("disk full"), viewModel.effect.first())
+        assertEquals(SettingsEffect.PreferenceSaveFailed, viewModel.effect.first())
     }
 }

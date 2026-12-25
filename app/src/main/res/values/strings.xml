@@ -94,6 +94,8 @@
     <string name="settings_backup_label">BACKUP</string>
     <string name="settings_backup_export_value">Exportar</string>
     <string name="settings_backup_import_extra">+ Importar</string>
+    <string name="settings_backup_exported">Backup exportado correctamente</string>
+    <string name="settings_backup_export_failed">No se pudo exportar el backup</string>
     <string name="settings_backup_restored">Backup restaurado</string>
     <string name="settings_backup_other_version">Este backup es de otra versión de la app y no se puede restaurar</string>
     <string name="settings_backup_import_failed">No se pudo importar el backup. Tus datos no cambiaron.</string>
@@ -124,6 +126,7 @@
     <string name="settings_goal_error_weight_out_of_range">Peso fuera de rango. Acepta 20–500 kg.</string>
     <string name="settings_goal_error_negative">El valor no puede ser negativo.</string>
     <string name="settings_goal_saved">Guardado</string>
+    <string name="settings_preference_save_failed">No se pudo actualizar la configuración</string>
     <string name="settings_goal_save_failed">No se pudo guardar. Intenta de nuevo.</string>
 
     <!-- Settings reminders and weigh-in day (#10) -->
