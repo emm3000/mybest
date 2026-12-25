@@ -106,17 +106,16 @@ class HistoryViewModel(
                 logbookDays = logbook.map { it.toState(baseState.today) }.toImmutableList(),
                 noteEditor = noteEditor,
                 isLoading = false,
-                errorMessage = null,
             )
         }
-    }.catch { throwable ->
+    }.catch {
         emit(
             baseState.copy(
                 selectedMonth = _selectedMonth.value,
                 selectedDate = _selectedDate.value,
                 selectedView = _selectedView.value,
                 isLoading = false,
-                errorMessage = throwable.message ?: "No se pudo cargar el historial.",
+                hasLoadFailed = true,
             ),
         )
     }.stateIn(

@@ -193,6 +193,7 @@
     <string name="history_month_stats">%1$s · %2$s</string>
     <string name="history_loading">CARGANDO</string>
     <string name="history_error_label">ERROR</string>
+    <string name="history_load_failed">No se pudo cargar el historial.</string>
     <string name="history_view_calendar">CALENDARIO</string>
     <string name="history_view_logbook">BITÁCORA</string>
     <string name="logbook_empty">SIN ENTRADAS ESTE MES</string>
