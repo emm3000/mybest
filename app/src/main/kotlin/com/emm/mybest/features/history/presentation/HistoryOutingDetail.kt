@@ -13,10 +13,8 @@ import com.emm.mybest.ui.components.message
 internal fun HistoryOutingDetail(outing: OutingDetailState, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         HistoryDetailLine(
-            DetailLineState(
-                label = stringResource(R.string.history_detail_outing_label),
-                value = stringResource(outing.kind.labelRes()),
-            ),
+            label = stringResource(R.string.history_detail_outing_label),
+            value = stringResource(outing.kind.labelRes()),
         )
         if (outing.isPendingCheckIn) PendingCheckInLine()
         outing.spentLabel?.let { SpentLine(spentLabel = it) }
@@ -29,51 +27,46 @@ internal fun HistoryOutingDetail(outing: OutingDetailState, modifier: Modifier =
 @Composable
 private fun PendingCheckInLine() {
     HistoryDetailLine(
-        DetailLineState(
-            label = stringResource(R.string.history_detail_spent_label),
-            value = stringResource(R.string.history_detail_check_in_pending),
-        ),
+        label = stringResource(R.string.history_detail_spent_label),
+        value = stringResource(R.string.history_detail_check_in_pending),
     )
 }
 
 @Composable
 private fun SpentLine(spentLabel: String) {
-    HistoryDetailLine(DetailLineState(label = stringResource(R.string.history_detail_spent_label), value = spentLabel))
-}
-
-@Composable
-private fun MoodLine(mood: Int) {
-    HistoryDetailLine(
-        DetailLineState(
-            label = stringResource(R.string.history_detail_mood_label),
-            value = stringResource(R.string.history_detail_mood_value, mood),
-        ),
-    )
+    HistoryDetailLine(label = stringResource(R.string.history_detail_spent_label), value = spentLabel)
 }
 
 @Composable
 private fun OutcomeLine(outcome: LimitOutcomeState) {
     HistoryDetailLine(
-        DetailLineState(
-            label = stringResource(outcome.kind.labelRes()),
-            value = outcome.message(),
-            tone = outcome.tone(),
-        ),
+        label = stringResource(outcome.kind.labelRes()),
+        value = outcome.message(),
+        tone = outcome.tone(),
+    )
+}
+
+private fun LimitOutcomeState.tone(): DetailLineTone = when (this) {
+    is LimitOutcomeState.Kept -> DetailLineTone.KEPT
+    is LimitOutcomeState.MoneyExceeded,
+    is LimitOutcomeState.DrinksExceeded,
+    is LimitOutcomeState.ReturnTimeExceeded,
+    -> DetailLineTone.ALERT
+}
+
+@Composable
+private fun MoodLine(mood: Int) {
+    HistoryDetailLine(
+        label = stringResource(R.string.history_detail_mood_label),
+        value = stringResource(R.string.history_detail_mood_value, mood),
     )
 }
 
 @Composable
 private fun ReasonLine(reason: RelapseReason) {
     HistoryDetailLine(
-        DetailLineState(
-            label = stringResource(R.string.history_detail_relapse_label),
-            value = stringResource(reason.labelRes()),
-            tone = DetailLineTone.ALERT,
-        ),
+        label = stringResource(R.string.history_detail_relapse_label),
+        value = stringResource(reason.labelRes()),
+        tone = DetailLineTone.ALERT,
     )
-}
-
-private fun LimitOutcomeState.tone(): DetailLineTone = when (this) {
-    is LimitOutcomeState.Kept -> DetailLineTone.KEPT
-    else -> DetailLineTone.ALERT
 }

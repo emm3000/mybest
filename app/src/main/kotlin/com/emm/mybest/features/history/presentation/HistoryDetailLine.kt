@@ -30,18 +30,23 @@ private val LABEL_STYLE = TextStyle(
 private val VALUE_STYLE = TextStyle(fontFamily = AtelierSansFamily, fontSize = LINE_TEXT_SIZE)
 
 @Composable
-internal fun HistoryDetailLine(line: DetailLineState, modifier: Modifier = Modifier) {
+internal fun HistoryDetailLine(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    tone: DetailLineTone = DetailLineTone.DEFAULT,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = LINE_VERTICAL_PADDING),
         horizontalArrangement = Arrangement.spacedBy(LINE_GAP),
     ) {
-        Text(text = line.label, style = LABEL_STYLE)
+        Text(text = label, style = LABEL_STYLE)
         Text(
-            text = line.value,
+            text = value,
             style = VALUE_STYLE,
-            color = line.tone.color(),
+            color = tone.color(),
             textAlign = TextAlign.End,
             modifier = Modifier.weight(1f),
         )

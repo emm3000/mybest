@@ -11,10 +11,8 @@ import kotlinx.collections.immutable.ImmutableList
 @Composable
 internal fun HistoryWonNightDetail(wonNight: WonNightDetailState, modifier: Modifier = Modifier) {
     HistoryDetailLine(
-        line = DetailLineState(
-            label = stringResource(R.string.history_detail_won_night_label),
-            value = wonNight.message(),
-        ),
+        label = stringResource(R.string.history_detail_won_night_label),
+        value = wonNight.message(),
         modifier = modifier,
     )
 }
@@ -24,10 +22,8 @@ internal fun HistoryChecksDetail(checks: ImmutableList<CheckDetailState>, modifi
     Column(modifier = modifier) {
         checks.forEach { check ->
             HistoryDetailLine(
-                DetailLineState(
-                    label = stringResource(checkLabelRes(check.type)),
-                    value = stringResource(checkAnswerRes(check.answer)),
-                ),
+                label = stringResource(checkLabelRes(check.type)),
+                value = stringResource(checkAnswerRes(check.answer)),
             )
         }
     }

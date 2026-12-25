@@ -41,7 +41,9 @@ private val DETAIL_SERIF_SIZE = 38.sp
 @Composable
 internal fun DayDetailContent(
     detail: DayDetailState,
-    callbacks: DayDetailCallbacks,
+    onIntent: (HistoryIntent.DayDetailIntent) -> Unit,
+    onReplacePhoto: (ProgressPhoto) -> Unit,
+    onSeePhotosClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var photoToDelete by remember { mutableStateOf<ProgressPhoto?>(null) }
@@ -55,7 +57,7 @@ internal fun DayDetailContent(
             isDangerous = true,
             onDismiss = { photoToDelete = null },
             onConfirm = {
-                photoToDelete?.let { callbacks.onDeletePhoto(it.id) }
+                photoToDelete?.let { onIntent(HistoryIntent.OnDeletePhoto(it.id)) }
                 photoToDelete = null
             },
         )
@@ -67,7 +69,7 @@ internal fun DayDetailContent(
             .padding(horizontal = HISTORY_GUT)
             .padding(top = 20.dp, bottom = 32.dp),
     ) {
-        DetailHeader(date = detail.date, onClose = callbacks.onClose)
+        DetailHeader(date = detail.date, onClose = { onIntent(HistoryIntent.OnDateDismiss) })
         Hairline(modifier = Modifier.padding(top = 12.dp))
 
         if (detail.isEmpty) {
@@ -75,19 +77,15 @@ internal fun DayDetailContent(
         } else {
             DetailSections(
                 detail = detail,
-                onDeleteWeight = callbacks.onDeleteWeight,
-                photoActions = { photo ->
-                    PhotoRowActions(
-                        onReplace = { callbacks.onReplacePhoto(photo) },
-                        onDelete = { photoToDelete = photo },
-                    )
-                },
+                onDeleteWeight = { onIntent(HistoryIntent.OnDeleteWeight(detail.date)) },
+                onReplacePhoto = onReplacePhoto,
+                onDeletePhoto = { photoToDelete = it },
             )
         }
 
         if (detail.photos.isNotEmpty()) {
             Surface(
-                onClick = callbacks.onSeePhotosClick,
+                onClick = onSeePhotosClick,
                 color = Color.Transparent,
                 modifier = Modifier.padding(top = 20.dp),
             ) {
@@ -150,11 +148,17 @@ private fun DetailEmptyState() {
 private fun DetailSections(
     detail: DayDetailState,
     onDeleteWeight: () -> Unit,
-    photoActions: (ProgressPhoto) -> PhotoRowActions,
+    onReplacePhoto: (ProgressPhoto) -> Unit,
+    onDeletePhoto: (ProgressPhoto) -> Unit,
 ) {
     detail.outing?.let { HistoryOutingDetail(outing = it) }
     detail.wonNight?.let { HistoryWonNightDetail(wonNight = it) }
     HistoryChecksDetail(checks = detail.checks)
-    detail.weight?.let { DetailWeightRow(row = it, onDelete = onDeleteWeight) }
-    detail.photos.forEach { row -> DetailPhotoRow(row = row, actions = photoActions(row.photo)) }
+    HistoryBodyDetail(
+        weight = detail.weight,
+        photos = detail.photos,
+        onDeleteWeight = onDeleteWeight,
+        onReplacePhoto = onReplacePhoto,
+        onDeletePhoto = onDeletePhoto,
+    )
 }

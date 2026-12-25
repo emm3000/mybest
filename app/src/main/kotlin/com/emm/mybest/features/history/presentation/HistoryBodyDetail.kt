@@ -32,6 +32,8 @@ import com.emm.mybest.ui.components.atelier.photoTypeLabel
 import com.emm.mybest.ui.theme.AtelierInk
 import com.emm.mybest.ui.theme.AtelierSansFamily
 import com.emm.mybest.ui.theme.AtelierTheme
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDate
 
 private val THUMBNAIL_SIZE = 88.dp
@@ -46,9 +48,30 @@ private val BODY_TEXT_STYLE = TextStyle(
 )
 
 @Composable
-internal fun DetailWeightRow(row: WeightRowState, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HistoryBodyDetail(
+    weight: WeightRowState?,
+    photos: ImmutableList<PhotoRowState>,
+    onDeleteWeight: () -> Unit,
+    onReplacePhoto: (ProgressPhoto) -> Unit,
+    onDeletePhoto: (ProgressPhoto) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        weight?.let { WeightRow(row = it, onDelete = onDeleteWeight) }
+        photos.forEach { row ->
+            PhotoRow(
+                row = row,
+                onReplace = { onReplacePhoto(row.photo) },
+                onDelete = { onDeletePhoto(row.photo) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeightRow(row: WeightRowState, onDelete: () -> Unit) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(top = ROW_TOP_PADDING),
         verticalAlignment = Alignment.CenterVertically,
@@ -64,10 +87,30 @@ internal fun DetailWeightRow(row: WeightRowState, onDelete: () -> Unit, modifier
 }
 
 @Composable
-internal fun DetailPhotoRow(row: PhotoRowState, actions: PhotoRowActions, modifier: Modifier = Modifier) {
+private fun BodyRowLabel(text: String, modifier: Modifier = Modifier) {
+    MicroLabel(
+        text = text,
+        style = MicroLabelStyle(tone = MicroLabelTone.Dim),
+        modifier = modifier.padding(end = LABEL_END_PADDING),
+    )
+}
+
+@Composable
+private fun BodyRowDelete(canDelete: Boolean, description: String, onDelete: () -> Unit) {
+    if (!canDelete) return
+    HIconButton(
+        icon = Icons.Rounded.Delete,
+        contentDescription = description,
+        onClick = onDelete,
+        variant = IconButtonVariant.Destructive,
+    )
+}
+
+@Composable
+private fun PhotoRow(row: PhotoRowState, onReplace: () -> Unit, onDelete: () -> Unit) {
     Hairline()
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(top = ROW_TOP_PADDING),
         verticalAlignment = Alignment.Top,
@@ -77,11 +120,11 @@ internal fun DetailPhotoRow(row: PhotoRowState, actions: PhotoRowActions, modifi
             modifier = Modifier.padding(top = PHOTO_LABEL_TOP_PADDING),
         )
         PhotoColumn(row = row, modifier = Modifier.weight(1f))
-        PhotoRowReplace(canReplace = row.canDelete, onReplace = actions.onReplace)
+        PhotoRowReplace(canReplace = row.canDelete, onReplace = onReplace)
         BodyRowDelete(
             canDelete = row.canDelete,
             description = stringResource(R.string.history_delete_photo),
-            onDelete = actions.onDelete,
+            onDelete = onDelete,
         )
     }
 }
@@ -103,15 +146,6 @@ private fun PhotoColumn(row: PhotoRowState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BodyRowLabel(text: String, modifier: Modifier = Modifier) {
-    MicroLabel(
-        text = text,
-        style = MicroLabelStyle(tone = MicroLabelTone.Dim),
-        modifier = modifier.padding(end = LABEL_END_PADDING),
-    )
-}
-
-@Composable
 private fun PhotoRowReplace(canReplace: Boolean, onReplace: () -> Unit) {
     if (!canReplace) return
     HIconButton(
@@ -122,25 +156,19 @@ private fun PhotoRowReplace(canReplace: Boolean, onReplace: () -> Unit) {
     )
 }
 
-@Composable
-private fun BodyRowDelete(canDelete: Boolean, description: String, onDelete: () -> Unit) {
-    if (!canDelete) return
-    HIconButton(
-        icon = Icons.Rounded.Delete,
-        contentDescription = description,
-        onClick = onDelete,
-        variant = IconButtonVariant.Destructive,
-    )
-}
-
 @Preview(backgroundColor = 0xFF0A0A0C, showBackground = true)
 @Composable
-private fun DetailPhotoRowPreview() {
+private fun HistoryBodyDetailPreview() {
     val photo = ProgressPhoto("p1", LocalDate(2026, 11, 10), PhotoType.TRUNK, "", 0L)
     AtelierTheme {
-        DetailPhotoRow(
-            row = PhotoRowState(photo, canDelete = true, descriptionRes = R.string.history_photo_trunk_description),
-            actions = PhotoRowActions(onReplace = {}, onDelete = {}),
+        HistoryBodyDetail(
+            weight = null,
+            photos = persistentListOf(
+                PhotoRowState(photo, canDelete = true, descriptionRes = R.string.history_photo_trunk_description),
+            ),
+            onDeleteWeight = {},
+            onReplacePhoto = {},
+            onDeletePhoto = {},
         )
     }
 }
