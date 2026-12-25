@@ -9,10 +9,10 @@ import com.emm.mybest.core.flow.SUBSCRIPTION_TIMEOUT_MS
 import com.emm.mybest.core.flow.effectFlow
 import com.emm.mybest.domain.usecase.history.GetHistoryUseCase
 import com.emm.mybest.domain.usecase.history.GetLogbookUseCase
-import com.emm.mybest.domain.usecase.photo.ReplacePhotoResult
 import com.emm.mybest.domain.usecase.weight.DeleteWeightByDateUseCase
 import com.emm.mybest.domain.validation.NoteValidationError
 import com.emm.mybest.features.history.presentation.calendar.toMarks
+import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
 import com.emm.mybest.features.history.presentation.daydetail.toDayDetailState
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
@@ -32,40 +32,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
-private fun initialHistoryState(today: LocalDate): HistoryState {
-    val month = YearMonthValue.from(today)
-    return HistoryState(
-        today = today,
-        currentMonth = month,
-        selectedMonth = month,
-        monthNavigationLabel = month.toNavigationLabel(),
-    )
-}
-
-private suspend fun HistoryPhotoUseCases.handle(
-    intent: HistoryIntent.PhotoIntent,
-    effects: MutableSharedFlow<HistoryEffect>,
-) {
-    when (intent) {
-        is HistoryIntent.OnDeletePhoto -> delete(intent.photoId)
-        is HistoryIntent.OnPhotoReplacementCaptured -> effects.emit(
-            attempt { replace(intent.photoId, intent.uri) }
-                .fold(onSuccess = ::toReplaceEffect, onFailure = { HistoryEffect.PhotoReplaceFailed }),
-        )
-    }
-}
-
-private fun toReplaceEffect(result: ReplacePhotoResult): HistoryEffect = when (result) {
-    ReplacePhotoResult.Replaced -> HistoryEffect.PhotoReplaced
-    ReplacePhotoResult.PhotoNotFound -> HistoryEffect.PhotoNotFound
-}
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryViewModel(
     private val getHistoryUseCase: GetHistoryUseCase,
     private val getLogbookUseCase: GetLogbookUseCase,
     private val deleteWeightByDate: DeleteWeightByDateUseCase,
-    private val photoUseCases: HistoryPhotoUseCases,
+    private val photoEditor: PhotoEditor,
     private val noteUseCases: HistoryNoteUseCases,
     appDayClock: AppDayClock,
 ) : ViewModel() {
@@ -137,7 +109,7 @@ class HistoryViewModel(
                 deleteWeightByDate(intent.date)
             }
             is HistoryIntent.PhotoIntent -> viewModelScope.launch {
-                photoUseCases.handle(intent, _effect)
+                _effect.announce(photoEditor.applyIntent(intent))
             }
         }
     }
@@ -206,4 +178,18 @@ class HistoryViewModel(
         if (noteJob?.isActive == true) return
         noteJob = viewModelScope.launch { action() }
     }
+}
+
+private fun initialHistoryState(today: LocalDate): HistoryState {
+    val month = YearMonthValue.from(today)
+    return HistoryState(
+        today = today,
+        currentMonth = month,
+        selectedMonth = month,
+        monthNavigationLabel = month.toNavigationLabel(),
+    )
+}
+
+private suspend fun MutableSharedFlow<HistoryEffect>.announce(effect: HistoryEffect?) {
+    if (effect != null) emit(effect)
 }
