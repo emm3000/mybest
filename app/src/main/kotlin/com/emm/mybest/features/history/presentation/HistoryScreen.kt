@@ -156,10 +156,7 @@ private fun HistoryPagerContent(
 ) {
     when {
         state.isLoading -> HistoryLoadingContent(modifier = modifier)
-        state.errorMessage != null -> HistoryErrorContent(
-            message = state.errorMessage,
-            modifier = modifier,
-        )
+        state.hasLoadFailed -> HistoryErrorContent(modifier = modifier)
         else -> HistoryPagedContent(
             state = state,
             today = today,
@@ -210,7 +207,7 @@ private fun HistoryLoadingContent(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun HistoryErrorContent(message: String, modifier: Modifier = Modifier) {
+private fun HistoryErrorContent(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.padding(horizontal = HISTORY_GUT),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -219,6 +216,9 @@ private fun HistoryErrorContent(message: String, modifier: Modifier = Modifier) 
             text = stringResource(R.string.history_error_label),
             style = MicroLabelStyle(tone = MicroLabelTone.Dim),
         )
-        MicroLabel(text = message, style = MicroLabelStyle(tone = MicroLabelTone.Dim))
+        MicroLabel(
+            text = stringResource(R.string.history_load_failed),
+            style = MicroLabelStyle(tone = MicroLabelTone.Dim),
+        )
     }
 }

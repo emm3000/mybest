@@ -25,7 +25,7 @@ data class HistoryState(
     val selectedDate: LocalDate? = null,
     val noteEditor: NoteEditorState? = null,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null,
+    val hasLoadFailed: Boolean = false,
 ) {
     val canWriteNote: Boolean get() = selectedMonth == currentMonth
 }

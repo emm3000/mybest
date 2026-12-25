@@ -24,6 +24,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -147,7 +148,22 @@ class HistoryViewModelTest {
             val loaded = awaitItem()
             assertFalse(loaded.isLoading)
             assertTrue(loaded.dayMarks.isEmpty())
-            assertNull(loaded.errorMessage)
+            assertFalse(loaded.hasLoadFailed)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `a failed load is reported without its cause`() = runTest {
+        val viewModel = buildViewModel()
+        every { getHistoryUseCase(any()) } returns flow { throw IllegalStateException("Unknown PhotoType value") }
+
+        viewModel.state.test {
+            awaitItem()
+            val failed = awaitItem()
+            assertFalse(failed.isLoading)
+            assertFalse(failed.toString().contains("Unknown PhotoType value"))
+            assertTrue(failed.hasLoadFailed)
             cancelAndIgnoreRemainingEvents()
         }
     }
