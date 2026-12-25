@@ -9,6 +9,13 @@ import com.emm.mybest.domain.usecase.RestoreDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.UpdateSetupUseCase
 import com.emm.mybest.domain.usecase.capture.ObserveCaptureSummaryUseCase
 import com.emm.mybest.domain.usecase.debts.ObserveDebtSummaryUseCase
+import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
+import com.emm.mybest.features.settings.presentation.goals.GoalEditor
+import com.emm.mybest.features.settings.presentation.goals.GoalField
+import com.emm.mybest.features.settings.presentation.goals.GoalRowState
+import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
+import com.emm.mybest.features.settings.presentation.onboarding.SetupSection
+import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
 import com.emm.mybest.testing.FakeDebtRepository
 import com.emm.mybest.testing.FakeNotificationCaptureRepository
 import com.emm.mybest.testing.FakePurchaseGoalRepository
@@ -28,24 +35,24 @@ class SettingsSectionRowsTest {
     private fun buildViewModel(): SettingsViewModel {
         val setupRepository = FakeSetupRepository()
         return SettingsViewModel(
-            dependencies = SettingsDependencies(
-                userPreferencesRepository = mockk<UserPreferencesRepository>(),
+            goalEditor = GoalEditor(
+                ObserveSetupUseCase(setupRepository),
+                UpdateSetupUseCase(setupRepository),
+            ),
+            reminderEditor = ReminderEditor(
+                ObserveSetupUseCase(setupRepository),
+                UpdateSetupUseCase(setupRepository),
+            ),
+            backupTransfer = BackupTransfer(
                 exportDatabaseBackupUseCase = mockk<ExportDatabaseBackupUseCase>(),
                 restoreDatabaseBackupUseCase = mockk<RestoreDatabaseBackupUseCase>(),
-                goalsEditor = SettingsGoalsEditor(
-                    ObserveSetupUseCase(setupRepository),
-                    UpdateSetupUseCase(setupRepository),
-                ),
-                remindersEditor = SettingsRemindersEditor(
-                    ObserveSetupUseCase(setupRepository),
-                    UpdateSetupUseCase(setupRepository),
-                ),
-                rowSources = SettingsRowSources(
-                    ObserveDebtSummaryUseCase(FakeDebtRepository()),
-                    FakePurchaseGoalRepository(),
-                    ObserveCaptureSummaryUseCase(FakeNotificationCaptureRepository()),
-                ),
                 appRestarter = mockk<AppRestarter>(relaxUnitFun = true),
+            ),
+            userPreferencesRepository = mockk<UserPreferencesRepository>(),
+            linkRowsSource = LinkRowsSource(
+                ObserveDebtSummaryUseCase(FakeDebtRepository()),
+                FakePurchaseGoalRepository(),
+                ObserveCaptureSummaryUseCase(FakeNotificationCaptureRepository()),
             ),
         )
     }
@@ -58,21 +65,21 @@ class SettingsSectionRowsTest {
             val sectionRows = expectMostRecentItem().sectionRows
             assertEquals(
                 listOf(
-                    SettingsField.WEEKLY_GYM,
-                    SettingsField.WEEKLY_DIET,
-                    SettingsField.WEEKLY_ENGLISH,
-                    SettingsField.WEEKLY_ALCOHOL,
+                    GoalField.WEEKLY_GYM,
+                    GoalField.WEEKLY_DIET,
+                    GoalField.WEEKLY_ENGLISH,
+                    GoalField.WEEKLY_ALCOHOL,
                 ),
-                sectionRows.getValue(SettingsSetupSection.CHECKS).map { it.field },
+                sectionRows.getValue(SetupSection.CHECKS).map { it.field },
             )
             assertEquals(
-                listOf(SettingsField.MONTHLY_OUTING_LIMIT, SettingsField.TYPICAL_OUTING_COST),
-                sectionRows.getValue(SettingsSetupSection.OUTINGS).map { it.field },
+                listOf(GoalField.MONTHLY_OUTING_LIMIT, GoalField.TYPICAL_OUTING_COST),
+                sectionRows.getValue(SetupSection.OUTINGS).map { it.field },
             )
-            assertEquals(emptyList<SettingsGoalRow>(), sectionRows.getValue(SettingsSetupSection.MONEY))
+            assertEquals(emptyList<GoalRowState>(), sectionRows.getValue(SetupSection.MONEY))
             assertEquals(
-                listOf(SettingsField.TARGET_WEIGHT),
-                sectionRows.getValue(SettingsSetupSection.WEIGHT).map { it.field },
+                listOf(GoalField.TARGET_WEIGHT),
+                sectionRows.getValue(SetupSection.WEIGHT).map { it.field },
             )
             cancelAndIgnoreRemainingEvents()
         }

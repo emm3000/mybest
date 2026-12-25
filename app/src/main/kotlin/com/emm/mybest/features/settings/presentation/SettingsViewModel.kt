@@ -6,7 +6,13 @@ import com.emm.mybest.BuildConfig
 import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.core.flow.SUBSCRIPTION_TIMEOUT_MS
 import com.emm.mybest.core.flow.effectFlow
-import com.emm.mybest.domain.repository.RestoreResult
+import com.emm.mybest.domain.repository.UserPreferencesRepository
+import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
+import com.emm.mybest.features.settings.presentation.goals.GoalEditor
+import com.emm.mybest.features.settings.presentation.goals.toGoalRows
+import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
+import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
+import com.emm.mybest.features.settings.presentation.reminders.toRemindersState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -15,7 +21,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
-    private val dependencies: SettingsDependencies,
+    private val goalEditor: GoalEditor,
+    private val reminderEditor: ReminderEditor,
+    private val backupTransfer: BackupTransfer,
+    private val userPreferencesRepository: UserPreferencesRepository,
+    linkRowsSource: LinkRowsSource,
     appVersionName: String = BuildConfig.VERSION_NAME,
     appVersionCode: Int = BuildConfig.VERSION_CODE,
 ) : ViewModel() {
@@ -26,20 +36,19 @@ class SettingsViewModel(
     val effect = _effect.asSharedFlow()
 
     val state: StateFlow<SettingsState> = combine(
-        dependencies.goalsEditor.goals,
-        dependencies.remindersEditor.picker,
-        dependencies.rowSources.observe(),
-    ) { goals, picker, rows ->
-        val goalRows = goals.setup.toGoalRows()
+        goalEditor.goals,
+        reminderEditor.openReminder,
+        linkRowsSource.observe(),
+    ) { goals, openReminder, linkRows ->
         SettingsState(
-            reminderPicker = picker,
-            appVersionLabel = appVersionLabel,
             goals = goals,
-            goalRows = goalRows,
-            reminders = goals.setup.toReminders(),
-            debts = rows.debts,
-            purchaseGoal = rows.purchaseGoal,
-            capture = rows.capture,
+            goalRows = goals.setup.toGoalRows(),
+            debts = linkRows.debts,
+            purchaseGoal = linkRows.purchaseGoal,
+            capture = linkRows.capture,
+            reminders = goals.setup.toRemindersState(),
+            openReminder = openReminder,
+            appVersionLabel = appVersionLabel,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -48,96 +57,29 @@ class SettingsViewModel(
     )
 
     fun onIntent(intent: SettingsIntent) {
-        when (intent) {
-            is SettingsIntent.OnNotificationsToggle -> updateNotificationsPreference(intent.enabled)
-            is SettingsIntent.BackupIntent -> handleBackupIntent(intent)
-            is SettingsIntent.FieldIntent -> handleFieldIntent(intent)
-            is SettingsIntent.ReminderIntent -> handleReminderIntent(intent)
-            SettingsIntent.OnReplayOnboarding -> replayOnboarding()
-        }
-    }
-
-    private fun handleBackupIntent(intent: SettingsIntent.BackupIntent) {
-        when (intent) {
-            is SettingsIntent.OnExportBackup -> exportBackup(intent.targetUri)
-            is SettingsIntent.OnImportBackup -> importBackup(intent.sourceUri)
-        }
-    }
-
-    private fun handleFieldIntent(intent: SettingsIntent.FieldIntent) {
-        viewModelScope.launch { dependencies.goalsEditor.handle(intent)?.let { _effect.emit(it) } }
-    }
-
-    private fun handleReminderIntent(intent: SettingsIntent.ReminderIntent) {
-        viewModelScope.launch { dependencies.remindersEditor.handle(intent)?.let { _effect.emit(it) } }
-    }
-
-    private fun replayOnboarding() {
         viewModelScope.launch {
-            attempt {
-                dependencies.userPreferencesRepository.updateOnboardingCompleted(false)
-            }.onFailure {
-                _effect.emit(
-                    SettingsEffect.ShowError(
-                        it.message ?: "No se pudo actualizar la configuración",
-                    ),
-                )
+            when (intent) {
+                is SettingsIntent.GoalIntent -> announce(goalEditor.applyIntent(intent))
+                is SettingsIntent.ReminderIntent -> announce(reminderEditor.applyIntent(intent))
+                is SettingsIntent.OnExportBackup -> announce(backupTransfer.exportTo(intent.targetUri))
+                is SettingsIntent.OnImportBackup -> backupTransfer.restoreFrom(intent.sourceUri, ::announce)
+                is SettingsIntent.OnNotificationsToggle -> savePreference {
+                    userPreferencesRepository.updateNotificationsEnabled(intent.enabled)
+                }
+                SettingsIntent.OnReplayOnboarding -> savePreference {
+                    userPreferencesRepository.updateOnboardingCompleted(false)
+                }
             }
         }
     }
 
-    private fun updateNotificationsPreference(enabled: Boolean) {
-        viewModelScope.launch {
-            attempt {
-                dependencies.userPreferencesRepository.updateNotificationsEnabled(enabled)
-            }.onFailure {
-                _effect.emit(
-                    SettingsEffect.ShowError(
-                        it.message ?: "No se pudo actualizar la configuración",
-                    ),
-                )
-            }
+    private suspend fun announce(effect: SettingsEffect?) {
+        if (effect != null) _effect.emit(effect)
+    }
+
+    private suspend fun savePreference(save: suspend () -> Unit) {
+        attempt { save() }.onFailure {
+            announce(SettingsEffect.ShowError(it.message ?: "No se pudo actualizar la configuración"))
         }
-    }
-
-    private fun exportBackup(targetUri: String) {
-        viewModelScope.launch {
-            dependencies.exportDatabaseBackupUseCase(targetUri)
-                .onSuccess {
-                    _effect.emit(SettingsEffect.ShowMessage("Backup exportado correctamente"))
-                }.onFailure {
-                    _effect.emit(
-                        SettingsEffect.ShowError(
-                            it.message ?: "No se pudo exportar el backup",
-                        ),
-                    )
-                }
-        }
-    }
-
-    private fun importBackup(sourceUri: String) {
-        viewModelScope.launch {
-            dependencies.restoreDatabaseBackupUseCase(sourceUri)
-                .onSuccess { result ->
-                    when (result) {
-                        RestoreResult.RequiresRestart -> announceRestoredAndRestart()
-                        RestoreResult.OtherSchemaVersion -> _effect.emit(SettingsEffect.BackupFromOtherVersion)
-                        RestoreResult.NotRestoredRequiresRestart -> announceNotRestoredAndRestart()
-                        RestoreResult.UnreadableFile -> _effect.emit(SettingsEffect.BackupFileUnreadable)
-                    }
-                }.onFailure {
-                    _effect.emit(SettingsEffect.BackupImportFailed)
-                }
-        }
-    }
-
-    private suspend fun announceRestoredAndRestart() {
-        _effect.emit(SettingsEffect.BackupRestored)
-        dependencies.appRestarter.restart()
-    }
-
-    private suspend fun announceNotRestoredAndRestart() {
-        _effect.emit(SettingsEffect.BackupNotRestored)
-        dependencies.appRestarter.restart()
     }
 }

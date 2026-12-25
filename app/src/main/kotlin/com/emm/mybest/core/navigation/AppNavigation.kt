@@ -23,7 +23,6 @@ import com.emm.mybest.features.photo.presentation.PhotosViewModel
 import com.emm.mybest.features.photo.presentation.viewer.PhotoViewer
 import com.emm.mybest.features.preouting.presentation.PreOutingScreen
 import com.emm.mybest.features.preouting.presentation.PreOutingViewModel
-import com.emm.mybest.features.settings.presentation.SettingsCallbacks
 import com.emm.mybest.features.settings.presentation.SettingsScreen
 import com.emm.mybest.features.settings.presentation.SettingsViewModel
 import com.emm.mybest.features.weight.presentation.AddWeightScreen
@@ -129,12 +128,10 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         val viewModel: SettingsViewModel = koinViewModel()
         SettingsScreen(
             viewModel = viewModel,
-            callbacks = SettingsCallbacks(
-                onDebtsClick = { navigator.navigate(Screen.Debts) },
-                onPurchaseGoalClick = { navigator.navigate(Screen.PurchaseGoal) },
-                onCaptureClick = { navigator.navigate(Screen.NotificationCapture) },
-                bottomBar = rememberBottomBar(Screen.Settings, navigator),
-            ),
+            onDebtsClick = { navigator.navigate(Screen.Debts) },
+            onPurchaseGoalClick = { navigator.navigate(Screen.PurchaseGoal) },
+            onCaptureClick = { navigator.navigate(Screen.NotificationCapture) },
+            bottomBar = rememberBottomBar(Screen.Settings, navigator),
             modifier = Modifier,
         )
     }

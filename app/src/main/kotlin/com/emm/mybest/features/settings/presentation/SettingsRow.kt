@@ -16,121 +16,77 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.emm.mybest.ui.components.atelier.AtelierCaret
 import com.emm.mybest.ui.components.atelier.MicroLabel
-import com.emm.mybest.ui.components.atelier.MicroLabelStyle
-import com.emm.mybest.ui.components.atelier.MicroLabelTone
 import com.emm.mybest.ui.theme.AtelierInk
 import com.emm.mybest.ui.theme.AtelierInkSecondary
-import com.emm.mybest.ui.theme.AtelierInkTertiary
 import com.emm.mybest.ui.theme.AtelierMonoFamily
 import com.emm.mybest.ui.theme.AtelierSerifFamily
 
-private val SETTINGS_GUT = 28.dp
-private val ROW_VERTICAL_PADDING = 18.dp
-private val VALUE_ROW_TOP = 8.dp
-private val CAPTION_TOP = 6.dp
-private val VALUE_EXTRA_GAP = 14.dp
-private val ROW_INNER_GAP = 18.dp
-private val VALUE_SIZE = 26.sp
-private val EXTRA_SIZE = 10.sp
-private val EXTRA_LETTER_SPACING = 0.16.em
-private val CAPTION_LETTER_SPACING = 0.10.em
-private val CAPTION_SIZE = 10.sp
+internal val SETTINGS_GUTTER = 28.dp
 
-internal data class SettingsRowParams(
-    val label: String,
-    val value: String,
-    val caption: String? = null,
-    val labelActive: Boolean = false,
-    val extra: String? = null,
-    val onValueClick: () -> Unit = {},
-    val onExtraClick: (() -> Unit)? = null,
-)
+private val ROW_VERTICAL_PADDING = 18.dp
+private val ROW_INNER_GAP = 18.dp
+private val VALUE_ROW_TOP = 8.dp
+private val VALUE_SECOND_ACTION_GAP = 14.dp
+private val VALUE_SIZE = 26.sp
+private val SECOND_ACTION_SIZE = 10.sp
+private val SECOND_ACTION_LETTER_SPACING = 0.16.em
 
 @Composable
 internal fun SettingsRow(
-    params: SettingsRowParams,
+    label: String,
+    value: String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    secondActionLabel: String? = null,
+    onSecondActionClick: () -> Unit = {},
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = params.onValueClick)
-            .padding(horizontal = SETTINGS_GUT, vertical = ROW_VERTICAL_PADDING),
+            .clickable(onClick = onClick)
+            .padding(horizontal = SETTINGS_GUTTER, vertical = ROW_VERTICAL_PADDING),
         horizontalArrangement = Arrangement.spacedBy(ROW_INNER_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SettingsRowContent(
-            params = params,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            MicroLabel(text = label)
+            Row(
+                modifier = Modifier.padding(top = VALUE_ROW_TOP),
+                horizontalArrangement = Arrangement.spacedBy(VALUE_SECOND_ACTION_GAP),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                ValueText(value)
+                if (secondActionLabel != null) SecondActionText(text = secondActionLabel, onClick = onSecondActionClick)
+            }
+        }
         AtelierCaret()
     }
 }
 
 @Composable
-private fun SettingsRowContent(
-    params: SettingsRowParams,
-    modifier: Modifier = Modifier,
-) {
-    val labelTone = if (params.labelActive) MicroLabelTone.Done else MicroLabelTone.Default
-    Column(modifier = modifier) {
-        MicroLabel(
-            text = params.label,
-            style = MicroLabelStyle(tone = labelTone),
-        )
-        ValueRow(params = params)
-        if (params.caption != null) {
-            Text(
-                text = params.caption,
-                modifier = Modifier.padding(top = CAPTION_TOP),
-                style = TextStyle(
-                    fontFamily = AtelierMonoFamily,
-                    fontSize = CAPTION_SIZE,
-                    letterSpacing = CAPTION_LETTER_SPACING,
-                    color = AtelierInkTertiary,
-                ),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ValueRow(params: SettingsRowParams) {
-    Row(
-        modifier = Modifier.padding(top = VALUE_ROW_TOP),
-        horizontalArrangement = Arrangement.spacedBy(VALUE_EXTRA_GAP),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        Text(
-            text = params.value,
-            style = TextStyle(
-                fontFamily = AtelierSerifFamily,
-                fontSize = VALUE_SIZE,
-                color = AtelierInk,
-            ),
-        )
-        if (params.extra != null) {
-            ExtraLabel(
-                extra = params.extra,
-                onExtraClick = params.onExtraClick,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ExtraLabel(
-    extra: String,
-    onExtraClick: (() -> Unit)?,
-) {
-    val extraModifier = if (onExtraClick != null) Modifier.clickable(onClick = onExtraClick) else Modifier
+private fun ValueText(text: String) {
     Text(
-        text = extra,
-        modifier = extraModifier,
+        text = text,
+        style = TextStyle(
+            fontFamily = AtelierSerifFamily,
+            fontSize = VALUE_SIZE,
+            color = AtelierInk,
+        ),
+    )
+}
+
+@Composable
+private fun SecondActionText(
+    text: String,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = text,
+        modifier = Modifier.clickable(onClick = onClick),
         style = TextStyle(
             fontFamily = AtelierMonoFamily,
-            fontSize = EXTRA_SIZE,
-            letterSpacing = EXTRA_LETTER_SPACING,
+            fontSize = SECOND_ACTION_SIZE,
+            letterSpacing = SECOND_ACTION_LETTER_SPACING,
             color = AtelierInkSecondary,
         ),
     )
