@@ -151,6 +151,9 @@ ksp {
 }
 
 tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/kotlin")
+        .withPropertyName("sourcesReadByProjectStructureTest")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
     extensions.configure(JacocoTaskExtension::class.java) {
         isIncludeNoLocationClasses = true
         excludes = listOf("jdk.internal.*")
