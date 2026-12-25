@@ -9,12 +9,12 @@ import com.emm.mybest.R
 import com.emm.mybest.features.settings.presentation.SettingsIntent
 import com.emm.mybest.features.settings.presentation.SettingsRow
 
-private const val BACKUP_FILE_NAME = "mybest-backup.db"
 private const val BACKUP_MIME_TYPE = "application/octet-stream"
 private const val ANY_MIME_TYPE = "*/*"
 
 @Composable
 internal fun BackupRow(
+    newExportName: () -> String,
     onIntent: (SettingsIntent.BackupIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -28,7 +28,7 @@ internal fun BackupRow(
     SettingsRow(
         label = stringResource(R.string.settings_backup_label),
         value = stringResource(R.string.settings_backup_export_value),
-        onClick = { exportFilePicker.launch(BACKUP_FILE_NAME) },
+        onClick = { exportFilePicker.launch(newExportName()) },
         modifier = modifier,
         secondActionLabel = stringResource(R.string.settings_backup_import_extra),
         onSecondActionClick = { importFilePicker.launch(arrayOf(ANY_MIME_TYPE)) },
