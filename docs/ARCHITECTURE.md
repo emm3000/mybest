@@ -1,75 +1,81 @@
-# MyBest - Architecture Overview
+# Architecture
 
-## 1. App Style
-- Android app with Jetpack Compose UI.
-- Clean architecture with separated layers: UI, domain, data.
-- MVI-like flow in features: State + Intent + Effect.
+How the code is organized and how data moves through it. One Gradle module (`app`), Jetpack Compose, Room, WorkManager and Koin.
 
-## 2. Layer Boundaries
-- UI (`features/*` + `ui/components`): rendering and user events.
-- Domain (`domain/*`): models, use cases, contracts.
-- Data (`data/*`): Room DAOs/entities, repository implementations, mappers, reminder workers, notification capture service.
-- DI (`di/AppModule.kt`): the single Koin module; ViewModels via `koinViewModel()`.
+The rules for writing code (what each layer may import, the State / Intent / Effect contract, dependency injection) are in [`.claude/rules/architecture.md`](../.claude/rules/architecture.md). What each screen does is in [`FEATURES.md`](FEATURES.md).
 
-## 3. Core Runtime Flows
-- ViewModel receives Intent.
-- ViewModel updates StateFlow for UI state.
-- ViewModel emits one-shot effects via SharedFlow.
-- UseCase orchestrates domain rules and repository calls.
-- Repository persists/reads through Room or platform services.
+## Packages
 
-## 4. Main Modules
-Feature scope and acceptance live in [`PRD.md`](PRD.md); per-feature behavior in [`FEATURES.md`](FEATURES.md). Each module is `features/<name>/presentation/`; most have a use-case package under `domain/usecase/<name>/`, while `settings` and backup use cases sit directly in `domain/usecase/`.
+Paths are relative to `app/src/main/kotlin/com/emm/mybest/`.
 
-| Module | Role |
+| Package | Holds |
 |---|---|
-| `home` | Home tab: routes to the daily checks, pre-outing, check-in or weekly summary (`ResolveHomeDestinationUseCase`) |
-| `onboarding` | First-run setup flow, gated at the app root |
-| `preouting` | Limits, Pre-outing checklist, planned Outing or Won night |
-| `checkin` | Next-day Check-in and unplanned Outing |
-| `debts` | Debts and Installments |
-| `goal` | Purchase goal, contributions, Not spent (estimated) |
-| `weight` | Weigh-in and trend |
-| `photo` | Progress photos (trunk, face), viewer, comparison |
-| `summary` | Weekly summary |
-| `history` | Calendar and day detail |
-| `capture` | Notification capture settings and captured list |
-| `settings` | Setup, reminders, backup and restore |
+| `features/<name>/presentation/` | One folder per screen or tab: composables, ViewModel, `State`, `Intent`, `Effect`, and the mapping from domain models to state |
+| `domain/models/` | Plain Kotlin models with their own small rules (`Debt`, `Outing`, `Setup`) |
+| `domain/usecase/<name>/` | One class per rule or action. Setup and backup use cases sit directly in `domain/usecase/` |
+| `domain/repository/` | The contracts that `data/` implements |
+| `data/` | Repository implementations, the Room database, backup, WorkManager reminders and the notification listener |
+| `core/` | App-day clock, money, coroutine and flow helpers, notification channels, permission rule |
+| `core/navigation/` | The navigation graph. It is the one part of `core/` that imports `features/` |
+| `ui/` | Theme and shared components, see [the design system](DESIGN_SYSTEM.md) |
+| `di/AppModule.kt` | Every binding |
 
-Navigation is Navigation 3 (`core/navigation/`): typed `Screen` keys, four top-level tabs (Home, Summary, History, Settings) and pushed screens on top. Each back stack entry gets its own saveable state and ViewModel store (`NavigationState.toEntries`), so a `koinViewModel()` inside an entry lives as long as the entry. `core/` also holds `datetime/` (app day, 05:00 cutoff, ADR 0003), `money/`, `flow/`, `coroutines/`, `notification/` and `permission/`.
+## How a screen gets its data
 
-## 5. Persistence
-Room database `my_best_db`, version 12 (`AppDatabase.SCHEMA_VERSION`). Schema JSON per version is committed under `app/schemas/`. Tables (the entities of `data/AppDatabase.kt`):
+The flow is one way. A tap becomes an `Intent`; the ViewModel calls a use case; the use case writes through a repository; Room emits the changed rows as a `Flow`; the use cases that observe them recompute; the ViewModel maps the result to a new `State`. Screens never ask for a reload.
 
-| Table                   | Description                                                   |
-|-------------------------|---------------------------------------------------------------|
-| `daily_weight`          | Weigh-in records                                              |
-| `progress_photo`        | Progress photos with `PhotoType` (TRUNK / FACE)               |
-| `user_setup`            | The single Setup row                                          |
-| `daily_check`           | Daily checks per app day and type                             |
-| `outing`                | Planned and unplanned Outings with Limits and Check-in data   |
-| `won_night`             | Won nights                                                    |
-| `no_outing_answer`      | "I stayed in" answers to the unplanned-outing question        |
-| `debt`                  | Debts                                                         |
-| `debt_payment`          | Installments marked paid                                      |
-| `purchase_goal`         | The Purchase goal                                             |
-| `goal_contribution`     | Real contributions to the Purchase goal                       |
-| `capture_app`           | Apps selected for notification capture                        |
-| `captured_notification` | Raw captured notifications (ADR 0002)                         |
-| `note`                  | Logbook notes                                                 |
+The [README](../README.md#one-tap-from-the-screen-to-the-database) follows one tap through the real files.
 
-Migration rule (PRD section 12, `.claude/rules/room.md`):
-- Version 10 is the v1 baseline (`AppDatabase.V1_SCHEMA_VERSION`). Only databases below it are recreated; the tables of the dropped plans went that way (ADR 0004).
-- From the baseline on, every structural change bumps `SCHEMA_VERSION`, adds an explicit `Migration` to `ALL_MIGRATIONS` in `data/RoomMigrations.kt`, ships the regenerated schema JSON and a `MigrationTestHelper` test in `AppDatabaseMigrationsTest`. No destructive fallback.
-- Data lives only on the device (ADR 0001), so a wipe is unrecoverable. Backup export and restore touch the database file and must keep working after any schema change.
+One-shot events, such as a snackbar or opening another screen, are `Effect`s.
 
-## 6. Quality Rules
-- Prefer early return for validation and guard clauses.
-- Keep conditional depth low and avoid callback chains in composables.
-- Keep business logic in use cases and viewmodels, not in UI widgets.
+## Navigation
 
-## 7. Visual Design
-The design language is Atelier Dark: `AtelierTheme` in `ui/theme/Theme.kt`, a single dark color scheme with tokens in `AtelierColors.kt`, `AtelierFonts.kt`, `Shape.kt` and `Type.kt`. Contributor rules are in `.claude/rules/ui.md`:
-- Use theme tokens and shared components in `ui/components/` and `ui/components/atelier/` (`MicroLabel`, `DisplayNumber`, `Hairline`) before raw Material3.
-- No hardcoded colors, dimensions or user-visible strings in feature screens.
-- Container composables hold the ViewModel; presentational composables take state and callbacks only.
+Navigation 3, in `core/navigation/`. `Screen` lists every destination, `AppNavigation` maps each one to its composable, and `AppRoot` shows onboarding until it is completed.
+
+Each back stack entry has its own saved state and ViewModel store, so a ViewModel lives as long as its entry.
+
+A notification or launcher shortcut starts `MainActivity` with an action from `NavigationActions.kt`. `LaunchActionRule` picks the screen and makes sure an action runs once.
+
+## Time
+
+Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr/0003-app-day-ends-at-5am.md)). `AppDayClock` gives the current app day and emits again when it changes. The other cutoffs are next to it in `core/datetime/`: morning ends at 12:00 and evening starts at 18:00.
+
+## Persistence
+
+| Data | Where |
+|---|---|
+| All records | Room database `my_best_db`, tables below |
+| Photos | JPEG files in the app's `files/photos/`; `progress_photo` keeps the address of each file |
+| Onboarding finished, notifications on or off | DataStore file `user_preferences` |
+
+| Table | Holds |
+|---|---|
+| `user_setup` | One row with goals, limits, targets and reminder times |
+| `daily_check` | One mark per app day and check |
+| `outing` | Outings with their limits and check-in; one per app day |
+| `won_night` | Nights the user stayed in, with the estimate of that moment |
+| `no_outing_answer` | "I stayed in" answers from the check-in |
+| `debt`, `debt_payment` | Debts, and the installments marked paid per month |
+| `purchase_goal`, `goal_contribution` | The goal and its contributions |
+| `daily_weight` | One weigh-in per app day |
+| `progress_photo` | Trunk and face photos |
+| `note` | Logbook notes |
+| `capture_app`, `captured_notification` | Apps to capture, and what was captured |
+
+Money is stored in cents and times in minutes since midnight. The Logbook has no table: `GetLogbookUseCase` merges the other ones.
+
+Version 10 is the v1 schema. Only older databases are recreated; every later change has a migration in `data/RoomMigrations.kt`. How to change the schema: [`.claude/rules/room.md`](../.claude/rules/room.md).
+
+## Reminders
+
+1. `MyBestApp` starts `SyncRemindersUseCase`, which watches the reminder times in the setup.
+2. When a time changes it calls a scheduler: the contract is in `domain/reminder/`, the WorkManager version in `data/reminder/`.
+3. When the work runs, the worker asks a use case in `domain/usecase/reminder/` whether the reminder still applies, and posts the notification.
+
+## Notification capture
+
+`NotificationCaptureService` receives every posted notification and hands it to `CaptureNotificationUseCase`, which keeps those from the selected apps. They are stored unmodified and nothing parses them ([ADR 0002](adr/0002-capture-notifications-now-parse-later.md)).
+
+## Backup
+
+`BackupRepositoryImpl` copies the database file out and back in. A restore first checks that the file has the same schema version and identity, then closes the database, swaps the file and relaunches the app, because the open connection cannot be reused.
