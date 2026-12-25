@@ -84,7 +84,6 @@ class SettingsViewModelTest {
     )
 
     private fun stubDefaults() {
-        coEvery { preferencesRepository.updateNotificationsEnabled(any()) } returns Unit
         coEvery { exportUseCase.invoke(any()) } returns Result.success(Unit)
         coEvery { restoreUseCase.invoke(any()) } returns Result.success(RestoreResult.RequiresRestart)
     }
@@ -121,17 +120,6 @@ class SettingsViewModelTest {
         val goalState = viewModel.state.first { it.purchaseGoal.name != null }.purchaseGoal
 
         assertEquals(PurchaseGoalRowState(name = "Zapatillas", priceLabel = "S/ 450.00"), goalState)
-    }
-
-    @Test
-    fun `OnNotificationsToggle updates preference`() = runTest {
-        stubDefaults()
-        val viewModel = buildViewModel()
-
-        viewModel.onIntent(SettingsIntent.OnNotificationsToggle(false))
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) { preferencesRepository.updateNotificationsEnabled(false) }
     }
 
     @Test

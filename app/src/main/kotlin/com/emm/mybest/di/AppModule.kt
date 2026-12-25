@@ -113,7 +113,6 @@ import com.emm.mybest.domain.usecase.relapse.ObserveReturnTimesUseCase
 import com.emm.mybest.domain.usecase.reminder.GetInstallmentRemindersUseCase
 import com.emm.mybest.domain.usecase.reminder.IsCheckInReminderDueUseCase
 import com.emm.mybest.domain.usecase.reminder.IsPhotoReminderDueUseCase
-import com.emm.mybest.domain.usecase.reminder.IsPreOutingReminderDueUseCase
 import com.emm.mybest.domain.usecase.reminder.SyncRemindersUseCase
 import com.emm.mybest.domain.usecase.summary.ObserveWeekDebtUseCase
 import com.emm.mybest.domain.usecase.summary.ObserveWeekMoneyUseCase
@@ -345,10 +344,9 @@ val appModule = module {
     factory { ReminderSchedulers(get(), get(), get()) }
     factory { SyncRemindersUseCase(get(), get()) }
     factory { IsPhotoReminderDueUseCase(get(), get(), get()) }
-    factory { IsCheckInReminderDueUseCase(get(), get(), get()) }
-    factory { IsPreOutingReminderDueUseCase(get()) }
+    factory { IsCheckInReminderDueUseCase(get(), get()) }
     single<DebtReminderScheduler> { DebtReminderSchedulerImpl(get(), get()) }
-    factory { GetInstallmentRemindersUseCase(get(), get(), get()) }
+    factory { GetInstallmentRemindersUseCase(get(), get()) }
 
     factory { ObserveOnboardingCompletedUseCase(get()) }
     factory { SetOnboardingCompletedUseCase(get()) }

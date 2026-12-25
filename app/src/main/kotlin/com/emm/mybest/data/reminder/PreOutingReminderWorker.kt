@@ -6,7 +6,6 @@ import androidx.work.WorkerParameters
 import com.emm.mybest.R
 import com.emm.mybest.core.navigation.ACTION_PRE_OUTING
 import com.emm.mybest.core.notification.PRE_OUTING_REMINDER_CHANNEL_ID
-import com.emm.mybest.domain.usecase.reminder.IsPreOutingReminderDueUseCase
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -27,13 +26,10 @@ class PreOutingReminderWorker(
     workerParams: WorkerParameters,
 ) : CoroutineWorker(context, workerParams), KoinComponent {
 
-    private val isPreOutingReminderDue: IsPreOutingReminderDueUseCase by inject()
     private val reminderNotifier: ReminderNotifier by inject()
 
     override suspend fun doWork(): Result {
-        if (isPreOutingReminderDue()) {
-            reminderNotifier.show(PRE_OUTING_NOTIFICATION)
-        }
+        reminderNotifier.show(PRE_OUTING_NOTIFICATION)
         return Result.success()
     }
 }

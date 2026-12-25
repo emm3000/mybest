@@ -63,9 +63,6 @@ class SettingsViewModel(
                 is SettingsIntent.ReminderIntent -> announce(reminderEditor.applyIntent(intent))
                 is SettingsIntent.OnExportBackup -> announce(backupTransfer.exportTo(intent.targetUri))
                 is SettingsIntent.OnImportBackup -> backupTransfer.restoreFrom(intent.sourceUri, ::announce)
-                is SettingsIntent.OnNotificationsToggle -> savePreference {
-                    userPreferencesRepository.updateNotificationsEnabled(intent.enabled)
-                }
                 SettingsIntent.OnReplayOnboarding -> savePreference {
                     userPreferencesRepository.updateOnboardingCompleted(false)
                 }

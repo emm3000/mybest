@@ -8,9 +8,7 @@ import com.emm.mybest.core.navigation.ACTION_ADD_PHOTO
 import com.emm.mybest.core.navigation.ACTION_ADD_WEIGHT
 import com.emm.mybest.core.notification.PHOTO_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.WEIGHT_REMINDER_CHANNEL_ID
-import com.emm.mybest.domain.repository.UserPreferencesRepository
 import com.emm.mybest.domain.usecase.reminder.IsPhotoReminderDueUseCase
-import kotlinx.coroutines.flow.first
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -42,12 +40,10 @@ class WeightReminderWorker(
     workerParams: WorkerParameters,
 ) : CoroutineWorker(context, workerParams), KoinComponent {
 
-    private val userPreferencesRepository: UserPreferencesRepository by inject()
     private val reminderNotifier: ReminderNotifier by inject()
     private val isPhotoReminderDue: IsPhotoReminderDueUseCase by inject()
 
     override suspend fun doWork(): Result {
-        if (!userPreferencesRepository.notificationsEnabled.first()) return Result.success()
         reminderNotifier.show(WEIGH_IN_NOTIFICATION)
         if (isPhotoReminderDue()) {
             reminderNotifier.show(PHOTO_NOTIFICATION)

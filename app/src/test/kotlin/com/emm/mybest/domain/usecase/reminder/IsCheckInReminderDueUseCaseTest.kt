@@ -7,7 +7,6 @@ import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.OutingKind
 import com.emm.mybest.testing.FakeOutingRepository
-import com.emm.mybest.testing.FakeUserPreferencesRepository
 import com.emm.mybest.testing.FixedClock
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -31,9 +30,7 @@ class IsCheckInReminderDueUseCaseTest {
     private fun useCase(
         repository: FakeOutingRepository,
         today: LocalDate,
-        preferences: FakeUserPreferencesRepository = FakeUserPreferencesRepository(),
     ) = IsCheckInReminderDueUseCase(
-        preferences,
         repository,
         AppDayClock(FixedClock(LocalDateTime(today, MID_MORNING).toInstant(LIMA)), LIMA),
     )
@@ -64,13 +61,5 @@ class IsCheckInReminderDueUseCaseTest {
         val repository = FakeOutingRepository(initialOutings = listOf(plannedOn(THURSDAY)))
 
         assertFalse(useCase(repository, SATURDAY).invoke())
-    }
-
-    @Test
-    fun `is not due when notifications are turned off`() = runTest {
-        val repository = FakeOutingRepository(initialOutings = listOf(plannedOn(FRIDAY)))
-        val preferences = FakeUserPreferencesRepository(isNotificationsEnabled = false)
-
-        assertFalse(useCase(repository, SATURDAY, preferences).invoke())
     }
 }

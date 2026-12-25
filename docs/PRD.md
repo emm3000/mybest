@@ -107,5 +107,4 @@ Target weight reached or trending toward it; debts lower; outings within the mon
 ## Open questions
 
 - Should the weekly summary have a Sunday notification? Today only Home opens it.
-- Should Settings have a notifications switch? Today reminders are turned off one by one or from the system settings.
 - Should a backup include photos? Today it holds only the database, so a restore on a new phone loses the pictures.
