@@ -31,7 +31,7 @@ A yes/no mark for one day on gym, diet, English or alcohol.
 _Avoid_: Habit, toggle, task
 
 **Weekly target**:
-The number of days per week a daily check should be done, set by the user.
+The number of days per week a daily check should be done, set by the user. For alcohol it is a maximum.
 _Avoid_: Goal (reserved for money and weight)
 
 **Relapse**:
@@ -65,7 +65,7 @@ One durable item the user wants, with a price, funded only by real contributions
 _Avoid_: Savings goal, wish
 
 **Estimated outing cost**:
-The expected spend of one outing: the declared typical cost until three outings exist, then their average.
+The expected spend of one outing. How it is computed: [PRD section 3](docs/PRD.md#3-pre-outing-screen).
 _Avoid_: Average night
 
 **Not spent (estimated)**:
@@ -75,13 +75,13 @@ _Avoid_: Savings
 ## Body
 
 **Weigh-in**:
-The weekly weight record on the user-chosen day.
+The weight record of one app day. The user picks one day of the week for its reminder.
 _Avoid_: Weight entry
 
 ## Logbook
 
 **Logbook** (bitácora):
-The second view of Historia: one month of notes and recorded events (outings, won nights, stayed-in answers, returns, weigh-ins, photos, paid installments and purchase-goal contributions), newest app day first. Daily checks are not part of it.
+The second view of Historia: one month of notes and recorded events, newest app day first. Daily checks are not part of it.
 _Avoid_: Journal, diary, feed, timeline
 
 **Note** (nota):

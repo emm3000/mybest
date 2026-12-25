@@ -1,97 +1,107 @@
-# MyBest - Feature Map
+# Features
 
-What the code does today, one section per scope item of the v1 PRD. Rules and acceptance criteria live in [`PRD.md`](PRD.md); decisions live in [`adr/`](adr/). Terms follow [`../GLOSSARY.md`](../GLOSSARY.md). Layers and persistence: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+What each screen does today. Why, scope and rules are in [`PRD.md`](PRD.md); terms in [`GLOSSARY.md`](../GLOSSARY.md); code layout in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-Paths below are relative to `app/src/main/kotlin/com/emm/mybest/`.
+Each screen lives in `features/<name>/presentation/`, under `app/src/main/kotlin/com/emm/mybest/`. The folder is given after each title.
 
-## Navigation and Home
+## Getting around
 
-- The root gate (`core/navigation/AppRoot.kt`) shows onboarding (`features/onboarding/`) until it is completed, then the app. Onboarding is not a PRD scope item; it walks through the welcome, daily checks, outings, money and weight steps.
-- Four bottom tabs: Home, Summary, History, Settings (`ui/components/HBottomNavigationBar.kt`). Other screens are pushed on top (`core/navigation/Screen.kt`).
-- The Home tab is routed by `domain/usecase/home/ResolveHomeDestinationUseCase.kt` to one of four destinations: the daily checks, the pre-outing screen, the check-in or the weekly summary. Home also offers shortcuts to the pre-outing screen, the check-in and the weekly summary (`features/home/`).
-- Reminder notifications and launch actions open their target screen through `core/navigation/LaunchActionRule.kt`.
+Onboarding shows until it is finished or skipped. After it there are four tabs: Diario, Resumen, Historia and Ajustes. Every other screen opens on top of a tab.
 
-## 1. Setup
+A notification opens its own screen: pre-outing, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
 
-PRD: [section 1](PRD.md#1-setup). ADR: [0001](adr/0001-all-data-stays-on-device.md).
+## Onboarding (`onboarding`)
 
-- One `Setup` model (`domain/models/Setup.kt`) held in `user_setup`; every field is unset until the user chooses it.
-- Edited from Settings (`features/settings/`): target weight, monthly outing limit, typical outing cost, weekly targets, reminder times, weigh-in day, photo reminder switch. Debts, the purchase goal and notification capture open their own screens from Settings rows.
+Five steps: welcome, daily checks, outings, money, and weight with reminders. Each step can set its values on the spot. "Omitir" leaves at once, and Ajustes can replay it.
 
-## 2. Daily checks
+## Diario (`home`)
 
-PRD: [section 2](PRD.md#2-daily-checks). ADR: [0003](adr/0003-app-day-ends-at-5am.md).
+The Home tab picks what to show:
 
-- Four checks (`domain/models/DailyCheckType.kt`): gym, diet, English, alcohol. Alcohol is inverted: done means the user drank.
-- Shown and marked from Home with the week against the weekly targets (`features/home/`, `domain/usecase/dailycheck/`). Records are keyed by app day.
+| When | Shows |
+|---|---|
+| 05:00–12:00, with a check-in to answer | Check-in |
+| 18:00–05:00 on a Friday or Saturday app day, with nothing decided | Pre-outing |
+| 18:00–05:00 on a Sunday app day | Weekly summary |
+| Any other time | Daily checks |
 
-## 3. Pre-outing screen
+"Ver mis checks de hoy" leaves the picked screen for the daily checks.
 
-PRD: [section 3](PRD.md#3-pre-outing-screen). ADR: [0003](adr/0003-app-day-ends-at-5am.md).
+The daily checks view has the four checks, the week against the targets, shortcuts, the next installment, and the latest weight and photo. Shortcuts to the pre-outing and the weekly summary are always there; the one to the check-in only when an outing is pending. Gym, diet and English toggle with one tap. Alcohol is a NO/SÍ question where SÍ means the user drank.
 
-- `features/preouting/`: comparison rows (outings this month, nearest installment, purchase goal left, outings against the monthly limit), then the decision.
-- Going out sets the Limits and the Pre-outing checklist and records a planned Outing (`PlanOutingUseCase`). Staying in records a Won night (`RecordWonNightUseCase`), allowed only on Friday and Saturday app days (`domain/models/Tonight.kt`).
-- Estimated outing cost: `GetEstimatedOutingCostUseCase` in `domain/usecase/preouting/`.
-- Reminders on Friday and Saturday at the chosen time (`data/reminder/PreOutingReminderSchedulerImpl.kt`).
+## Pre-outing (`preouting`)
 
-## 4. Next-day check-in
+- Shows the estimated outing cost, its share of the nearest installment, what is left for the purchase goal, outings against the monthly limit with a warning before going over it, and the money spent on outings and not spent this month.
+- A missing number becomes a prompt that opens the screen where it is set.
+- "Salgo" opens the limits form. Confirming needs a money limit above zero, drinks, a return time between 18:00 and 04:59, and both checklist steps.
+- "Me quedo" appears only on Friday and Saturday app days. The won night keeps the estimate of that moment.
+- One decision per app day.
 
-PRD: [section 4](PRD.md#4-next-day-check-in). ADR: [0003](adr/0003-app-day-ends-at-5am.md).
+## Check-in (`checkin`)
 
-- `features/checkin/`: for a pending Outing it records total spent, limits kept or exceeded and mood from 1 to 5. On Saturday and Sunday app days with no Outing and no stayed-in answer it asks whether the user went out, which records an unplanned Outing, or stayed in (`domain/usecase/checkin/ObserveCheckInTaskUseCase.kt`).
-- A check-in reminder fires at the user-chosen time (`data/reminder/CheckInReminderSchedulerImpl.kt`).
+- Opens on the oldest pending outing. With none pending, on Saturday and Sunday app days it asks about the evening before, unless the user already said they stayed in.
+- A planned outing asks for spend, drinks, return time and mood. An unplanned one asks for spend and mood.
+- Answering "Sí" for an evening saved as a won night replaces it with the outing.
+- The result lists each limit as kept or by how much it was exceeded. "Ahora no" leaves the outing pending.
 
-## 5. Relapse and return
+## Resumen (`summary`)
 
-PRD: [section 5](PRD.md#5-relapse-and-return). ADR: [0005](adr/0005-return-time-instead-of-streaks.md).
+One Monday to Sunday week: outings, limits kept, relapses and return time, checks against targets, weight and money. Two buttons move between weeks. A past week shows today's debt balance and labels it so.
 
-- Relapse reasons are broke a limit, over the monthly limit, unplanned (`domain/models/RelapseReason.kt`).
-- `domain/usecase/relapse/` computes relapses and Return time; they surface in the weekly summary and History. No resetting counter exists.
+## Historia (`history`)
 
-## 6. Money
+A month pager with two views:
 
-PRD: [section 6](PRD.md#6-money).
+- **CALENDARIO** marks each day with its checks, outings, relapses, won nights, weigh-ins and photos.
+- **BITÁCORA** (the Logbook) lists the month newest day first: outings, won nights, stayed-in answers, returns, weigh-ins, photos, paid installments (on their due date) and goal contributions. Daily checks are left out.
 
-- Debts (`features/debts/`, `domain/usecase/debts/`): add, edit, mark the Installment paid; one reminder per Debt a few days before the payment day (`domain/usecase/reminder/GetInstallmentRemindersUseCase.kt`).
-- Purchase goal (`features/goal/`, `domain/usecase/goal/`): one item, progress from user-entered contributions only.
-- Not spent (estimated): shown on the purchase goal screen, fed by Won nights (`domain/usecase/preouting/ObserveNotSpentThisMonthUseCase.kt`).
+Tapping a day or a row opens the day detail, where a weight can be deleted and a photo replaced or deleted.
 
-## 7. Body
+"Escribir nota" shows in the Logbook of the current month. A note holds up to 500 characters, keeps the time it was written, and is edited or deleted by tapping it.
 
-PRD: [section 7](PRD.md#7-body).
+## Debts (`debts`)
 
-- Weigh-in (`features/weight/`): weekly record, target weight and trend (`domain/usecase/weight/`). Weekly reminder on the chosen day and time (`data/reminder/WeightReminderSchedulerImpl.kt`).
-- Progress photos (`features/photo/`): trunk and face, camera capture, viewer, replace from the viewer (same type, date and place in the timeline; `ReplacePhotoUseCase`), timeline and before/after comparison. Optional photo reminder, off by default, published by the weigh-in reminder work when the latest photo is 28 days old or more.
+- Add, edit and delete debts. "MARCAR CUOTA PAGADA" books the installment due next and lowers the balance; the button comes back once that due date has passed.
+- A debt with no balance reads "SALDADA" and is skipped by Diario, the pre-outing and the reminder.
 
-## 8. Weekly summary
+## Purchase goal (`goal`)
 
-PRD: [section 8](PRD.md#8-weekly-summary).
+- One item with a price, its contributions and the percent reached. Editing it keeps the contributions; removing it deletes them after a confirmation.
+- A single contribution is deleted at once, without a confirmation.
+- "No gastado este mes (estimado)" is shown apart and never added.
 
-- `features/summary/` with `domain/usecase/summary/`: one screen for a Monday to Sunday app week with sections for outings, relapses and Return time, checks against targets, weigh-in trend and money. Reachable from the Summary tab, and opened by Home on Sunday evening.
+## Weigh-in (`weight`)
 
-## 9. Calendar
+One weight per app day, any day of the week, from 20 to 500 kg. A second one on the same day replaces the first. Shows the change since the last weigh-in and what is left to the target.
 
-PRD: [section 9](PRD.md#9-calendar).
+## Photos (`photo`)
 
-- `features/history/` (History tab): month pager with marks for checks, outings, relapses, won nights, weigh-ins and photos and a day detail (`domain/usecase/history/`).
-- Logbook: a "CALENDARIO" / "BITÁCORA" switch under the month hero picks the view, and the month pager and swipe work in both. The Logbook lists one month newest app day first, grouped by app day: outings with their check-in or relapse, won nights, stayed-in answers, returns, weigh-ins, photos, paid installments (on the due date of their month) and purchase-goal contributions. Daily checks are left out. `GetLogbookUseCase` merges the existing repositories, so there is no event table. A row opens that app day's detail.
-- Notes: the Logbook of the current month has an "Escribir nota" button. A note is stamped with the time and app day of writing, sits after the events of its day newest first, and is edited or deleted by tapping its row (`domain/usecase/note/`).
+Trunk and face photos taken with the system camera, in one timeline per type. The viewer can replace a photo, keeping its type and date. The comparison shows two photos with the days and kilos between them.
 
-## 10. Notification capture
+## Ajustes (`settings`)
 
-PRD: [section 10](PRD.md#10-notification-capture-groundwork-for-v11). ADR: [0002](adr/0002-capture-notifications-now-parse-later.md), [0001](adr/0001-all-data-stays-on-device.md).
+Goals and limits, reminder times, the weigh-in day, the photo reminder switch, backup and the onboarding replay. Rows open debts, the purchase goal and notification capture. Any value can be cleared.
 
-- `features/capture/` with `data/capture/NotificationCaptureService.kt`: pick apps from the installed ones, view captured notifications, delete all, turn capture off. Nothing is parsed.
-- Group summaries are not stored, and a repost with the same notification key, title and text as the latest stored row of that key is not stored again. A changed title or text is stored as a new row; stored rows are never modified. Rows stored before schema 11 have no key.
+## Notification capture (`capture`)
 
-## 11. Backup
+- Needs the system notification access, then the user picks apps from those with a launcher icon.
+- Not stored: other apps, group summaries, empty notifications, and a repost with the same key, title and text. A changed text is a new row.
+- The user can delete everything or turn capture off, which keeps what is stored.
 
-PRD: [section 11](PRD.md#11-backup). ADR: [0001](adr/0001-all-data-stays-on-device.md).
+## Backup
 
-- Export and restore of the database file from Settings (`domain/usecase/ExportDatabaseBackupUseCase.kt`, `domain/usecase/RestoreDatabaseBackupUseCase.kt`, `data/BackupRepositoryImpl.kt`). A backup from another schema version is refused; a successful restore restarts the app; a restore that fails after closing the database keeps the current data and also restarts the app. A file that is not a readable backup asks for a MyBest backup; any other failure before the database is closed says the data did not change.
+Exports and restores the database file from Ajustes. Photo files, the onboarding flag and the notifications preference are not in it.
 
-## 12. Data safety after v1
+After a restore the app relaunches itself. A backup from another schema version or an unreadable file is refused. If a restore fails after the database was closed, the data stays as it was and the app relaunches too.
 
-PRD: [section 12](PRD.md#12-data-safety-after-v1). ADR: [0004](adr/0004-drop-diet-and-exercise-plans.md).
+## Reminders
 
-- Migration policy is in [`ARCHITECTURE.md`](ARCHITECTURE.md#5-persistence) and `.claude/rules/room.md`.
+Each one is scheduled only after its time is set in Ajustes.
+
+| Reminder | Fires |
+|---|---|
+| Pre-outing | Friday and Saturday |
+| Check-in | Daily, only when yesterday's outing is pending |
+| Weigh-in | On the weigh-in day |
+| Photo | With the weigh-in reminder, if switched on and there is no photo from the last 28 days |
+| Installment | Three days before an unpaid installment |
