@@ -79,7 +79,7 @@ class SettingsViewModel(
 
     private suspend fun savePreference(save: suspend () -> Unit) {
         attempt { save() }.onFailure {
-            announce(SettingsEffect.ShowError(it.message ?: "No se pudo actualizar la configuración"))
+            announce(SettingsEffect.PreferenceSaveFailed)
         }
     }
 }

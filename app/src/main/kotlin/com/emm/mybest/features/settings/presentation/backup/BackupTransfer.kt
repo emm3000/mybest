@@ -13,8 +13,8 @@ class BackupTransfer(
 ) {
 
     suspend fun exportTo(targetUri: String): SettingsEffect = exportDatabaseBackupUseCase(targetUri).fold(
-        onSuccess = { SettingsEffect.ShowMessage("Backup exportado correctamente") },
-        onFailure = { SettingsEffect.ShowError(it.message ?: "No se pudo exportar el backup") },
+        onSuccess = { SettingsEffect.BackupExported },
+        onFailure = { SettingsEffect.BackupExportFailed },
     )
 
     suspend fun restoreFrom(sourceUri: String, announce: suspend (SettingsEffect) -> Unit) {
