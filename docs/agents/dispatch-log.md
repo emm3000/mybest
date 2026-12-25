@@ -1,10 +1,10 @@
 # Dispatch log
 
-The table in `.claude/skills/wave/SKILL.md` is tuned from this log. A table row with two or more `judgment` FIX FIRST verdicts moves one step up. A row that stays MERGE across many PRs may move one step down.
+What the first review said of each merged PR. The model table in `.claude/skills/wave/SKILL.md` is tuned from it, by the owner.
 
-The log has a fixed size. The Summary keeps the totals per table row forever. Recent keeps only the last 20 PRs. At cycle close the orchestrator appends the new PR to Recent. When Recent passes 20 rows, it adds the oldest rows to the Summary counts and deletes them.
+`scripts/mybest-merge` writes Recent and keeps its last 20 PRs. It adds each older row to the Summary and deletes it.
 
-Cause values: `checklist` (a recurring item from the dispatch checklist, the model was fine), `judgment` (a wrong decision the model made), `spec` (the issue was wrong or thin).
+Causes of a FIX FIRST: `checklist` (a rule or criterion was skipped, the model was fine), `judgment` (a wrong decision the model made), `spec` (the issue was wrong or thin).
 
 ## Summary
 
@@ -20,6 +20,13 @@ Totals of rows already folded out of Recent.
 | 4 | sonnet:high | 4 | 2 | 0 | 2 | 1 |
 | 4 | opus:medium | 4 | 3 | 0 | 1 | 0 |
 | 5 | opus:high | 28 | 22 | 1 | 5 | 0 |
+
+## Escaped bugs
+
+Bugs found after the merge. A row whose first reviews say MERGE while its PRs show up here has a lax review, not a good model. When you triage a bug, find the PR that introduced it with `git log -S '<code>'` and add a row by hand.
+
+| Bug issue | PR that introduced it |
+|---|---|
 
 ## Recent
 
