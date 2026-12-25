@@ -7,16 +7,6 @@ import com.emm.mybest.domain.models.OutingKind
 import com.emm.mybest.domain.models.RelapseReason
 
 @StringRes
-internal fun HistoryMarkKind.legendRes(): Int = when (this) {
-    HistoryMarkKind.CHECK -> R.string.history_legend_check
-    HistoryMarkKind.OUTING -> R.string.history_legend_outing
-    HistoryMarkKind.RELAPSE -> R.string.history_legend_relapse
-    HistoryMarkKind.WON_NIGHT -> R.string.history_legend_won_night
-    HistoryMarkKind.WEIGHT -> R.string.history_legend_weight
-    HistoryMarkKind.PHOTO -> R.string.history_legend_photo
-}
-
-@StringRes
 internal fun OutingKind.labelRes(): Int = when (this) {
     OutingKind.PLANNED -> R.string.history_detail_outing_planned
     OutingKind.UNPLANNED -> R.string.history_detail_outing_unplanned

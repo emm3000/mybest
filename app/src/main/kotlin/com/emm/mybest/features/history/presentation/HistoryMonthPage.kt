@@ -6,6 +6,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.emm.mybest.features.history.presentation.calendar.CalendarGrid
+import com.emm.mybest.features.history.presentation.calendar.CalendarState
+import com.emm.mybest.features.history.presentation.calendar.Legend
 import com.emm.mybest.ui.components.atelier.Hairline
 import kotlinx.datetime.LocalDate
 
@@ -42,8 +45,8 @@ private fun HistoryCalendarContent(
     today: LocalDate,
     onDateClick: (LocalDate) -> Unit,
 ) {
-    HistoryCalendarGrid(
-        calendar = HistoryCalendarState(
+    CalendarGrid(
+        calendar = CalendarState(
             month = state.selectedMonth,
             dayMarks = state.dayMarks,
             today = today,
@@ -51,5 +54,5 @@ private fun HistoryCalendarContent(
         onDateClick = onDateClick,
     )
     Hairline()
-    HistoryLegend()
+    Legend()
 }

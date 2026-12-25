@@ -21,6 +21,7 @@ import com.emm.mybest.domain.usecase.history.GetHistoryUseCase
 import com.emm.mybest.domain.usecase.history.GetLogbookUseCase
 import com.emm.mybest.domain.usecase.history.HistoryResult
 import com.emm.mybest.domain.usecase.weight.DeleteWeightByDateUseCase
+import com.emm.mybest.features.history.presentation.calendar.MarkKind
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
 import com.emm.mybest.ui.components.LimitOutcomeState
@@ -110,7 +111,7 @@ class HistoryViewModelDayStateTest {
 
         val marks = loaded(emptyResult(summary)).dayMarks.getValue(today)
 
-        assertEquals(listOf(HistoryMarkKind.RELAPSE), marks.marks)
+        assertEquals(listOf(MarkKind.RELAPSE), marks.marks)
     }
 
     @Test
@@ -119,7 +120,7 @@ class HistoryViewModelDayStateTest {
 
         val marks = loaded(emptyResult(summary)).dayMarks.getValue(today)
 
-        assertEquals(listOf(HistoryMarkKind.OUTING), marks.marks)
+        assertEquals(listOf(MarkKind.OUTING), marks.marks)
     }
 
     @Test
@@ -134,7 +135,7 @@ class HistoryViewModelDayStateTest {
         val marks = loaded(emptyResult(summary)).dayMarks.getValue(today)
 
         assertEquals(
-            listOf(HistoryMarkKind.WON_NIGHT, HistoryMarkKind.WEIGHT, HistoryMarkKind.PHOTO),
+            listOf(MarkKind.WON_NIGHT, MarkKind.WEIGHT, MarkKind.PHOTO),
             marks.marks,
         )
     }

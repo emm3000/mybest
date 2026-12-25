@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.calendar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,16 +17,16 @@ private val MARK_SIZE = 4.dp
 private val RING_WIDTH = 1.dp
 
 @Composable
-internal fun HistoryMark(kind: HistoryMarkKind, modifier: Modifier = Modifier) {
+internal fun Mark(kind: MarkKind, modifier: Modifier = Modifier) {
     Box(modifier = modifier.size(MARK_SIZE).then(kind.fill()))
 }
 
 @Composable
-private fun HistoryMarkKind.fill(): Modifier = when (this) {
-    HistoryMarkKind.CHECK -> Modifier.background(AtelierDone)
-    HistoryMarkKind.OUTING -> Modifier.background(AtelierInk)
-    HistoryMarkKind.RELAPSE -> Modifier.background(MaterialTheme.colorScheme.error)
-    HistoryMarkKind.WON_NIGHT -> Modifier.background(AtelierWarm)
-    HistoryMarkKind.WEIGHT -> Modifier.border(RING_WIDTH, AtelierInkSecondary)
-    HistoryMarkKind.PHOTO -> Modifier.border(RING_WIDTH, AtelierDone)
+private fun MarkKind.fill(): Modifier = when (this) {
+    MarkKind.CHECK -> Modifier.background(AtelierDone)
+    MarkKind.OUTING -> Modifier.background(AtelierInk)
+    MarkKind.RELAPSE -> Modifier.background(MaterialTheme.colorScheme.error)
+    MarkKind.WON_NIGHT -> Modifier.background(AtelierWarm)
+    MarkKind.WEIGHT -> Modifier.border(RING_WIDTH, AtelierInkSecondary)
+    MarkKind.PHOTO -> Modifier.border(RING_WIDTH, AtelierDone)
 }
