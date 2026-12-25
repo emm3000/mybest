@@ -7,6 +7,8 @@ sealed class SettingsEffect {
     object ReminderSaveFailed : SettingsEffect()
     object BackupExported : SettingsEffect()
     object BackupExportFailed : SettingsEffect()
+    object BackupExportRefused : SettingsEffect()
+    object BackupExportLeftIncompleteFile : SettingsEffect()
     object BackupRestored : SettingsEffect()
     object BackupFromOtherVersion : SettingsEffect()
     object BackupImportFailed : SettingsEffect()

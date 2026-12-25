@@ -1,6 +1,7 @@
 package com.emm.mybest.features.settings.presentation.backup
 
 import com.emm.mybest.domain.repository.AppRestarter
+import com.emm.mybest.domain.repository.BackupRepository.ExportResult
 import com.emm.mybest.domain.repository.RestoreResult
 import com.emm.mybest.domain.usecase.ExportDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.RestoreDatabaseBackupUseCase
@@ -13,9 +14,15 @@ class BackupTransfer(
 ) {
 
     suspend fun exportTo(targetUri: String): SettingsEffect = exportDatabaseBackupUseCase(targetUri).fold(
-        onSuccess = { SettingsEffect.BackupExported },
+        onSuccess = ::toEffect,
         onFailure = { SettingsEffect.BackupExportFailed },
     )
+
+    private fun toEffect(result: ExportResult): SettingsEffect = when (result) {
+        ExportResult.EXPORTED -> SettingsEffect.BackupExported
+        ExportResult.DESTINATION_HAS_CONTENT -> SettingsEffect.BackupExportRefused
+        ExportResult.INCOMPLETE_FILE_LEFT -> SettingsEffect.BackupExportLeftIncompleteFile
+    }
 
     suspend fun restoreFrom(sourceUri: String, announce: suspend (SettingsEffect) -> Unit) {
         val result = restoreDatabaseBackupUseCase(sourceUri).getOrElse {

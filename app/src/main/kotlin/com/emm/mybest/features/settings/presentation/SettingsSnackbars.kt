@@ -19,6 +19,9 @@ internal fun SettingsSnackbars(
     val backupMessages = mapOf(
         SettingsEffect.BackupExported to stringResource(R.string.settings_backup_exported),
         SettingsEffect.BackupExportFailed to stringResource(R.string.settings_backup_export_failed),
+        SettingsEffect.BackupExportRefused to stringResource(R.string.settings_backup_export_refused),
+        SettingsEffect.BackupExportLeftIncompleteFile to
+            stringResource(R.string.settings_backup_export_left_incomplete_file),
         SettingsEffect.BackupRestored to stringResource(R.string.settings_backup_restored),
         SettingsEffect.BackupFromOtherVersion to stringResource(R.string.settings_backup_other_version),
         SettingsEffect.BackupImportFailed to stringResource(R.string.settings_backup_import_failed),
@@ -33,6 +36,8 @@ internal fun SettingsSnackbars(
                 is SettingsEffect.GoalSaveFailed, is SettingsEffect.ReminderSaveFailed -> saveFailedMessage
                 is SettingsEffect.BackupExported,
                 is SettingsEffect.BackupExportFailed,
+                is SettingsEffect.BackupExportRefused,
+                is SettingsEffect.BackupExportLeftIncompleteFile,
                 is SettingsEffect.BackupRestored,
                 is SettingsEffect.BackupFromOtherVersion,
                 is SettingsEffect.BackupImportFailed,

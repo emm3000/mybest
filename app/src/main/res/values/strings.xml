@@ -96,6 +96,8 @@
     <string name="settings_backup_import_extra">+ Importar</string>
     <string name="settings_backup_exported">Backup exportado correctamente</string>
     <string name="settings_backup_export_failed">No se pudo exportar el backup</string>
+    <string name="settings_backup_export_refused">Ese archivo ya existe y no se cambió. Exporta con otro nombre.</string>
+    <string name="settings_backup_export_left_incomplete_file">No se pudo exportar el backup. Quedó un archivo incompleto: bórralo.</string>
     <string name="settings_backup_restored">Backup restaurado</string>
     <string name="settings_backup_other_version">Este backup es de otra versión de la app y no se puede restaurar</string>
     <string name="settings_backup_import_failed">No se pudo importar el backup. Tus datos no cambiaron.</string>

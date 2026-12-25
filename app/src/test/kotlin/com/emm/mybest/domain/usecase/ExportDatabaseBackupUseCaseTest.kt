@@ -1,6 +1,7 @@
 package com.emm.mybest.domain.usecase
 
 import com.emm.mybest.domain.repository.BackupRepository
+import com.emm.mybest.domain.repository.BackupRepository.ExportResult
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -16,11 +17,11 @@ class ExportDatabaseBackupUseCaseTest {
     @Test
     fun `invoke delegates export to repository with uri`() = runBlocking {
         val uri = "content://com.emm.mybest.backup/db"
-        coEvery { backupRepository.exportDatabase(uri) } returns Result.success(Unit)
+        coEvery { backupRepository.exportDatabase(uri) } returns Result.success(ExportResult.EXPORTED)
 
         val result = useCase(uri)
 
         coVerify(exactly = 1) { backupRepository.exportDatabase(uri) }
-        assertEquals(true, result.isSuccess)
+        assertEquals(ExportResult.EXPORTED, result.getOrThrow())
     }
 }

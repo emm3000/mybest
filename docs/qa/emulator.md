@@ -126,6 +126,7 @@ The capture list only shows apps with a launcher icon, so a test notification mu
 | Double tap | `adb -s $S shell "input tap X Y; input tap X Y"` in one call |
 | Permissions list | `adb -s $S shell dumpsys package $PKG`, section `requested permissions`; or `aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk` |
 | TalkBack | `adb -s $S shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService` (installed on this image, proven); or read `content-desc` and `text` in the dump |
+| Almost full disk | `adb -s $S shell df -k /data`, then `adb -s $S shell fallocate -l <bytes> /data/local/tmp/fill` with the free bytes minus what must stay free; `adb -s $S shell rm /data/local/tmp/fill` when done. A file written on a full disk can look complete until a reboot: compare `ls -s` with its size |
 | Files for the picker | `adb -s $S push f /sdcard/Download/`, then `adb -s $S shell content call --uri content://media --method scan_volume --arg external_primary` (proven) |
 
 ## Read or replace the database
