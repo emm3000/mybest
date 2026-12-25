@@ -22,6 +22,10 @@ import com.emm.mybest.domain.usecase.history.GetLogbookUseCase
 import com.emm.mybest.domain.usecase.history.HistoryResult
 import com.emm.mybest.domain.usecase.weight.DeleteWeightByDateUseCase
 import com.emm.mybest.features.history.presentation.calendar.MarkKind
+import com.emm.mybest.features.history.presentation.daydetail.CheckAnswer
+import com.emm.mybest.features.history.presentation.daydetail.DayDetailState
+import com.emm.mybest.features.history.presentation.daydetail.PhotoRowState
+import com.emm.mybest.features.history.presentation.daydetail.WonNightDetailState
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
 import com.emm.mybest.ui.components.LimitOutcomeState

@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.daydetail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -30,7 +30,7 @@ private val LABEL_STYLE = TextStyle(
 private val VALUE_STYLE = TextStyle(fontFamily = AtelierSansFamily, fontSize = LINE_TEXT_SIZE)
 
 @Composable
-internal fun HistoryDetailLine(
+internal fun DetailLine(
     label: String,
     value: String,
     modifier: Modifier = Modifier,

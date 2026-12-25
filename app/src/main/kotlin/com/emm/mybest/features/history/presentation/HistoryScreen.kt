@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emm.mybest.R
 import com.emm.mybest.domain.media.PhotoCaptureFiles
 import com.emm.mybest.domain.models.ProgressPhoto
+import com.emm.mybest.features.history.presentation.daydetail.DayDetail
 import com.emm.mybest.ui.components.AtelierAppBar
 import com.emm.mybest.ui.components.HBottomSheet
 import com.emm.mybest.ui.components.HSnackbarHost
@@ -57,7 +58,7 @@ fun HistoryScreen(
             containerColor = AtelierBackground,
         ) {
             Box {
-                DayDetailContent(
+                DayDetail(
                     detail = detail,
                     onIntent = viewModel::onIntent,
                     onReplacePhoto = onReplacePhoto,
