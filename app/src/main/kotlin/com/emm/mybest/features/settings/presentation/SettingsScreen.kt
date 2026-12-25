@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emm.mybest.R
+import com.emm.mybest.features.settings.presentation.backup.BackupFileNames
 import com.emm.mybest.features.settings.presentation.backup.BackupRow
 import com.emm.mybest.features.settings.presentation.goals.GoalInputSheet
 import com.emm.mybest.features.settings.presentation.goals.GoalsSection
@@ -28,6 +29,7 @@ import com.emm.mybest.ui.components.atelier.Hairline
 import com.emm.mybest.ui.components.atelier.MicroLabel
 import com.emm.mybest.ui.components.atelier.MicroLabelStyle
 import com.emm.mybest.ui.components.atelier.MicroLabelTone
+import org.koin.compose.koinInject
 
 @Composable
 fun SettingsScreen(
@@ -39,6 +41,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val backupFileNames: BackupFileNames = koinInject()
     val snackbarHostState = remember { SnackbarHostState() }
     SettingsSnackbars(effects = viewModel.effect, snackbarHostState = snackbarHostState)
     state.openReminder?.let { field ->
@@ -53,6 +56,7 @@ fun SettingsScreen(
     ) { paddingValues ->
         SettingsBody(
             state = state,
+            newExportName = backupFileNames::newExportName,
             onIntent = viewModel::onIntent,
             onDebtsClick = onDebtsClick,
             onPurchaseGoalClick = onPurchaseGoalClick,
@@ -79,6 +83,7 @@ private fun SettingsAppBar() {
 @Composable
 private fun SettingsBody(
     state: SettingsState,
+    newExportName: () -> String,
     onIntent: (SettingsIntent) -> Unit,
     onDebtsClick: () -> Unit,
     onPurchaseGoalClick: () -> Unit,
@@ -97,7 +102,7 @@ private fun SettingsBody(
         PurchaseGoalRow(purchaseGoal = state.purchaseGoal, onClick = onPurchaseGoalClick)
         CaptureRow(capture = state.capture, onClick = onCaptureClick)
         RemindersSection(reminders = state.reminders, onIntent = onIntent)
-        BackupRow(onIntent = onIntent)
+        BackupRow(newExportName = newExportName, onIntent = onIntent)
         SettingsRow(
             label = stringResource(R.string.settings_onboarding_label),
             value = stringResource(R.string.settings_onboarding_value),

@@ -144,6 +144,7 @@ import com.emm.mybest.features.photo.presentation.PhotosViewModel
 import com.emm.mybest.features.photo.presentation.viewer.PhotoViewerViewModel
 import com.emm.mybest.features.preouting.presentation.PreOutingViewModel
 import com.emm.mybest.features.settings.presentation.SettingsViewModel
+import com.emm.mybest.features.settings.presentation.backup.BackupFileNames
 import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
 import com.emm.mybest.features.settings.presentation.goals.GoalEditor
 import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
@@ -297,6 +298,7 @@ val appModule = module {
         ComparePhotosViewModel(beforeId, afterId, get())
     }
     viewModel { (initialPhotoId: String) -> PhotoViewerViewModel(initialPhotoId, get(), get()) }
+    factory { BackupFileNames(Clock.System, TimeZone.currentSystemDefault()) }
     factory { BackupTransfer(get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
 
