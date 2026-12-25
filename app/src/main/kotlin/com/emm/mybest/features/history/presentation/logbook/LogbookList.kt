@@ -12,7 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
 import com.emm.mybest.features.history.presentation.HISTORY_GUT
-import com.emm.mybest.features.history.presentation.LogbookCallbacks
+import com.emm.mybest.features.history.presentation.HistoryIntent
 import com.emm.mybest.ui.components.ButtonVariant
 import com.emm.mybest.ui.components.HButton
 import com.emm.mybest.ui.components.atelier.Hairline
@@ -31,21 +31,21 @@ private val ROW_HAIRLINE_INSET = 28.dp
 internal fun LogbookList(
     days: ImmutableList<LogbookDayState>,
     canWriteNote: Boolean,
-    callbacks: LogbookCallbacks,
+    onIntent: (HistoryIntent.LogbookIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        if (canWriteNote) WriteNoteRow(onClick = callbacks.onWriteNoteClick)
-        if (days.isEmpty()) LogbookEmpty() else LogbookDays(days = days, callbacks = callbacks)
+        if (canWriteNote) WriteNoteRow(onClick = { onIntent(HistoryIntent.OnWriteNoteClick) })
+        if (days.isEmpty()) LogbookEmpty() else LogbookDays(days = days, onIntent = onIntent)
     }
 }
 
 @Composable
-private fun LogbookDays(days: ImmutableList<LogbookDayState>, callbacks: LogbookCallbacks) {
+private fun LogbookDays(days: ImmutableList<LogbookDayState>, onIntent: (HistoryIntent.LogbookIntent) -> Unit) {
     days.forEachIndexed { index, day ->
         if (index > 0) Hairline()
         LogbookDayHeader(day = day)
-        LogbookDayRows(day = day, callbacks = callbacks)
+        LogbookDayRows(day = day, onIntent = onIntent)
     }
 }
 
@@ -66,9 +66,9 @@ private fun WriteNoteRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LogbookDayRows(day: LogbookDayState, callbacks: LogbookCallbacks) {
+private fun LogbookDayRows(day: LogbookDayState, onIntent: (HistoryIntent.LogbookIntent) -> Unit) {
     day.rows.forEachIndexed { index, row ->
-        LogbookRow(row = row, onClick = { callbacks.onRowClick(day.appDay, row) })
+        LogbookRow(row = row, onClick = { onIntent(row.clickIntent(day.appDay)) })
         if (index < day.rows.lastIndex) Hairline(inset = ROW_HAIRLINE_INSET)
     }
 }
@@ -106,13 +106,11 @@ private fun LogbookEmpty(modifier: Modifier = Modifier) {
     }
 }
 
-private val PREVIEW_CALLBACKS = LogbookCallbacks(onDayClick = {}, onNoteClick = {}, onWriteNoteClick = {})
-
 @Preview(backgroundColor = 0xFF0A0A0C, showBackground = true)
 @Composable
 private fun LogbookListPreview() {
     AtelierTheme {
-        LogbookList(days = previewLogbookDays(), canWriteNote = true, callbacks = PREVIEW_CALLBACKS)
+        LogbookList(days = previewLogbookDays(), canWriteNote = true, onIntent = {})
     }
 }
 
@@ -120,6 +118,6 @@ private fun LogbookListPreview() {
 @Composable
 private fun LogbookListEmptyPreview() {
     AtelierTheme {
-        LogbookList(days = persistentListOf(), canWriteNote = false, callbacks = PREVIEW_CALLBACKS)
+        LogbookList(days = persistentListOf(), canWriteNote = false, onIntent = {})
     }
 }

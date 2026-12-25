@@ -81,16 +81,7 @@ fun HistoryScreen(
         HistoryPagerContent(
             state = state,
             today = today,
-            callbacks = HistoryPagerCallbacks(
-                onMonthChange = { viewModel.onIntent(HistoryIntent.OnMonthChange(it)) },
-                onDateClick = { viewModel.onIntent(HistoryIntent.OnDateSelected(it)) },
-                onViewSelect = { viewModel.onIntent(HistoryIntent.OnViewSelected(it)) },
-                logbook = LogbookCallbacks(
-                    onDayClick = { viewModel.onIntent(HistoryIntent.OnDateSelected(it)) },
-                    onNoteClick = { viewModel.onIntent(HistoryIntent.OnNoteClick(it)) },
-                    onWriteNoteClick = { viewModel.onIntent(HistoryIntent.OnWriteNoteClick) },
-                ),
-            ),
+            onIntent = viewModel::onIntent,
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize(),
@@ -148,7 +139,7 @@ private fun HistoryEffectsHandler(effects: Flow<HistoryEffect>, snackbarHostStat
 private fun HistoryPagerContent(
     state: HistoryState,
     today: LocalDate,
-    callbacks: HistoryPagerCallbacks,
+    onIntent: (HistoryIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -157,7 +148,7 @@ private fun HistoryPagerContent(
         else -> HistoryPagedContent(
             state = state,
             today = today,
-            callbacks = callbacks,
+            onIntent = onIntent,
             modifier = modifier,
         )
     }
@@ -167,7 +158,7 @@ private fun HistoryPagerContent(
 private fun HistoryPagedContent(
     state: HistoryState,
     today: LocalDate,
-    callbacks: HistoryPagerCallbacks,
+    onIntent: (HistoryIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val referenceMonth = state.currentMonth
@@ -178,7 +169,7 @@ private fun HistoryPagedContent(
 
     LaunchedEffect(pagerState.currentPage) {
         val offset = pagerState.currentPage - PAGER_INITIAL
-        callbacks.onMonthChange(referenceMonth.plusMonths(offset))
+        onIntent(HistoryIntent.OnMonthChange(referenceMonth.plusMonths(offset)))
     }
 
     HorizontalPager(
@@ -188,7 +179,7 @@ private fun HistoryPagedContent(
         HistoryMonthPage(
             state = state,
             today = today,
-            callbacks = callbacks,
+            onIntent = onIntent,
         )
     }
 }

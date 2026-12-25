@@ -16,7 +16,7 @@ import kotlinx.datetime.LocalDate
 internal fun HistoryMonthPage(
     state: HistoryState,
     today: LocalDate,
-    callbacks: HistoryPagerCallbacks,
+    onIntent: (HistoryIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -26,14 +26,18 @@ internal fun HistoryMonthPage(
     ) {
         HistoryMonthHero(state = state)
         Hairline()
-        HistoryViewSwitch(selected = state.selectedView, onSelect = callbacks.onViewSelect)
+        HistoryViewSwitch(selected = state.selectedView, onSelect = { onIntent(HistoryIntent.OnViewSelected(it)) })
         Hairline()
         when (state.selectedView) {
-            HistoryView.CALENDAR -> HistoryCalendarContent(state, today, callbacks.onDateClick)
+            HistoryView.CALENDAR -> HistoryCalendarContent(
+                state = state,
+                today = today,
+                onDateClick = { onIntent(HistoryIntent.OnDateSelected(it)) },
+            )
             HistoryView.LOGBOOK -> LogbookList(
                 days = state.logbookDays,
                 canWriteNote = state.canWriteNote,
-                callbacks = callbacks.logbook,
+                onIntent = onIntent,
             )
         }
     }
