@@ -27,18 +27,15 @@ private const val CALENDAR_COLUMNS = 7
 private const val DOW_CYCLE = 7
 private val WEEK_HEADERS = listOf("D", "L", "M", "X", "J", "V", "S")
 
-internal data class CalendarCell(
-    val day: Int?,
-    val date: LocalDate?,
-)
-
 @Composable
 internal fun CalendarGrid(
-    calendar: CalendarState,
+    month: YearMonthValue,
+    dayMarks: Map<LocalDate, DayMarksState>,
+    today: LocalDate,
     onDateClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val cells = remember(calendar.month) { buildCalendarCells(calendar.month) }
+    val cells = remember(month) { buildCalendarCells(month) }
     val rows = remember(cells) { cells.chunked(CALENDAR_COLUMNS) }
 
     WeekHeaderRow()
@@ -46,7 +43,8 @@ internal fun CalendarGrid(
     rows.forEach { rowCells ->
         CalendarRow(
             cells = rowCells,
-            calendar = calendar,
+            dayMarks = dayMarks,
+            today = today,
             onDateClick = onDateClick,
             modifier = modifier
                 .padding(horizontal = HISTORY_GUT)
@@ -55,37 +53,6 @@ internal fun CalendarGrid(
     }
 
     Box(modifier = Modifier.padding(bottom = 12.dp))
-}
-
-@Composable
-private fun CalendarRow(
-    cells: List<CalendarCell>,
-    calendar: CalendarState,
-    onDateClick: (LocalDate) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        cells.forEach { cell ->
-            if (cell.day == null || cell.date == null) {
-                Box(modifier = Modifier.weight(1f).aspectRatio(1f))
-            } else {
-                DayCell(
-                    cell = DayCellState(
-                        day = cell.day,
-                        date = cell.date,
-                        marks = calendar.dayMarks.getOrDefault(cell.date, DayMarksState.NONE),
-                        isToday = cell.date == calendar.today,
-                        isFuture = cell.date > calendar.today,
-                    ),
-                    onClick = onDateClick,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
 }
 
 @Composable
@@ -113,6 +80,36 @@ private fun WeekHeaderRow() {
     }
 }
 
+@Composable
+private fun CalendarRow(
+    cells: List<CalendarCell>,
+    dayMarks: Map<LocalDate, DayMarksState>,
+    today: LocalDate,
+    onDateClick: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        cells.forEach { cell ->
+            if (cell.day == null || cell.date == null) {
+                Box(modifier = Modifier.weight(1f).aspectRatio(1f))
+            } else {
+                DayCell(
+                    day = cell.day,
+                    date = cell.date,
+                    marks = dayMarks.getOrDefault(cell.date, DayMarksState.NONE),
+                    isToday = cell.date == today,
+                    isFuture = cell.date > today,
+                    onClick = onDateClick,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
 private fun buildCalendarCells(month: YearMonthValue): List<CalendarCell> {
     val firstDay = month.atDay(1)
     val sundayOffset = (firstDay.dayOfWeek.ordinal + 1) % DOW_CYCLE
@@ -129,3 +126,8 @@ private fun buildCalendarCells(month: YearMonthValue): List<CalendarCell> {
     }
     return cells
 }
+
+private data class CalendarCell(
+    val day: Int?,
+    val date: LocalDate?,
+)
