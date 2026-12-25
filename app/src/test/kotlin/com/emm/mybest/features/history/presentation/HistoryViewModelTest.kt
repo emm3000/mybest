@@ -18,6 +18,7 @@ import com.emm.mybest.domain.usecase.note.UpdateNoteUseCase
 import com.emm.mybest.domain.usecase.photo.DeletePhotoUseCase
 import com.emm.mybest.domain.usecase.weight.DeleteWeightByDateUseCase
 import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
+import com.emm.mybest.features.history.presentation.logbook.toState
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
 import io.mockk.coVerify

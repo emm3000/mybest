@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.logbook
 
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
@@ -9,6 +9,8 @@ import com.emm.mybest.domain.models.PhotoType
 import com.emm.mybest.domain.models.WonNight
 import com.emm.mybest.domain.usecase.history.LogbookDay
 import com.emm.mybest.domain.usecase.history.LogbookEntry
+import com.emm.mybest.features.history.presentation.formatRecentDate
+import com.emm.mybest.features.history.presentation.toLabel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
 

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.emm.mybest.features.history.presentation.calendar.CalendarGrid
 import com.emm.mybest.features.history.presentation.calendar.Legend
+import com.emm.mybest.features.history.presentation.logbook.LogbookList
 import com.emm.mybest.ui.components.atelier.Hairline
 import kotlinx.datetime.LocalDate
 

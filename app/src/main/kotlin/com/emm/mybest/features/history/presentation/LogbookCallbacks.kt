@@ -1,5 +1,6 @@
 package com.emm.mybest.features.history.presentation
 
+import com.emm.mybest.features.history.presentation.logbook.LogbookRowState
 import kotlinx.datetime.LocalDate
 
 internal data class LogbookCallbacks(
