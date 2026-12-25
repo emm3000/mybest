@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.calendar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.emm.mybest.core.datetime.YearMonthValue
+import com.emm.mybest.features.history.presentation.HISTORY_GUT
 import com.emm.mybest.ui.theme.AtelierInkTertiary
 import com.emm.mybest.ui.theme.AtelierMonoFamily
 import kotlinx.datetime.LocalDate
@@ -32,8 +33,8 @@ internal data class CalendarCell(
 )
 
 @Composable
-internal fun HistoryCalendarGrid(
-    calendar: HistoryCalendarState,
+internal fun CalendarGrid(
+    calendar: CalendarState,
     onDateClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -59,7 +60,7 @@ internal fun HistoryCalendarGrid(
 @Composable
 private fun CalendarRow(
     cells: List<CalendarCell>,
-    calendar: HistoryCalendarState,
+    calendar: CalendarState,
     onDateClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -71,8 +72,8 @@ private fun CalendarRow(
             if (cell.day == null || cell.date == null) {
                 Box(modifier = Modifier.weight(1f).aspectRatio(1f))
             } else {
-                HistoryDayCell(
-                    cell = HistoryDayCellState(
+                DayCell(
+                    cell = DayCellState(
                         day = cell.day,
                         date = cell.date,
                         marks = calendar.dayMarks.getOrDefault(cell.date, DayMarksState.NONE),

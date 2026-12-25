@@ -1,8 +1,8 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.calendar
 
 import kotlinx.datetime.LocalDate
 
-internal data class HistoryDayCellState(
+internal data class DayCellState(
     val day: Int,
     val date: LocalDate,
     val marks: DayMarksState,

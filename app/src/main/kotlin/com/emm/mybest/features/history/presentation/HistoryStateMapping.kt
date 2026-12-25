@@ -21,16 +21,6 @@ internal fun YearMonthValue.toNavigationLabel(): String {
     return "← $previous · $next →"
 }
 
-internal fun DaySummary.toMarks(): DayMarksState = DayMarksState(
-    checkCount = doneCheckCount,
-    marks = listOfNotNull(
-        outingMark(),
-        HistoryMarkKind.WON_NIGHT.takeIf { hasWonNight },
-        HistoryMarkKind.WEIGHT.takeIf { hasWeight },
-        HistoryMarkKind.PHOTO.takeIf { hasPhoto },
-    ).toImmutableList(),
-)
-
 internal fun toDayDetailState(date: LocalDate, summary: DaySummary?, today: LocalDate): DayDetailState {
     if (summary == null || !summary.hasActivity) return DayDetailState(date = date)
     val canDelete = date == today
@@ -43,12 +33,6 @@ internal fun toDayDetailState(date: LocalDate, summary: DaySummary?, today: Loca
         photos = summary.photos.map { PhotoRowState(it, canDelete, it.type.toDescriptionRes()) }.toImmutableList(),
         isEmpty = false,
     )
-}
-
-private fun DaySummary.outingMark(): HistoryMarkKind? = when {
-    isRelapse -> HistoryMarkKind.RELAPSE
-    hasOuting -> HistoryMarkKind.OUTING
-    else -> null
 }
 
 private fun Outing.toDetail(reasons: Set<RelapseReason>): OutingDetailState = OutingDetailState(

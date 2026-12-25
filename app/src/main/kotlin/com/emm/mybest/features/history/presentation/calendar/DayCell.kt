@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.calendar
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,8 +29,8 @@ private val CHECK_GAP = 2.dp
 private val MARK_GAP = 3.dp
 
 @Composable
-internal fun HistoryDayCell(
-    cell: HistoryDayCellState,
+internal fun DayCell(
+    cell: DayCellState,
     onClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -69,13 +69,13 @@ private fun DayMarkRows(marks: DayMarksState) {
         horizontalArrangement = Arrangement.spacedBy(CHECK_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        repeat(marks.checkCount) { HistoryMark(HistoryMarkKind.CHECK) }
+        repeat(marks.checkCount) { Mark(MarkKind.CHECK) }
     }
     Row(
         modifier = Modifier.height(MARK_ROW_HEIGHT),
         horizontalArrangement = Arrangement.spacedBy(MARK_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        marks.marks.forEach { HistoryMark(it) }
+        marks.marks.forEach { Mark(it) }
     }
 }
