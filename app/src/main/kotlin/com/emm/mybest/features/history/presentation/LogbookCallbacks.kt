@@ -1,6 +1,7 @@
 package com.emm.mybest.features.history.presentation
 
 import com.emm.mybest.features.history.presentation.logbook.LogbookRowState
+import com.emm.mybest.features.history.presentation.logbook.clickIntent
 import kotlinx.datetime.LocalDate
 
 internal data class LogbookCallbacks(
@@ -10,7 +11,10 @@ internal data class LogbookCallbacks(
 ) {
 
     fun onRowClick(appDay: LocalDate, row: LogbookRowState) {
-        val noteId = row.noteId
-        if (noteId == null) onDayClick(appDay) else onNoteClick(noteId)
+        when (val intent = row.clickIntent(appDay)) {
+            is HistoryIntent.OnDateSelected -> onDayClick(intent.date)
+            is HistoryIntent.OnNoteClick -> onNoteClick(intent.noteId)
+            HistoryIntent.OnWriteNoteClick -> onWriteNoteClick()
+        }
     }
 }
