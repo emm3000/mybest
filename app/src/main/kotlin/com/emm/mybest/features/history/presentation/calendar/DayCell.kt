@@ -30,18 +30,22 @@ private val MARK_GAP = 3.dp
 
 @Composable
 internal fun DayCell(
-    cell: DayCellState,
+    day: Int,
+    date: LocalDate,
+    marks: DayMarksState,
+    isToday: Boolean,
+    isFuture: Boolean,
     onClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val borderColor = if (cell.isToday) AtelierDone else Color.Transparent
-    val textColor = if (cell.isFuture) AtelierInkMuted else AtelierInk
+    val borderColor = if (isToday) AtelierDone else Color.Transparent
+    val textColor = if (isFuture) AtelierInkMuted else AtelierInk
 
     Box(
         modifier = modifier
             .aspectRatio(1f)
             .border(width = 1.dp, color = borderColor)
-            .clickable { onClick(cell.date) },
+            .clickable { onClick(date) },
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -49,7 +53,7 @@ internal fun DayCell(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = cell.day.toString(),
+                text = day.toString(),
                 style = TextStyle(
                     fontFamily = AtelierSerifFamily,
                     fontSize = CELL_DAY_SIZE,
@@ -57,7 +61,7 @@ internal fun DayCell(
                     lineHeight = CELL_DAY_SIZE,
                 ),
             )
-            DayMarkRows(marks = cell.marks)
+            DayMarkRows(marks = marks)
         }
     }
 }

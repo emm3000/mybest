@@ -48,7 +48,6 @@ class ProjectStructureTest {
         "domain/repository" to 46,
         "domain/usecase" to 69,
         "domain/validation" to 10,
-        "features/history" to 1,
         "features/home" to 4,
         "features/summary" to 1,
         "ui/components" to 16,
