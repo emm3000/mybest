@@ -74,6 +74,8 @@
     <string name="photos_compare_cta">COMPARAR ↗</string>
     <string name="photos_take_trunk">TOMAR FOTO · TRONCO</string>
     <string name="photos_take_face">TOMAR FOTO · CARA</string>
+    <string name="photos_save_failed">No se pudo guardar la foto. Intenta de nuevo.</string>
+    <string name="photos_delete_failed">No se pudo eliminar la foto. Intenta de nuevo.</string>
     <string name="photos_camera_permission_denied">Habilita el permiso de cámara en Ajustes.</string>
     <string name="photos_camera_permission_settings">Ajustes</string>
     <string name="photos_camera_permission_required">Se necesita acceso a la cámara para tomar fotos.</string>
@@ -254,6 +256,7 @@
     <string name="add_weight_error_invalid_format">Ingresa un peso valido. Ejemplo: 72.4 o 72,4</string>
     <string name="add_weight_error_out_of_range">Peso fuera de rango. Acepta 20–500 kg.</string>
     <string name="add_weight_save_button">Guardar Registro</string>
+    <string name="add_weight_save_failed">No se pudo guardar el peso. Intenta de nuevo.</string>
     <string name="add_weight_last_record_format">Último pesaje: %1$.1f kg</string>
     <string name="add_weight_app_bar_title">Pesaje</string>
     <string name="weigh_in_target_format">Meta: %1$.1f kg</string>

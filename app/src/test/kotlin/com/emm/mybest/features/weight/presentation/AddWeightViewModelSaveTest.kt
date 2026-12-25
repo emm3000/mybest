@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -100,7 +99,7 @@ class AddWeightViewModelSaveTest {
     }
 
     @Test
-    fun `OnSaveClick emits ShowError when use case throws`() = runTest {
+    fun `a failed weight save is reported without its cause`() = runTest {
         coEvery { saveWeightUseCase(any(), any()) } throws RuntimeException("DB fail")
         val viewModel = buildViewModel()
         viewModel.onIntent(AddWeightIntent.OnWeightChange("70.0"))
@@ -108,9 +107,8 @@ class AddWeightViewModelSaveTest {
         viewModel.effect.test {
             viewModel.onIntent(AddWeightIntent.OnSaveClick)
             advanceUntilIdle()
-            val effect = awaitItem()
-            assertTrue(effect is AddWeightEffect.ShowError)
-            assertTrue((effect as AddWeightEffect.ShowError).message.contains("DB fail"))
+            assertEquals(AddWeightEffect.SaveFailed, awaitItem())
+            expectNoEvents()
             cancelAndIgnoreRemainingEvents()
         }
     }
