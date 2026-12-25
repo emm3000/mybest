@@ -14,7 +14,7 @@ Create the AVD once per port. `avdmanager` leaves the GPU off and the device the
 
 ```sh
 avdmanager create avd -n Medium_Phone_5554 -k "system-images;android-36;google_apis_playstore;arm64-v8a" -d medium_phone
-emulator -avd Medium_Phone_5554 -port 5554 -no-snapshot-save -timezone America/Lima &
+emulator -avd Medium_Phone_5554 -port 5554 -no-window -no-audio -gpu host -no-snapshot-save -timezone America/Lima &
 adb -s $S shell getprop sys.boot_completed      # wait for 1 before anything else
 ANDROID_SERIAL=$S ./gradlew :app:installDebug   # without ANDROID_SERIAL it installs on every device
 adb -s $S shell pm clear $PKG                   # fresh state; onboarding shows again
@@ -22,6 +22,7 @@ adb -s $S shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 adb -s $S shell am start -n $PKG/.MainActivity
 ```
 
+- The emulator runs without a window. To watch it, drop `-no-window`.
 - Lima is UTC-5 with no daylight saving, so there are no clock-change edge cases.
 - `pm clear` also drops the notification permission and the listener grant. Grant them again after every clear.
 - Use `installDebug`, not `installQa`: the two builds can be signed with different keys, and then the install fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
