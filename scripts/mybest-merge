@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+usage() {
+  echo "usage: scripts/mybest-merge [--no-close] <pr> <name> <row> <model:effort> <merge|checklist|judgment|spec>" >&2
+  exit 64
+}
+
+refuse() {
+  echo "refusing: $1" >&2
+  exit 1
+}
+
+close=1
+if [ "${1:-}" = --no-close ]; then
+  close=0
+  shift
+fi
+[ $# -eq 5 ] || usage
+pr=$1 name=$2 row=$3 model=$4 review=$5
+
+[[ $pr =~ ^[1-9][0-9]*$ ]] || usage
+[[ $name =~ ^[a-z][a-z0-9_-]{0,31}$ ]] || usage
+[[ $row =~ ^[1-5]$ ]] || usage
+[[ $model =~ ^(haiku|sonnet|opus|fable):(low|medium|high)$ ]] || usage
+case $review in
+  merge) verdict=MERGE cause=- ;;
+  checklist | judgment | spec) verdict='FIX FIRST' cause=$review ;;
+  *) usage ;;
+esac
+[ "$close" -eq 1 ] || [ "$row" = 1 ] || refuse "--no-close is for a peer with more row 1 tickets"
+
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+worktree="$(dirname "$repo")/mybest-$name"
+log="$repo/docs/agents/dispatch-log.md"
+cd "$repo"
+if grep -q "^| #$pr |" "$log"; then
+  refuse "#$pr is already in $log"
+fi
+
+view=$(gh pr view "$pr" --json state,isDraft,baseRefName,headRefName,headRefOid,mergeStateStatus,closingIssuesReferences,statusCheckRollup)
+field() {
+  jq -r "$1" <<<"$view"
+}
+
+state=$(field .state)
+issue=$(field '.closingIssuesReferences | if length == 1 then .[0].number else empty end')
+[ "$(field .baseRefName)" = main ] || refuse "#$pr does not target main"
+[ -n "$issue" ] || refuse "#$pr must close exactly one issue"
+
+if [ "$close" -eq 1 ] && [ ! -d "$worktree" ]; then
+  close=0
+  echo "no worktree $worktree: nothing to close"
+fi
+if [ "$close" -eq 1 ]; then
+  branch=$(git -C "$worktree" branch --show-current)
+  [ "$branch" = "$(field .headRefName)" ] || refuse "$worktree is on '$branch', which is not the branch of #$pr"
+fi
+
+updated_log=$(python3 - "$log" "| #$pr | #$issue | $row | $model | $verdict | $cause |" <<'PYTHON'
+import sys
+
+RECENT_ROWS = 20
+COLUMNS = {"MERGE": 3, "checklist": 4, "judgment": 5, "spec": 6}
+
+path, new_row = sys.argv[1:]
+with open(path, encoding="utf-8") as log:
+    lines = log.read().splitlines()
+
+
+def table(heading):
+    first = lines.index(heading)
+    while not lines[first].startswith("|---"):
+        first += 1
+    first += 1
+    last = first
+    while last < len(lines) and lines[last].startswith("|"):
+        last += 1
+    return first, last
+
+
+def cells(line):
+    return [cell.strip() for cell in line.strip("|").split("|")]
+
+
+def fold(recent_row):
+    _, _, row, model, verdict, cause = cells(recent_row)
+    first, last = table("## Summary")
+    total = next((i for i in range(first, last) if cells(lines[i])[:2] == [row, model]), None)
+    if total is None:
+        total = next((i for i in range(first, last) if cells(lines[i])[0] > row), last)
+        lines.insert(total, f"| {row} | {model} | 0 | 0 | 0 | 0 | 0 |")
+    counts = cells(lines[total])
+    for column in (2, COLUMNS["MERGE" if verdict == "MERGE" else cause]):
+        counts[column] = str(int(counts[column]) + 1)
+    lines[total] = "| " + " | ".join(counts) + " |"
+
+
+lines.insert(table("## Recent")[1], new_row)
+while True:
+    first, last = table("## Recent")
+    if last - first <= RECENT_ROWS:
+        break
+    fold(lines.pop(first))
+print("\n".join(lines))
+PYTHON
+)
+
+case $state in
+  OPEN)
+    [ "$(field .isDraft)" = false ] || refuse "#$pr is a draft"
+    failing=$(field '
+      [.statusCheckRollup[] | {
+        name: (.name // .context),
+        workflow: (.workflowName // ""),
+        at: (.completedAt // ""),
+        result: (if (.status // "COMPLETED") == "COMPLETED" then (.conclusion // .state) else "not finished" end)
+      }]
+      | group_by([.workflow, .name])
+      | map((map(select(.result == "not finished")) | first) // max_by(.at))
+      | (.[] | select(.result | IN("SUCCESS", "NEUTRAL", "SKIPPED") | not) | "\(.name): \(.result)"),
+        (if any(.result == "SUCCESS") then empty else "no check has passed" end)')
+    [ -z "$failing" ] || refuse "the checks of #$pr do not allow a merge"$'\n'"$failing"
+    [ "$(field .mergeStateStatus)" != BEHIND ] || refuse "#$pr is behind main: its peer rebases it first"
+    gh pr merge "$pr" --rebase --match-head-commit "$(field .headRefOid)"
+    [ "$(gh pr view "$pr" --json state --jq .state)" = MERGED ] || refuse "gh returned, but #$pr is not merged"
+    echo "merged #$pr"
+    ;;
+  MERGED) echo "#$pr is already merged: logging it" ;;
+  *) refuse "#$pr is $state" ;;
+esac
+
+printf '%s\n' "$updated_log" >"$log"
+echo "logged #$pr"
+
+[ "$close" -eq 0 ] || exec "$repo/scripts/mybest-wave-close" "$name"

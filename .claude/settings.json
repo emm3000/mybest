@@ -42,11 +42,12 @@
       "Bash(herdr tab list:*)"
     ],
     "deny": [
-      "Bash(git reset --hard:*)",
-      "Bash(rm -rf:*)",
       "Read(./keystore.properties)",
       "Read(./local.properties)",
       "Read(./key/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
       "Bash(git push --force)",
       "Bash(git push --force *)",
       "Bash(git push * --force)",
@@ -56,7 +57,46 @@
       "Bash(git push * -f)",
       "Bash(git push * -f *)",
       "Bash(git push --force-with-lease * main)",
-      "Bash(git push * main --force-with-lease)"
+      "Bash(git push * main --force-with-lease)",
+      "Bash(git push * --delete main)",
+      "Bash(git push * :main)",
+      "Bash(git branch -d main)",
+      "Bash(git branch -D main)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean -f:*)",
+      "Bash(git clean -fd:*)",
+      "Bash(git clean -fdx:*)",
+      "Bash(git clean -x:*)",
+      "Bash(git checkout --:*)",
+      "Bash(git checkout .)",
+      "Bash(git restore .)",
+      "Bash(git commit -n:*)",
+      "Bash(git commit --no-verify:*)",
+      "Bash(git commit * --no-verify)",
+      "Bash(git commit * --no-verify *)",
+      "Bash(git filter-branch:*)",
+      "Bash(git reflog expire:*)",
+      "Bash(git gc --prune:*)",
+      "Bash(git update-ref -d:*)",
+      "Bash(git config user.*)",
+      "Bash(git config --global *)",
+      "Bash(git remote add:*)",
+      "Bash(git remote remove:*)",
+      "Bash(git remote set-url:*)",
+      "Bash(rm -rf:*)",
+      "Bash(rm -fr:*)",
+      "Bash(chmod 777:*)",
+      "Bash(chmod -R 777:*)",
+      "Bash(sudo:*)",
+      "Bash(eval:*)",
+      "Bash(pkill:*)",
+      "Bash(killall:*)",
+      "Bash(./gradlew --stop:*)",
+      "Bash(adb kill-server:*)",
+      "Bash(gh repo delete:*)",
+      "Bash(gh release delete:*)",
+      "Bash(gh secret:*)",
+      "Bash(gh auth logout:*)"
     ]
   },
   "hooks": {
@@ -66,7 +106,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -e '.tool_input.command | ascii_downcase | (test(\"^\\\\s*(cd [^&;]+(&&|;)\\\\s*)?git\\\\s+(-c\\\\s+\\\\S+\\\\s+)*commit\\\\b\") and test(\"co-authored-by\")) | not' > /dev/null || { echo 'Blocked: AI attribution trailers are forbidden in this repo (CLAUDE.md)' >&2; exit 2; }"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/mybest-trailer-check"
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/mybest-push-check"
           }
         ]
       }

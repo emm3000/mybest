@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/lib/test-support.sh"
+
+trailer="Co-Authored-By: Someone <someone@example.invalid>"
+footer="Generated with [Claude Code](https://claude.com/claude-code)"
+
+check() {
+  jq -n --arg command "$1" --arg cwd "$PWD" '{tool_input: {command: $command}, cwd: $cwd}' |
+    "$scripts/mybest-trailer-check"
+}
+
+blocks() {
+  local status=0
+  check "$1" 2>message || status=$?
+  if [ "$status" -ne 2 ] || ! grep -q '^Blocked by mybest-trailer-check: no Co-Authored-By' message; then
+    echo "exit $status, not blocked: $1"
+    return 1
+  fi
+}
+
+passes() {
+  check "$1" || { echo "blocked: $1"; return 1; }
+}
+
+test_passes_ordinary_commands() {
+  passes 'git commit -m "feat: x"'
+  passes "git status"
+  passes 'git commit -m "docs: ban the Co-Authored-By trailer"'
+  passes "git log --grep '$trailer'"
+  passes "gh issue create --title t --body 'git commit adds $trailer'"
+  passes "gh pr create --title t --body 'Closes #7'"
+  passes "echo \"unclosed ' quote && git commit -m x"
+}
+
+test_blocks_a_trailer_in_the_message() {
+  blocks "git commit -m 'feat: x
+
+$trailer'"
+  blocks "git commit -m x -m 'co-authored-by: a <a@b.c>'"
+  blocks "git commit -m x --trailer 'Co-Authored-By=a <a@b.c>'"
+  blocks "git commit -m 'feat: x
+
+🤖 $footer'"
+}
+
+test_blocks_every_spelling_of_git_commit() {
+  blocks "git -C ../other commit -m '$trailer'"
+  blocks "git -c user.name=x -C 'a b' commit -m '$trailer'"
+  blocks "git add . && git  commit -m '$trailer'"
+  blocks "/usr/bin/timeout 60 git commit -m '$trailer'"
+  blocks "bash -c \"git commit -m '$trailer'\""
+}
+
+test_blocks_a_message_from_a_heredoc() {
+  blocks "git commit -m \"\$(cat <<'EOF'
+feat: don't stop
+
+$trailer
+EOF
+)\""
+  blocks "git commit -F - <<EOF
+$trailer
+EOF"
+  blocks "cat >message.txt <<'EOF'
+$trailer
+EOF
+git commit -F message.txt"
+}
+
+test_blocks_a_message_from_a_file() {
+  mkdir folder
+  echo "$trailer" >folder/message.txt
+  echo "feat: x" >clean.txt
+  blocks "git commit -F folder/message.txt"
+  blocks "git commit --file=folder/message.txt"
+  blocks "git commit -Ffolder/message.txt"
+  blocks "cd folder && git commit -F message.txt"
+  blocks "git commit -F '$PWD/folder/message.txt'"
+  blocks "git -C folder commit -F message.txt"
+  blocks 'git commit -m "$(cat folder/message.txt)"'
+  passes "git commit -F clean.txt"
+  passes "git commit -F missing.txt"
+}
+
+test_blocks_attribution_in_a_pull_request() {
+  echo "$footer" >body.md
+  blocks "gh pr create --title t --body 'Closes #7
+
+$footer'"
+  blocks "gh pr edit 7 --body-file body.md"
+  blocks "gh -R emm3000/mybest pr create -F body.md"
+}
+
+test_blocks_when_it_cannot_read_its_input() {
+  local status=0
+  echo "not json" | "$scripts/mybest-trailer-check" 2>/dev/null || status=$?
+  [ "$status" -eq 2 ]
+}
+
+test_settings_run_both_checks() {
+  local entry
+  export CLAUDE_PROJECT_DIR="$scripts/.."
+  jq -r '.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[].command' "$scripts/../.claude/settings.json" >entries
+  [ "$(grep -c . entries)" -eq 2 ]
+  grep -q mybest-push-check entries
+  entry=$(grep mybest-trailer-check entries)
+  fails bash -c "$entry" <<<"{\"tool_input\":{\"command\":\"git commit -m '$trailer'\"}}"
+}
+
+run_tests

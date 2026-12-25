@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/lib/test-support.sh"
+source "$scripts/lib/test-processes.sh"
+
+write_stub gh <<'STUB'
+[ "$1 $2 $3 $5 $6 $7 $8" = "pr list --head --base main --state merged" ] || { echo "unexpected gh $*" >&2; exit 70; }
+[ ! -e ../github-is-down ] || exit 1
+cat "../merged-${4//\//-}" 2>/dev/null || true
+STUB
+write_stub herdr <<'STUB'
+case "$1 $2" in
+  "agent get") cat ../agent.json 2>/dev/null || exit 1 ;;
+  "pane close") echo "$3" >>../closed-panes ;;
+  *) echo "unexpected herdr $*" >&2; exit 70 ;;
+esac
+STUB
+
+add_branch() {
+  git -C mybest-queue switch -q -c "$1" origin/main
+  git -C mybest-queue commit -q --allow-empty -m "feat: $1"
+  git -C mybest-queue push -q -u origin "$1"
+}
+
+merge_branch() {
+  git -C mybest-queue rev-parse "$1" >"merged-${1//\//-}"
+}
+
+prepare() {
+  make_repository
+  git -C MyBest worktree add -q --detach "$PWD/mybest-queue" origin/main
+  mkdir mybest-queue2
+  touch tree
+  add_branch feat/7-x
+  printf '{"result":{"agent":{"pane_id":"w1:p2","cwd":"%s","foreground_cwd":"%s"}}}' "$PWD/mybest-queue" "$PWD/mybest-queue" >agent.json
+  add_process 101 claude mybest-queue
+  add_process 102 node mybest-queue/app
+  add_process 201 netsimd mybest-queue
+  add_process 202 adb mybest-queue
+  add_process 203 java mybest-queue "$GRADLE_DAEMON"
+  add_process 204 java mybest-queue "$KOTLIN_DAEMON"
+  add_process 301 claude mybest-queue2
+  add_process 302 zsh MyBest
+}
+
+close() {
+  (cd MyBest && scripts/mybest-wave-close "$@")
+}
+
+state() {
+  git -C MyBest for-each-ref --format='%(refname) %(objectname)' refs/heads
+  git -C MyBest worktree list
+  git -C MyBest ls-remote --heads origin
+  cat processes
+  ls
+}
+
+refuses_and_touches_nothing() {
+  touch before after refusal
+  state >before
+  fails close "$@" >refusal 2>&1
+  state >after
+  cmp before after
+  [ ! -e killed ] && [ ! -e closed-panes ]
+}
+
+test_closes_a_merged_ticket_and_nothing_else() {
+  prepare
+  merge_branch feat/7-x
+  close queue
+  [ "$(sort killed | tr '\n' ' ')" = "101 102 " ]
+  [ "$(<closed-panes)" = w1:p2 ]
+  [ ! -e mybest-queue ] && [ -d mybest-queue2 ] && [ -d MyBest ]
+  [ "$(git -C MyBest for-each-ref --format='%(refname)' refs/heads)" = refs/heads/main ]
+  [ "$(git -C MyBest ls-remote --heads origin | cut -f 2)" = refs/heads/main ]
+}
+
+test_deletes_every_merged_branch_of_a_peer_with_several_tickets() {
+  prepare
+  merge_branch feat/7-x
+  add_branch docs/8-y
+  merge_branch docs/8-y
+  close queue
+  [ "$(git -C MyBest ls-remote --heads origin | cut -f 2)" = refs/heads/main ]
+}
+
+test_keeps_a_branch_without_a_merged_pull_request() {
+  prepare
+  close queue >output
+  grep -q '^kept feat/7-x:' output
+  git -C MyBest rev-parse --verify -q refs/heads/feat/7-x
+  [ "$(git -C MyBest ls-remote --heads origin | wc -l | tr -d ' ')" = 2 ]
+}
+
+test_keeps_a_branch_with_commits_after_its_merge() {
+  prepare
+  merge_branch feat/7-x
+  git -C mybest-queue commit -q --allow-empty -m "feat: later"
+  git -C mybest-queue push -q
+  close queue >output
+  grep -q '^kept feat/7-x:' output
+  grep -q '^kept origin/feat/7-x:' output
+  [ "$(git -C MyBest ls-remote --heads origin | wc -l | tr -d ' ')" = 2 ]
+}
+
+test_closes_when_github_already_deleted_the_branch() {
+  prepare
+  merge_branch feat/7-x
+  git -C MyBest push -q origin :refs/heads/feat/7-x
+  close queue
+  [ ! -e mybest-queue ]
+}
+
+test_refuses_uncommitted_and_untracked_files() {
+  prepare
+  merge_branch feat/7-x
+  echo change >>mybest-queue/scripts/mybest-wave
+  refuses_and_touches_nothing queue
+  grep -q 'M scripts/mybest-wave' refusal
+  git -C mybest-queue checkout -q -- scripts/mybest-wave
+  mkdir mybest-queue/notes
+  echo draft >mybest-queue/notes/plan.md
+  refuses_and_touches_nothing queue
+  grep -q '?? notes/plan.md' refusal
+}
+
+test_refuses_unpushed_commits() {
+  prepare
+  merge_branch feat/7-x
+  git -C mybest-queue commit -q --allow-empty -m "feat: only here"
+  refuses_and_touches_nothing queue
+  grep -q 'feat: only here' refusal
+  git -C mybest-queue switch -q --detach
+  refuses_and_touches_nothing queue
+}
+
+test_refuses_when_github_does_not_answer() {
+  prepare
+  touch github-is-down
+  refuses_and_touches_nothing queue
+}
+
+test_refuses_anything_but_a_peer_worktree() {
+  prepare
+  local name
+  for name in "" main MyBest .. ../MyBest queue2 missing "queue --force"; do
+    # shellcheck disable=SC2086
+    refuses_and_touches_nothing $name
+  done
+}
+
+test_refuses_a_separate_clone_with_a_peer_name() {
+  prepare
+  git clone -q origin.git mybest-clone
+  add_process 401 node mybest-clone
+  refuses_and_touches_nothing clone
+}
+
+test_refuses_to_run_from_the_worktree_it_closes() {
+  prepare
+  merge_branch feat/7-x
+  (cd mybest-queue && fails ../MyBest/scripts/mybest-wave-close queue)
+  (cd MyBest && fails ../mybest-queue/scripts/mybest-wave-close queue)
+  [ -d mybest-queue ] && [ ! -e killed ]
+}
+
+test_leaves_the_pane_of_another_repository_open() {
+  prepare
+  merge_branch feat/7-x
+  echo '{"result":{"agent":{"pane_id":"w9:p9","cwd":"/other/queue","foreground_cwd":"/other/queue"}}}' >agent.json
+  close queue
+  [ ! -e closed-panes ]
+}
+
+test_keeps_the_worktree_of_a_process_that_does_not_stop() {
+  prepare
+  merge_branch feat/7-x
+  mkdir bin
+  printf '#!/usr/bin/env bash\nexit 0\n' >bin/kill
+  chmod +x bin/kill
+  export PATH="$PWD/bin:$PATH"
+  fails close queue
+  [ -d mybest-queue ]
+}
+
+run_tests

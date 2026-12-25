@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+logs=$(mktemp -d)
+trap 'rm -rf "${logs:?}"' EXIT
+SECONDS=0
+failed=0
+running=""
+
+for test in "$scripts"/test-mybest-*; do
+  "$test" >"$logs/$(basename "$test")" 2>&1 &
+  running+="$! $(basename "$test")"$'\n'
+done
+while read -r pid test; do
+  if wait "$pid"; then
+    echo "ok   $test ($(grep -c '^ok ' "$logs/$test") cases)"
+  else
+    echo "FAIL $test"
+    grep -v '^ok ' "$logs/$test" || true
+    failed=1
+  fi
+done <<<"${running%$'\n'}"
+
+echo "$SECONDS s"
+exit "$failed"
