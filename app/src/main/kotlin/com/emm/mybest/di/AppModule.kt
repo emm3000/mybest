@@ -144,11 +144,11 @@ import com.emm.mybest.features.photo.presentation.ComparePhotosViewModel
 import com.emm.mybest.features.photo.presentation.PhotosViewModel
 import com.emm.mybest.features.photo.presentation.viewer.PhotoViewerViewModel
 import com.emm.mybest.features.preouting.presentation.PreOutingViewModel
-import com.emm.mybest.features.settings.presentation.SettingsDependencies
-import com.emm.mybest.features.settings.presentation.SettingsGoalsEditor
-import com.emm.mybest.features.settings.presentation.SettingsRemindersEditor
-import com.emm.mybest.features.settings.presentation.SettingsRowSources
 import com.emm.mybest.features.settings.presentation.SettingsViewModel
+import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
+import com.emm.mybest.features.settings.presentation.goals.GoalEditor
+import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
+import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
 import com.emm.mybest.features.summary.presentation.SummaryViewModel
 import com.emm.mybest.features.weight.presentation.AddWeightViewModel
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -230,8 +230,8 @@ val appModule = module {
 
     factory { ObserveSetupUseCase(get()) }
     factory { UpdateSetupUseCase(get()) }
-    factory { SettingsGoalsEditor(get(), get()) }
-    factory { SettingsRemindersEditor(get(), get()) }
+    factory { GoalEditor(get(), get()) }
+    factory { ReminderEditor(get(), get()) }
 
     factory { SaveWeightUseCase(get()) }
     factory { DeleteWeightByDateUseCase(get()) }
@@ -297,8 +297,8 @@ val appModule = module {
         ComparePhotosViewModel(beforeId, afterId, get())
     }
     viewModel { (initialPhotoId: String) -> PhotoViewerViewModel(initialPhotoId, get(), get()) }
-    factory { SettingsDependencies(get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { SettingsViewModel(get()) }
+    factory { BackupTransfer(get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
 
     factory { ObserveDebtListUseCase(get(), get()) }
     factory { ObserveDebtSummaryUseCase(get()) }
@@ -310,7 +310,7 @@ val appModule = module {
     factory { ObserveGoalProgressUseCase(get()) }
     factory { SavePurchaseGoalUseCase(get()) }
     factory { AddGoalContributionUseCase(get(), get()) }
-    factory { SettingsRowSources(get(), get(), get()) }
+    factory { LinkRowsSource(get(), get(), get()) }
     factory { PurchaseGoalUseCases(get(), get(), get(), get(), get()) }
     viewModel { PurchaseGoalViewModel(get()) }
 

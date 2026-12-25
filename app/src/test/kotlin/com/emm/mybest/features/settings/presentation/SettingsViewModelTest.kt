@@ -15,6 +15,16 @@ import com.emm.mybest.domain.usecase.RestoreDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.UpdateSetupUseCase
 import com.emm.mybest.domain.usecase.capture.ObserveCaptureSummaryUseCase
 import com.emm.mybest.domain.usecase.debts.ObserveDebtSummaryUseCase
+import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
+import com.emm.mybest.features.settings.presentation.goals.GoalDraft
+import com.emm.mybest.features.settings.presentation.goals.GoalEditor
+import com.emm.mybest.features.settings.presentation.goals.GoalField
+import com.emm.mybest.features.settings.presentation.goals.GoalInputError
+import com.emm.mybest.features.settings.presentation.links.DebtsRowState
+import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
+import com.emm.mybest.features.settings.presentation.links.PurchaseGoalRowState
+import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
+import com.emm.mybest.features.settings.presentation.reminders.ReminderField
 import com.emm.mybest.testing.FakeDebtRepository
 import com.emm.mybest.testing.FakeNotificationCaptureRepository
 import com.emm.mybest.testing.FakePurchaseGoalRepository
@@ -50,24 +60,24 @@ class SettingsViewModelTest {
         purchaseGoalRepository: FakePurchaseGoalRepository = FakePurchaseGoalRepository(),
         userPreferencesRepository: UserPreferencesRepository = preferencesRepository,
     ): SettingsViewModel = SettingsViewModel(
-        dependencies = SettingsDependencies(
-            userPreferencesRepository = userPreferencesRepository,
+        goalEditor = GoalEditor(
+            ObserveSetupUseCase(setupRepository),
+            UpdateSetupUseCase(setupRepository),
+        ),
+        reminderEditor = ReminderEditor(
+            ObserveSetupUseCase(setupRepository),
+            UpdateSetupUseCase(setupRepository),
+        ),
+        backupTransfer = BackupTransfer(
             exportDatabaseBackupUseCase = exportUseCase,
             restoreDatabaseBackupUseCase = restoreUseCase,
-            goalsEditor = SettingsGoalsEditor(
-                ObserveSetupUseCase(setupRepository),
-                UpdateSetupUseCase(setupRepository),
-            ),
-            remindersEditor = SettingsRemindersEditor(
-                ObserveSetupUseCase(setupRepository),
-                UpdateSetupUseCase(setupRepository),
-            ),
-            rowSources = SettingsRowSources(
-                ObserveDebtSummaryUseCase(debtRepository),
-                purchaseGoalRepository,
-                ObserveCaptureSummaryUseCase(FakeNotificationCaptureRepository()),
-            ),
             appRestarter = mockk<AppRestarter>(relaxUnitFun = true),
+        ),
+        userPreferencesRepository = userPreferencesRepository,
+        linkRowsSource = LinkRowsSource(
+            ObserveDebtSummaryUseCase(debtRepository),
+            purchaseGoalRepository,
+            ObserveCaptureSummaryUseCase(FakeNotificationCaptureRepository()),
         ),
         appVersionName = versionName,
         appVersionCode = versionCode,
@@ -99,7 +109,7 @@ class SettingsViewModelTest {
 
         val debtsState = viewModel.state.first { it.debts.count > 0 }.debts
 
-        assertEquals(SettingsDebtsState(count = 1, totalLabel = "S/ 3,200.00"), debtsState)
+        assertEquals(DebtsRowState(count = 1, totalLabel = "S/ 3,200.00"), debtsState)
     }
 
     @Test
@@ -110,7 +120,7 @@ class SettingsViewModelTest {
 
         val goalState = viewModel.state.first { it.purchaseGoal.name != null }.purchaseGoal
 
-        assertEquals(SettingsPurchaseGoalState(name = "Zapatillas", priceLabel = "S/ 450.00"), goalState)
+        assertEquals(PurchaseGoalRowState(name = "Zapatillas", priceLabel = "S/ 450.00"), goalState)
     }
 
     @Test
@@ -154,7 +164,7 @@ class SettingsViewModelTest {
         viewModel.state.test {
             val goals = expectMostRecentItem().goals
             assertEquals(Setup(), goals.setup)
-            assertEquals(null, goals.editor)
+            assertEquals(null, goals.draft)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -166,11 +176,11 @@ class SettingsViewModelTest {
         val viewModel = buildViewModel(setupRepository = repository)
 
         viewModel.state.test {
-            viewModel.onIntent(SettingsIntent.OnFieldOpen(SettingsField.MONTHLY_OUTING_LIMIT))
+            viewModel.onIntent(SettingsIntent.OnGoalOpen(GoalField.MONTHLY_OUTING_LIMIT))
             advanceUntilIdle()
             assertEquals(
-                SettingsEditorState(SettingsField.MONTHLY_OUTING_LIMIT, "3"),
-                expectMostRecentItem().goals.editor,
+                GoalDraft(GoalField.MONTHLY_OUTING_LIMIT, "3"),
+                expectMostRecentItem().goals.draft,
             )
             cancelAndIgnoreRemainingEvents()
         }
@@ -183,9 +193,9 @@ class SettingsViewModelTest {
         val repository = FakeSetupRepository(existing)
         val viewModel = buildViewModel(setupRepository = repository)
 
-        viewModel.onIntent(SettingsIntent.OnFieldOpen(SettingsField.MONTHLY_OUTING_LIMIT))
-        viewModel.onIntent(SettingsIntent.OnFieldInputChange("3"))
-        viewModel.onIntent(SettingsIntent.OnFieldSave)
+        viewModel.onIntent(SettingsIntent.OnGoalOpen(GoalField.MONTHLY_OUTING_LIMIT))
+        viewModel.onIntent(SettingsIntent.OnGoalInputChange("3"))
+        viewModel.onIntent(SettingsIntent.OnGoalSave)
         advanceUntilIdle()
 
         assertEquals(listOf(existing.copy(monthlyOutingLimit = 3)), repository.saved)
@@ -198,11 +208,11 @@ class SettingsViewModelTest {
         val viewModel = buildViewModel(setupRepository = repository)
 
         viewModel.state.test {
-            viewModel.onIntent(SettingsIntent.OnFieldOpen(SettingsField.WEEKLY_GYM))
-            viewModel.onIntent(SettingsIntent.OnFieldInputChange("8"))
-            viewModel.onIntent(SettingsIntent.OnFieldSave)
+            viewModel.onIntent(SettingsIntent.OnGoalOpen(GoalField.WEEKLY_GYM))
+            viewModel.onIntent(SettingsIntent.OnGoalInputChange("8"))
+            viewModel.onIntent(SettingsIntent.OnGoalSave)
             advanceUntilIdle()
-            assertEquals(SettingsFieldError.OUT_OF_RANGE, expectMostRecentItem().goals.editor?.error)
+            assertEquals(GoalInputError.OUT_OF_RANGE, expectMostRecentItem().goals.draft?.error)
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(emptyList<Setup>(), repository.saved)
@@ -215,11 +225,11 @@ class SettingsViewModelTest {
         val viewModel = buildViewModel(setupRepository = repository)
 
         viewModel.state.test {
-            viewModel.onIntent(SettingsIntent.OnFieldOpen(SettingsField.TARGET_WEIGHT))
-            viewModel.onIntent(SettingsIntent.OnFieldInputChange("abc"))
-            viewModel.onIntent(SettingsIntent.OnFieldSave)
+            viewModel.onIntent(SettingsIntent.OnGoalOpen(GoalField.TARGET_WEIGHT))
+            viewModel.onIntent(SettingsIntent.OnGoalInputChange("abc"))
+            viewModel.onIntent(SettingsIntent.OnGoalSave)
             advanceUntilIdle()
-            assertEquals(SettingsFieldError.INVALID_NUMBER, expectMostRecentItem().goals.editor?.error)
+            assertEquals(GoalInputError.INVALID_NUMBER, expectMostRecentItem().goals.draft?.error)
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(emptyList<Setup>(), repository.saved)
@@ -233,8 +243,8 @@ class SettingsViewModelTest {
         )
         val viewModel = buildViewModel(setupRepository = repository)
 
-        viewModel.onIntent(SettingsIntent.OnFieldOpen(SettingsField.WEEKLY_GYM))
-        viewModel.onIntent(SettingsIntent.OnFieldClear)
+        viewModel.onIntent(SettingsIntent.OnGoalOpen(GoalField.WEEKLY_GYM))
+        viewModel.onIntent(SettingsIntent.OnGoalClear)
         advanceUntilIdle()
 
         assertEquals(
@@ -249,9 +259,9 @@ class SettingsViewModelTest {
         val repository = FakeSetupRepository()
         val viewModel = buildViewModel(setupRepository = repository)
 
-        viewModel.onIntent(SettingsIntent.OnFieldOpen(SettingsField.TYPICAL_OUTING_COST))
-        viewModel.onIntent(SettingsIntent.OnFieldInputChange("120,50"))
-        viewModel.onIntent(SettingsIntent.OnFieldSave)
+        viewModel.onIntent(SettingsIntent.OnGoalOpen(GoalField.TYPICAL_OUTING_COST))
+        viewModel.onIntent(SettingsIntent.OnGoalInputChange("120,50"))
+        viewModel.onIntent(SettingsIntent.OnGoalSave)
         advanceUntilIdle()
 
         assertEquals(listOf(Setup(typicalOutingCost = Money(12_050))), repository.saved)
@@ -263,14 +273,14 @@ class SettingsViewModelTest {
         val viewModel = buildViewModel()
 
         viewModel.effect.test {
-            viewModel.onIntent(SettingsIntent.OnFieldOpen(SettingsField.WEEKLY_DIET))
-            viewModel.onIntent(SettingsIntent.OnFieldInputChange("5"))
-            viewModel.onIntent(SettingsIntent.OnFieldSave)
+            viewModel.onIntent(SettingsIntent.OnGoalOpen(GoalField.WEEKLY_DIET))
+            viewModel.onIntent(SettingsIntent.OnGoalInputChange("5"))
+            viewModel.onIntent(SettingsIntent.OnGoalSave)
             advanceUntilIdle()
             assertEquals(SettingsEffect.GoalSaved, awaitItem())
         }
         viewModel.state.test {
-            assertEquals(null, expectMostRecentItem().goals.editor)
+            assertEquals(null, expectMostRecentItem().goals.draft)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -283,10 +293,10 @@ class SettingsViewModelTest {
         viewModel.state.test {
             viewModel.onIntent(SettingsIntent.OnReminderOpen(ReminderField.CHECK_IN_TIME))
             advanceUntilIdle()
-            assertEquals(ReminderField.CHECK_IN_TIME, expectMostRecentItem().reminderPicker)
+            assertEquals(ReminderField.CHECK_IN_TIME, expectMostRecentItem().openReminder)
             viewModel.onIntent(SettingsIntent.OnReminderDismiss)
             advanceUntilIdle()
-            assertEquals(null, expectMostRecentItem().reminderPicker)
+            assertEquals(null, expectMostRecentItem().openReminder)
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -301,7 +311,7 @@ class SettingsViewModelTest {
             viewModel.onIntent(SettingsIntent.OnReminderOpen(ReminderField.PRE_OUTING_TIME))
             viewModel.onIntent(SettingsIntent.OnReminderTimeChange(20, 30))
             advanceUntilIdle()
-            assertEquals(null, expectMostRecentItem().reminderPicker)
+            assertEquals(null, expectMostRecentItem().openReminder)
             cancelAndIgnoreRemainingEvents()
         }
         assertEquals(listOf(Setup(monthlyOutingLimit = 2, preOutingReminderTime = LocalTime(20, 30))), repository.saved)

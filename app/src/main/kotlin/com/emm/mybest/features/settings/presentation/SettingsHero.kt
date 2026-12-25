@@ -22,7 +22,6 @@ private val HERO_LABEL_TOP = 24.dp
 private val HERO_TITLE_TOP = 8.dp
 private val HERO_BODY_TOP = 10.dp
 private val HERO_BOTTOM = 22.dp
-private val SETTINGS_GUT = 28.dp
 private val HERO_TITLE_SIZE = 40.sp
 private val HERO_BODY_SIZE = 13.sp
 private val HERO_BODY_LINE_HEIGHT = 19.5.sp
@@ -32,7 +31,7 @@ internal fun SettingsHero(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = SETTINGS_GUT, end = SETTINGS_GUT, top = HERO_LABEL_TOP, bottom = HERO_BOTTOM),
+            .padding(start = SETTINGS_GUTTER, end = SETTINGS_GUTTER, top = HERO_LABEL_TOP, bottom = HERO_BOTTOM),
     ) {
         MicroLabel(
             text = stringResource(R.string.settings_account_label),

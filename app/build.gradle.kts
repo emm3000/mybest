@@ -33,7 +33,6 @@ kover {
                     "*.features.diet.presentation.MealPlanDayRowKt",
                     "*.features.exercise.presentation.ExercisePlanDayRowKt",
                     "*.features.settings.presentation.SettingsRowKt",
-                    "*.features.settings.presentation.SettingsRowParams",
                     "*.features.diet.presentation.edit.EditMealSheetKt",
                     "*.features.diet.presentation.edit.EditMealSheetCallbacks",
                     "*.features.exercise.presentation.edit.EditExerciseSheetKt",

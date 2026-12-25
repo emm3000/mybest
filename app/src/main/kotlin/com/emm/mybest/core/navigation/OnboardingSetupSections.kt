@@ -1,12 +1,12 @@
 package com.emm.mybest.core.navigation
 
 import com.emm.mybest.features.onboarding.presentation.OnboardingStep
-import com.emm.mybest.features.settings.presentation.SettingsSetupSection
+import com.emm.mybest.features.settings.presentation.onboarding.SetupSection
 
-internal fun OnboardingStep.toSetupSection(): SettingsSetupSection? = when (this) {
+internal fun OnboardingStep.toSetupSection(): SetupSection? = when (this) {
     OnboardingStep.WELCOME -> null
-    OnboardingStep.CHECKS -> SettingsSetupSection.CHECKS
-    OnboardingStep.OUTINGS -> SettingsSetupSection.OUTINGS
-    OnboardingStep.MONEY -> SettingsSetupSection.MONEY
-    OnboardingStep.WEIGHT -> SettingsSetupSection.WEIGHT
+    OnboardingStep.CHECKS -> SetupSection.CHECKS
+    OnboardingStep.OUTINGS -> SetupSection.OUTINGS
+    OnboardingStep.MONEY -> SetupSection.MONEY
+    OnboardingStep.WEIGHT -> SetupSection.WEIGHT
 }

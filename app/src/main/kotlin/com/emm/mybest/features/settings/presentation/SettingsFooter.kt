@@ -14,7 +14,6 @@ import com.emm.mybest.ui.components.atelier.MicroLabel
 import com.emm.mybest.ui.components.atelier.MicroLabelStyle
 import com.emm.mybest.ui.components.atelier.MicroLabelTone
 
-private val SETTINGS_GUT = 28.dp
 private val FOOTER_TOP = 18.dp
 private val FOOTER_BOTTOM = 22.dp
 
@@ -27,8 +26,8 @@ internal fun SettingsFooter(
         modifier = modifier
             .fillMaxWidth()
             .padding(
-                start = SETTINGS_GUT,
-                end = SETTINGS_GUT,
+                start = SETTINGS_GUTTER,
+                end = SETTINGS_GUTTER,
                 top = FOOTER_TOP,
                 bottom = FOOTER_BOTTOM,
             ),

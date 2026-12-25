@@ -12,8 +12,7 @@ import com.emm.mybest.features.goal.presentation.PurchaseGoalScreen
 import com.emm.mybest.features.onboarding.presentation.OnboardingScreen
 import com.emm.mybest.features.onboarding.presentation.OnboardingStepHost
 import com.emm.mybest.features.onboarding.presentation.OnboardingViewModel
-import com.emm.mybest.features.settings.presentation.SettingsSetupContent
-import com.emm.mybest.features.settings.presentation.SettingsSetupHost
+import com.emm.mybest.features.settings.presentation.onboarding.SetupSectionContent
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -46,12 +45,10 @@ private fun OnboardingSetupBody(
     onOpen: (OnboardingDestination) -> Unit,
 ) {
     val section = host.step.toSetupSection() ?: return
-    SettingsSetupContent(
+    SetupSectionContent(
         section = section,
-        host = SettingsSetupHost(
-            snackbarHostState = host.snackbarHostState,
-            onDebtsClick = { onOpen(OnboardingDestination.DEBTS) },
-            onPurchaseGoalClick = { onOpen(OnboardingDestination.PURCHASE_GOAL) },
-        ),
+        snackbarHostState = host.snackbarHostState,
+        onDebtsClick = { onOpen(OnboardingDestination.DEBTS) },
+        onPurchaseGoalClick = { onOpen(OnboardingDestination.PURCHASE_GOAL) },
     )
 }

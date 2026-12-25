@@ -8,6 +8,10 @@ import com.emm.mybest.domain.usecase.RestoreDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.UpdateSetupUseCase
 import com.emm.mybest.domain.usecase.capture.ObserveCaptureSummaryUseCase
 import com.emm.mybest.domain.usecase.debts.ObserveDebtSummaryUseCase
+import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
+import com.emm.mybest.features.settings.presentation.goals.GoalEditor
+import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
+import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
 import com.emm.mybest.testing.FakeDebtRepository
 import com.emm.mybest.testing.FakeNotificationCaptureRepository
 import com.emm.mybest.testing.FakePurchaseGoalRepository
@@ -32,24 +36,24 @@ class SettingsReplayOnboardingFailureTest {
     }
 
     private fun buildViewModel(setupRepository: FakeSetupRepository = FakeSetupRepository()) = SettingsViewModel(
-        dependencies = SettingsDependencies(
-            userPreferencesRepository = preferencesRepository,
+        goalEditor = GoalEditor(
+            ObserveSetupUseCase(setupRepository),
+            UpdateSetupUseCase(setupRepository),
+        ),
+        reminderEditor = ReminderEditor(
+            ObserveSetupUseCase(setupRepository),
+            UpdateSetupUseCase(setupRepository),
+        ),
+        backupTransfer = BackupTransfer(
             exportDatabaseBackupUseCase = mockk<ExportDatabaseBackupUseCase>(),
             restoreDatabaseBackupUseCase = mockk<RestoreDatabaseBackupUseCase>(),
-            goalsEditor = SettingsGoalsEditor(
-                ObserveSetupUseCase(setupRepository),
-                UpdateSetupUseCase(setupRepository),
-            ),
-            remindersEditor = SettingsRemindersEditor(
-                ObserveSetupUseCase(setupRepository),
-                UpdateSetupUseCase(setupRepository),
-            ),
-            rowSources = SettingsRowSources(
-                ObserveDebtSummaryUseCase(FakeDebtRepository()),
-                FakePurchaseGoalRepository(),
-                ObserveCaptureSummaryUseCase(FakeNotificationCaptureRepository()),
-            ),
             appRestarter = mockk<AppRestarter>(relaxUnitFun = true),
+        ),
+        userPreferencesRepository = preferencesRepository,
+        linkRowsSource = LinkRowsSource(
+            ObserveDebtSummaryUseCase(FakeDebtRepository()),
+            FakePurchaseGoalRepository(),
+            ObserveCaptureSummaryUseCase(FakeNotificationCaptureRepository()),
         ),
     )
 
