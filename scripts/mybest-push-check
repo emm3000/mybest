@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+import fnmatch
+import os
+import re
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "lib"))
+from shell_commands import git_call, located_commands, run_hook
+
+OPTIONS_WITH_VALUE = {"-o", "--push-option", "--repo", "--receive-pack", "--exec"}
+EVERY_BRANCH = {"--all", "--branches", "--mirror"}
+
+
+def refusal(command, folder):
+    session_folder = os.environ.get("CLAUDE_PROJECT_DIR", folder)
+    for place, words in located_commands(command, folder):
+        options, subcommand, arguments = git_call(words) or ([], "", [])
+        if subcommand != "push":
+            continue
+        if is_main_checkout(session_folder, []) and is_main_checkout(place, options):
+            continue
+        for branch in pushed_branches(arguments, place, options):
+            if "$" in branch:
+                return "write the branch name out, or push HEAD, so this check can read it"
+            if fnmatch.fnmatchcase("main", branch):
+                return "only the main checkout pushes main. Push your branch: git push -u origin <branch>"
+
+
+def pushed_branches(arguments, folder, options):
+    if EVERY_BRANCH & set(arguments):
+        return ["main"]
+    refspecs = positional(arguments)[1:]
+    if not refspecs:
+        return default_branches(folder, options)
+    return [destination(refspec, folder, options) for refspec in refspecs]
+
+
+def positional(arguments):
+    found = []
+    previous = ""
+    for argument in arguments:
+        if not argument.startswith("-") and previous not in OPTIONS_WITH_VALUE:
+            found.append(argument)
+        previous = argument
+    return found
+
+
+def destination(refspec, folder, options):
+    source, colon, target = refspec.lstrip("+").partition(":")
+    if not source and not target:
+        return "main"
+    name = target if colon else source
+    if name in ("HEAD", "@"):
+        name = current_branch(folder, options)
+    return re.sub(r"^(refs/)?heads/", "", name)
+
+
+def default_branches(folder, options):
+    branch = current_branch(folder, options)
+    upstream = git(folder, options, "config", f"branch.{branch}.merge")
+    pushed = git(folder, options, "rev-parse", "--abbrev-ref", "@{push}")
+    matching = git(folder, options, "config", "push.default") == "matching"
+    is_unknown = not git(folder, options, "rev-parse", "--git-dir")
+    return [
+        branch,
+        upstream.replace("refs/heads/", "", 1),
+        pushed.partition("/")[2],
+        "main" if matching else "",
+        "$" if is_unknown else "",
+    ]
+
+
+def current_branch(folder, options):
+    return git(folder, options, "symbolic-ref", "--short", "-q", "HEAD")
+
+
+def is_main_checkout(folder, options):
+    own = git(folder, options, "rev-parse", "--path-format=absolute", "--git-dir")
+    shared = git(folder, options, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return bool(own) and own == shared
+
+
+def git(folder, options, *arguments):
+    if folder is None:
+        return ""
+    try:
+        result = subprocess.run(
+            ["git", *map(os.path.expanduser, options), *arguments],
+            cwd=folder, capture_output=True, text=True, timeout=10,
+        )
+    except OSError:
+        return ""
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+run_hook(refusal)

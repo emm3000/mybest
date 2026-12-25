@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/lib/test-support.sh"
+
+write_stub herdr <<'STUB'
+echo "$*" >>"$HERDR_CALLS"
+case "$1 $2" in
+  "tab create") echo '{"result":{"root_pane":{"pane_id":"w1:p1"}}}' ;;
+  "pane split") echo '{"result":{"pane":{"pane_id":"w1:p2"}}}' ;;
+esac
+STUB
+
+prepare() {
+  make_repository
+  export HERDR_CALLS="$PWD/calls" HERDR_PANE_ID=w1:p0
+}
+
+refuses_and_starts_nothing() {
+  fails MyBest/scripts/mybest-wave "$@"
+  [ ! -e calls ]
+}
+
+test_starts_one_session_per_ticket_in_its_own_worktree() {
+  prepare
+  MyBest/scripts/mybest-wave queue:sonnet:low rooms:opus:high
+  git -C MyBest worktree list >worktrees
+  [ "$(grep -cE '/mybest-(queue|rooms) .*detached' worktrees)" -eq 2 ]
+  grep -qxF -- "agent start queue --kind claude --pane w1:p1 -- -n queue --model sonnet --effort low --permission-mode bypassPermissions" calls
+  grep -qxF -- "agent start rooms --kind claude --pane w1:p2 -- -n rooms --model opus --effort high --permission-mode bypassPermissions" calls
+}
+
+test_refuses_bad_specs_and_a_shell_outside_herdr() {
+  prepare
+  local spec
+  for spec in "" queue queue:opus ../x:opus:high Queue:opus:high; do
+    # shellcheck disable=SC2086
+    refuses_and_starts_nothing $spec
+  done
+  unset HERDR_PANE_ID
+  refuses_and_starts_nothing queue:opus:high
+}
+
+test_refuses_a_leftover_worktree_with_changes_and_a_foreign_folder() {
+  prepare
+  git -C MyBest worktree add -q --detach "$PWD/mybest-queue" origin/main
+  touch mybest-queue/draft
+  refuses_and_starts_nothing queue:opus:high
+  mkdir mybest-rooms
+  refuses_and_starts_nothing rooms:opus:high
+}
+
+run_tests

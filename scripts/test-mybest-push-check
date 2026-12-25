@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/lib/test-support.sh"
+
+prepare() {
+  make_repository
+  root=$PWD
+  git -C MyBest worktree add -q -b feat/7-x "$root/mybest-queue" origin/main
+  git -C mybest-queue push -q -u origin feat/7-x
+}
+
+check() {
+  jq -n --arg command "$2" --arg cwd "$1" '{tool_input: {command: $command}, cwd: $cwd}' |
+    CLAUDE_PROJECT_DIR="$1" "$scripts/mybest-push-check"
+}
+
+blocks() {
+  local status=0
+  check "$root/mybest-queue" "$1" 2>message || status=$?
+  if [ "$status" -ne 2 ] || ! grep -q "^Blocked by mybest-push-check: ${2:-only the main checkout}" message; then
+    echo "exit $status, not blocked: $1"
+    return 1
+  fi
+}
+
+passes() {
+  check "$root/${2:-mybest-queue}" "$1" || { echo "blocked: $1"; return 1; }
+}
+
+test_a_worktree_pushes_its_own_branch() {
+  prepare
+  passes "git push"
+  passes "git push origin"
+  passes "git push -u origin feat/7-x"
+  passes "git push -u origin HEAD 2>&1 | tail -n 3"
+  passes "git push --force-with-lease origin feat/7-x"
+  passes "git push origin abc123:refs/heads/screenshots"
+  passes 'git push origin "$commit:refs/heads/screenshots"'
+  passes "git push origin main-menu"
+  passes "git commit -m 'docs: say git push origin main'"
+  passes "git status && git log origin/main"
+}
+
+test_a_worktree_never_pushes_main() {
+  prepare
+  local refspec
+  for refspec in main +main HEAD:main refs/heads/main feat/7-x:main +HEAD:refs/heads/main main:main heads/main :main : 'refs/heads/*'; do
+    blocks "git push origin '$refspec'"
+  done
+  blocks "git push -u origin feat/7-x main"
+  blocks "git push -o ci.skip origin HEAD:main"
+  blocks "git push --delete origin main"
+  blocks "git push --all origin"
+  blocks "git push --mirror"
+}
+
+test_every_spelling_of_the_push_is_read() {
+  prepare
+  blocks "git add . && git push origin main"
+  blocks "git -c push.default=current push origin main 2>&1 | tail"
+  blocks "bash -lc 'git push origin main'"
+  blocks 'echo "$(git push origin main)"'
+  blocks "/usr/bin/timeout 60 git push origin main"
+  blocks "git push \\
+    origin main"
+}
+
+test_a_worktree_does_not_reach_main_through_the_main_checkout() {
+  prepare
+  blocks "git -C ../MyBest push origin main"
+  blocks "cd ../MyBest && git push"
+}
+
+test_a_bare_push_is_judged_by_its_upstream() {
+  prepare
+  git -C mybest-queue switch -q -c feat/8-y origin/main
+  blocks "git push"
+  blocks "git push origin"
+  blocks "git push -o ci.skip origin"
+  passes "git push -u origin feat/8-y"
+  git -C mybest-queue branch -q --unset-upstream
+  passes "git push"
+  git -C MyBest config push.default matching
+  blocks "git push"
+}
+
+test_an_unreadable_branch_is_refused() {
+  prepare
+  blocks 'git push origin "$branch"' "write the branch name out"
+  blocks 'git push origin `git branch --show-current`' "write the branch name out"
+  blocks 'cd "$folder" && git push' "write the branch name out"
+}
+
+test_the_main_checkout_still_pushes_main() {
+  prepare
+  local command
+  for command in "git push" "git push origin main" "git push origin HEAD:main" "git push origin refs/heads/main" 'git push origin "$branch"'; do
+    passes "$command" MyBest
+  done
+}
+
+test_a_main_session_does_not_push_main_from_a_worktree() {
+  prepare
+  local command status
+  for command in "git -C ../mybest-queue push origin HEAD:main" "cd ../mybest-queue && git push origin main"; do
+    status=0
+    check "$root/MyBest" "$command" 2>/dev/null || status=$?
+    [ "$status" -eq 2 ]
+  done
+}
+
+run_tests

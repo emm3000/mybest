@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/lib/test-support.sh"
+source "$scripts/lib/test-processes.sh"
+
+prepare() {
+  make_repository
+  git -C MyBest worktree add -q -b feat/7-x "$PWD/mybest-queue" origin/main
+  git -C mybest-queue push -q origin feat/7-x
+  add_process 101 claude mybest-queue
+  add_process 102 zsh MyBest
+  echo "102 1 2048 0:00.10 zsh" >tree
+}
+
+orphans() {
+  (cd MyBest && scripts/mybest-orphans)
+}
+
+test_reports_nothing_beside_a_live_peer() {
+  prepare
+  git -C MyBest push -q origin main:refs/heads/screenshots
+  [ "$(orphans)" = "orphans: none" ]
+}
+
+test_reports_a_worktree_without_a_session_and_its_unsaved_work() {
+  prepare
+  : >processes
+  add_process 102 zsh mybest-queue
+  touch mybest-queue/draft
+  fails orphans >output
+  [ "$(<output)" = "orphan: worktree $PWD/mybest-queue, no session inside, UNCOMMITTED WORK" ]
+}
+
+test_reports_leftover_branches() {
+  prepare
+  git -C MyBest branch fix/8-local
+  git -C MyBest push -q origin main:refs/heads/fix/9-remote
+  fails orphans >output
+  [ "$(<output)" = $'orphan: branch fix/8-local\norphan: branch origin/fix/9-remote' ]
+}
+
+test_reports_a_process_in_a_removed_worktree_but_no_shared_one() {
+  prepare
+  add_process 103 node mybest-gone/app
+  add_process 104 netsimd mybest-gone
+  add_process 105 java mybest-gone "$GRADLE_DAEMON"
+  add_process 106 node other-gone
+  fails orphans >output
+  [ "$(<output)" = "orphan: process 103 (node) in the missing $PWD/mybest-gone/app" ]
+}
+
+test_reports_a_heavy_script_tree_no_session_owns() {
+  prepare
+  {
+    echo "10 1 2048 0:00.01 bash"
+    echo "11 10 2097152 0:01.00 python3.14"
+    echo "20 1 90000 0:01.00 claude"
+    echo "21 20 2097152 9:00.00 node"
+    echo "30 1 2048 6:00.00 bash"
+  } >tree
+  fails orphans >output
+  [ "$(sort output)" = $'orphan: heavy script no session owns: 11 (python3.14), 2048 MB, cpu 0:01.00\norphan: heavy script no session owns: 30 (bash), 2 MB, cpu 6:00.00' ]
+}
+
+test_says_when_origin_does_not_answer() {
+  prepare
+  git -C MyBest remote set-url origin "$PWD/nowhere.git"
+  [ "$(orphans 2>&1)" = $'origin did not answer: its branches were not checked\norphans: none' ]
+}
+
+run_tests

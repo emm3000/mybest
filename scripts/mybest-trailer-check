@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+import os
+import re
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "lib"))
+from shell_commands import git_call, located_commands, program_arguments, resolve, run_hook
+
+ATTRIBUTION = re.compile(
+    r"co-authored-by\s*[:=]|generated (with|by) \[?claude|claude-session\s*:|noreply@anthropic\.com",
+    re.IGNORECASE,
+)
+FILE_OPTION = re.compile(r"(?:-F|--file=|--body-file=)(.+)", re.DOTALL)
+
+
+def refusal(command, folder):
+    texts = [command]
+    writes_a_message = False
+    for place, words in located_commands(command, folder):
+        options, subcommand, _ = git_call(words) or ([], "", [])
+        if words[0] == "cat":
+            texts += [read(resolve(place, path)) for path in words[1:]]
+        elif subcommand in ("commit", "commit-tree") or opens_pull_request(words):
+            writes_a_message = True
+            place = git_folder(place, options)
+            texts += [read(resolve(place, path)) for path in message_files(words)]
+    if writes_a_message and any(ATTRIBUTION.search(text) for text in texts):
+        return "no Co-Authored-By or other AI attribution in commits and pull requests (CLAUDE.md)"
+
+
+def opens_pull_request(words):
+    arguments = program_arguments(words, "gh") or []
+    return "pr" in arguments and bool({"create", "new", "edit"} & set(arguments))
+
+
+def git_folder(folder, options):
+    for option, path in zip(options, options[1:]):
+        if option == "-C":
+            folder = resolve(folder, path)
+    return folder
+
+
+def message_files(words):
+    for option, value in zip(words, words[1:] + [""]):
+        attached = FILE_OPTION.fullmatch(option)
+        if attached:
+            yield attached.group(1)
+        elif option in ("-F", "--file", "--body-file"):
+            yield value
+
+
+def read(path):
+    if path is None or not os.path.isfile(path):
+        return ""
+    with open(path, encoding="utf-8", errors="replace") as message:
+        return message.read()
+
+
+run_hook(refusal)

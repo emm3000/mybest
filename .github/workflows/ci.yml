@@ -34,3 +34,17 @@ jobs:
 
       - name: Gate (detekt + unit tests + androidTest compile + debug build)
         run: ./gradlew :app:detekt :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug
+
+  scripts:
+    name: scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install zsh for scripts/mybest-wave
+        run: sudo apt-get update -q && sudo apt-get install -yq zsh
+
+      - name: Script tests
+        run: scripts/test-mybest

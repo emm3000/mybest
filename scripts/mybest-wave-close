@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+
+refuse() {
+  echo "refusing: $1" >&2
+  exit 1
+}
+
+if [ $# -ne 1 ] || ! [[ $1 =~ ^[a-z][a-z0-9_-]{0,31}$ ]]; then
+  echo "usage: scripts/mybest-wave-close <name>" >&2
+  exit 64
+fi
+name=$1
+
+for tool in gh jq lsof ps; do
+  command -v "$tool" >/dev/null || refuse "$tool is not installed"
+done
+
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+source "$repo/scripts/lib/processes.sh"
+worktree="$(dirname "$repo")/mybest-$name"
+worktrees=$(git -C "$repo" worktree list --porcelain)
+
+grep -qxF "worktree $worktree" <<<"$worktrees" || refuse "$worktree is not a worktree of this repository"
+[ "worktree $worktree" != "$(head -n 1 <<<"$worktrees")" ] || refuse "$worktree is the main checkout"
+case "$(pwd -P)/ $repo/" in
+  *"$worktree/"*) refuse "run it from another checkout, not from $worktree" ;;
+esac
+cd "$repo"
+
+git fetch -q origin
+origin_branches=$(git ls-remote --heads origin)
+checked_out=$(git -C "$worktree" branch --show-current)
+elsewhere=$(awk -v own="worktree $worktree" '
+  /^worktree / { is_own = ($0 == own) }
+  /^branch / && !is_own { print substr($0, 19) }' <<<"$worktrees")
+visited=$(git -C "$worktree" log -g --format=%gs HEAD |
+  awk -v current="$checked_out" '
+    BEGIN { print current }
+    $1 == "checkout:" { print $4; print $6 }' | awk 'NF && !seen[$0]++')
+
+branches=""
+while read -r branch; do
+  [ "$branch" != main ] || continue
+  git show-ref --verify --quiet "refs/heads/$branch" || continue
+  ! grep -qxF "$branch" <<<"$elsewhere" || continue
+  branches+="$branch"$'\n'
+done <<<"$visited"
+
+merged_heads() {
+  gh pr list --head "$1" --base main --state merged --json headRefOid --jq '.[].headRefOid' </dev/null
+}
+
+is_merged() {
+  local commit=$1 head
+  for head in $2; do
+    ! git merge-base --is-ancestor "$commit" "$head" 2>/dev/null || return 0
+  done
+  return 1
+}
+
+merged=""
+origin_merged=""
+kept=""
+published="--remotes=origin"
+while read -r branch; do
+  [ -n "$branch" ] || continue
+  heads=$(merged_heads "$branch")
+  if is_merged "refs/heads/$branch" "$heads"; then
+    merged+="$branch"$'\n'
+    published+=" refs/heads/$branch"
+  else
+    kept+="$branch"$'\n'
+  fi
+  on_origin=$(awk -v ref="refs/heads/$branch" '$2 == ref { print $1 }' <<<"$origin_branches")
+  if [ -n "$on_origin" ] && is_merged "$on_origin" "$heads"; then
+    origin_merged+="$branch:$on_origin"$'\n'
+  elif [ -n "$on_origin" ]; then
+    kept+="origin/$branch"$'\n'
+  fi
+done <<<"$branches"
+
+unsaved=$(git -C "$worktree" status --porcelain --untracked-files=all)
+# shellcheck disable=SC2086
+unpushed=$(git -C "$worktree" log --format='%h %s' HEAD --not $published)
+if [ -n "$unsaved$unpushed" ]; then
+  [ -z "$unsaved" ] || printf 'uncommitted or untracked:\n%s\n' "$unsaved" >&2
+  [ -z "$unpushed" ] || printf 'unpushed commits:\n%s\n' "$unpushed" >&2
+  refuse "$worktree holds work that exists nowhere else. Nothing was touched"
+fi
+
+pane=$(herdr agent get "$name" 2>/dev/null </dev/null |
+  jq -r --arg worktree "$worktree" '.result.agent | select(.foreground_cwd == $worktree or .cwd == $worktree) | .pane_id' || true)
+if [ -n "$pane" ]; then
+  herdr pane close "$pane" >/dev/null </dev/null
+  echo "closed pane $pane"
+fi
+
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  running=$(session_processes | inside "$worktree")
+  [ -n "$running" ] || break
+  while IFS=$'\t' read -r pid process; do
+    env kill "$pid" 2>/dev/null || true
+    [ "$attempt" -gt 1 ] || echo "stopped $process ($pid)"
+  done <<<"$running"
+  sleep 1
+done
+running=$(session_processes | inside "$worktree")
+[ -z "$running" ] || refuse "still running in $worktree, so it stays:"$'\n'"$running"
+
+git worktree remove "$worktree"
+echo "removed $worktree"
+
+while read -r branch; do
+  [ -n "$branch" ] || continue
+  git branch -q -D "$branch"
+  echo "deleted $branch"
+done <<<"$merged"
+while IFS=: read -r branch commit; do
+  [ -n "$branch" ] || continue
+  git push -q --force-with-lease="$branch:$commit" origin ":refs/heads/$branch" </dev/null
+  echo "deleted origin/$branch"
+done <<<"$origin_merged"
+while read -r branch; do
+  [ -z "$branch" ] || echo "kept $branch: no merged PR holds all its commits"
+done <<<"$kept"
+
+"$repo/scripts/mybest-orphans" || true

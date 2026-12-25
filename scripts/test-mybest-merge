@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+source "$(dirname "${BASH_SOURCE[0]}")/lib/test-support.sh"
+
+write_stub gh <<'STUB'
+case "$1 $2" in
+  "pr view") jq -r "${7:-.}" ../pr.json ;;
+  "pr merge")
+    echo "$*" >>../merged
+    jq '.state = "MERGED"' ../pr.json >../pr.next && mv ../pr.next ../pr.json ;;
+  *) echo "unexpected gh $*" >&2; exit 70 ;;
+esac
+STUB
+
+check() {
+  jq -n --arg name "$1" --arg status "$2" --arg conclusion "$3" --arg at "${4:-2026-01-01T00:00:00Z}" \
+    '{__typename: "CheckRun", name: $name, workflowName: "PR Checks", status: $status, conclusion: $conclusion, completedAt: $at}'
+}
+
+pull_request() {
+  jq -s '{state: "OPEN", isDraft: false, baseRefName: "main", headRefName: "feat/7-x", headRefOid: "abc123",
+    mergeStateStatus: "CLEAN", closingIssuesReferences: [{number: 7}], statusCheckRollup: .}' >pr.json
+}
+
+row() {
+  echo "| #$1 | #1 | $2 | $3 | $4 | $5 |"
+}
+
+prepare() {
+  mkdir -p MyBest/docs/agents
+  cp -R "$scripts" MyBest/scripts
+  printf '#!/usr/bin/env bash\necho "$*" >>../closed\n' >MyBest/scripts/mybest-wave-close
+  git init -q -b feat/7-x mybest-queue
+  {
+    printf '# Dispatch log\n\n## Summary\n\n| Row | Model:effort | PRs | MERGE | a | b | c |\n|---|---|---|---|---|---|---|\n'
+    printf '| 1 | sonnet:low | 4 | 4 | 0 | 0 | 0 |\n| 3 | sonnet:high | 44 | 36 | 5 | 3 | 0 |\n'
+    printf '\n## Escaped bugs\n\n| Bug | PR |\n|---|---|\n| #90 | #80 |\n'
+    printf '\n## Recent\n\n| PR | Issue | Row | Model:effort | First review | Cause |\n|---|---|---|---|---|---|\n'
+    row 101 3 sonnet:high "FIX FIRST" judgment
+    row 102 2 sonnet:medium MERGE -
+    for pr in $(seq 103 $((100 + $1))); do row "$pr" 1 sonnet:low MERGE -; done
+  } >MyBest/docs/agents/dispatch-log.md
+  check checks COMPLETED SUCCESS | pull_request
+  cp MyBest/docs/agents/dispatch-log.md before.md
+}
+
+merge() {
+  (cd MyBest && scripts/mybest-merge "$@")
+}
+
+refuses_and_touches_nothing() {
+  fails merge "$@"
+  [ ! -e merged ] && [ ! -e closed ]
+  cmp before.md MyBest/docs/agents/dispatch-log.md
+}
+
+test_merges_the_reviewed_head_logs_it_and_closes_the_peer() {
+  prepare 3
+  merge 200 queue 4 opus:high judgment
+  [ "$(<merged)" = "pr merge 200 --rebase --match-head-commit abc123" ]
+  [ "$(tail -n 1 MyBest/docs/agents/dispatch-log.md)" = "| #200 | #7 | 4 | opus:high | FIX FIRST | judgment |" ]
+  [ "$(<closed)" = queue ]
+}
+
+test_folds_the_oldest_row_into_the_summary() {
+  prepare 20
+  merge 200 queue 1 sonnet:low merge
+  local log=MyBest/docs/agents/dispatch-log.md
+  [ "$(sed -n '/^## Recent/,$p' "$log" | grep -c '^| #')" = 20 ]
+  fails grep -q '^| #101 ' "$log"
+  grep -qxF '| 3 | sonnet:high | 45 | 36 | 5 | 4 | 0 |' "$log"
+  grep -qxF '| #90 | #80 |' "$log"
+}
+
+test_adds_a_missing_summary_row_in_order() {
+  prepare 21
+  merge 200 queue 1 sonnet:low merge
+  [ "$(grep -A 1 '^| 1 | sonnet:low' MyBest/docs/agents/dispatch-log.md | tail -n 1)" = "| 2 | sonnet:medium | 1 | 1 | 0 | 0 | 0 |" ]
+}
+
+test_refuses_checks_that_did_not_all_pass() {
+  prepare 3
+  local result
+  for result in "COMPLETED FAILURE" "COMPLETED CANCELLED" "COMPLETED TIMED_OUT" "IN_PROGRESS " "QUEUED "; do
+    { check checks COMPLETED SUCCESS; check scripts "${result% *}" "${result#* }"; } | pull_request
+    refuses_and_touches_nothing 200 queue 1 sonnet:low merge
+  done
+}
+
+test_refuses_a_head_without_a_passed_check() {
+  prepare 3
+  pull_request </dev/null
+  refuses_and_touches_nothing 200 queue 1 sonnet:low merge
+  check checks COMPLETED SKIPPED | pull_request
+  refuses_and_touches_nothing 200 queue 1 sonnet:low merge
+}
+
+test_accepts_a_skipped_check_and_a_rerun_that_passed() {
+  prepare 3
+  {
+    check checks COMPLETED FAILURE 2026-01-01T00:00:00Z
+    check checks COMPLETED SUCCESS 2026-01-02T00:00:00Z
+    check scripts COMPLETED SKIPPED
+  } | pull_request
+  merge 200 queue 1 sonnet:low merge
+}
+
+test_refuses_a_rerun_that_failed_or_is_still_running() {
+  prepare 3
+  local second
+  for second in "COMPLETED FAILURE 2026-01-02T00:00:00Z" "IN_PROGRESS none 0001-01-01T00:00:00Z"; do
+    # shellcheck disable=SC2086
+    { check checks COMPLETED SUCCESS 2026-01-01T00:00:00Z; check checks $second; } | pull_request
+    refuses_and_touches_nothing 200 queue 1 sonnet:low merge
+  done
+}
+
+test_refuses_a_pull_request_that_is_not_ready() {
+  prepare 3
+  local change
+  cp pr.json ready.json
+  for change in '.state = "CLOSED"' '.isDraft = true' '.baseRefName = "dev"' '.mergeStateStatus = "BEHIND"' \
+    '.closingIssuesReferences = []' '.headRefName = "feat/8-other"'; do
+    jq "$change" ready.json >pr.json
+    refuses_and_touches_nothing 200 queue 1 sonnet:low merge
+  done
+}
+
+test_refuses_bad_arguments_and_a_logged_pull_request() {
+  prepare 3
+  local arguments
+  for arguments in "" "200 queue 1 sonnet:low" "0 queue 1 sonnet:low merge" "200 ../x 1 sonnet:low merge" \
+    "200 queue 6 sonnet:low merge" "200 queue 1 gpt:low merge" "200 queue 1 sonnet:low ok" \
+    "--no-close 200 queue 3 sonnet:high merge" "102 queue 1 sonnet:low merge"; do
+    # shellcheck disable=SC2086
+    refuses_and_touches_nothing $arguments
+  done
+}
+
+test_no_close_leaves_the_peer_running() {
+  prepare 3
+  merge --no-close 200 queue 1 sonnet:low merge
+  [ -e merged ] && [ ! -e closed ]
+}
+
+test_only_logs_a_pull_request_merged_by_hand() {
+  prepare 3
+  jq '.state = "MERGED"' pr.json >next.json && mv next.json pr.json
+  merge 200 gone 1 sonnet:low merge
+  [ ! -e merged ] && [ ! -e closed ]
+  grep -q '^| #200 ' MyBest/docs/agents/dispatch-log.md
+}
+
+run_tests
