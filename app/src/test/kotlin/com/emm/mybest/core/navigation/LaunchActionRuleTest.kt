@@ -69,6 +69,13 @@ class LaunchActionRuleTest {
     }
 
     @Test
+    fun `pre-outing action stays on Home when Home shows the live outing`() {
+        val screen = LaunchActionRule.screenFor(ACTION_PRE_OUTING, HomeDestination.LIVE_OUTING, isHomeVisible = true)
+
+        assertEquals(Screen.Home, screen)
+    }
+
+    @Test
     fun `check-in action pushes the check-in when Home shows the daily checks`() {
         val screen = LaunchActionRule.screenFor(ACTION_CHECK_IN, HomeDestination.DAILY_CHECKS, isHomeVisible = true)
 

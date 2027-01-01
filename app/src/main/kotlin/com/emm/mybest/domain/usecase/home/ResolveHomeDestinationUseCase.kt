@@ -23,11 +23,6 @@ class ResolveHomeDestinationUseCase(
     private val appDayClock: AppDayClock,
 ) {
 
-    /**
-     * Emits what Home should show, recomputed when the records change or the app day, the morning or the evening
-     * begins. A morning with a check-in task opens the check-in; an evening with no decision on a Friday or Saturday
-     * opens the pre-outing; a Sunday evening opens the weekly summary; anything else shows the daily checks.
-     */
     operator fun invoke(): Flow<HomeDestination> = combine(
         appDayClock.observeLocalDateTime(WINDOW_STARTS),
         observeCheckInTask(),
@@ -35,8 +30,13 @@ class ResolveHomeDestinationUseCase(
     ) { now, task, tonight -> destinationOf(now.time, task, tonight) }.distinctUntilChanged()
 
     private fun destinationOf(time: LocalTime, task: CheckInTask, tonight: Tonight): HomeDestination = when {
+        tonight.decision == NightDecision.WentOut -> HomeDestination.LIVE_OUTING
         isMorning(time) && task != CheckInTask.NoTask -> HomeDestination.CHECK_IN
-        !isEvening(time) -> HomeDestination.DAILY_CHECKS
+        isEvening(time) -> eveningDestinationOf(tonight)
+        else -> HomeDestination.DAILY_CHECKS
+    }
+
+    private fun eveningDestinationOf(tonight: Tonight): HomeDestination = when {
         tonight.canStayIn && tonight.decision == NightDecision.Undecided -> HomeDestination.PRE_OUTING
         tonight.appDay.dayOfWeek == DayOfWeek.SUNDAY -> HomeDestination.WEEKLY_SUMMARY
         else -> HomeDestination.DAILY_CHECKS

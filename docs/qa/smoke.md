@@ -35,7 +35,7 @@ A short pass over cases of the other suites, for after a fix or before a release
 |---|---|---|
 | R-01 | P0-01, P0-02 | install, onboarding, tabs |
 | R-02 | A-002, A-007 | Home routing |
-| R-03 | A-010, A-017, A-023, A-024 | limits screen decisions |
+| R-03 | A-010, A-017, A-023, A-024, A-061, A-062, A-066 | limits screen decisions and drinks |
 | R-04 | A-033, A-034, A-038 | check-in and pending |
 | R-05 | A-043, A-047 | unplanned, return time |
 | R-06 | A-050 | weekly summary |
