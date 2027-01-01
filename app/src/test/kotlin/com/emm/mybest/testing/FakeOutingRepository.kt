@@ -61,6 +61,8 @@ class FakeOutingRepository(
     override fun observeWonNights(from: LocalDate, to: LocalDate): Flow<List<WonNight>> =
         wonNights.map { all -> all.filter { it.appDay in from..to } }
 
+    override fun observeAllWonNights(): Flow<List<WonNight>> = wonNights
+
     override suspend fun recordWonNight(wonNight: WonNight) {
         wonNights.value = wonNights.value.filterNot { it.appDay == wonNight.appDay } + wonNight
     }

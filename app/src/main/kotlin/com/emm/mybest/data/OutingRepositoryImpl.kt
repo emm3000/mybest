@@ -53,6 +53,9 @@ class OutingRepositoryImpl(
     override fun observeWonNights(from: LocalDate, to: LocalDate): Flow<List<WonNight>> =
         wonNightDao.observeRange(from, to).map { list -> list.map { it.toDomain() } }
 
+    override fun observeAllWonNights(): Flow<List<WonNight>> =
+        wonNightDao.observeAll().map { list -> list.map { it.toDomain() } }
+
     override suspend fun recordWonNight(wonNight: WonNight) {
         wonNightDao.upsert(wonNight.toEntity())
     }

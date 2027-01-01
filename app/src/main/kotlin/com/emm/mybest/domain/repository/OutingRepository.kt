@@ -64,6 +64,8 @@ interface OutingRepository {
      */
     fun observeWonNights(from: LocalDate, to: LocalDate): Flow<List<WonNight>>
 
+    fun observeAllWonNights(): Flow<List<WonNight>>
+
     /**
      * Records [wonNight], replacing any won night already on its app day.
      */

@@ -24,4 +24,7 @@ interface WonNightDao {
     """,
     )
     fun observeRange(from: LocalDate, to: LocalDate): Flow<List<WonNightEntity>>
+
+    @Query("SELECT * FROM won_night ORDER BY app_day ASC")
+    fun observeAll(): Flow<List<WonNightEntity>>
 }
