@@ -32,6 +32,7 @@ internal class WristbandPrint(
     private val tabWidth = with(scope) {
         if (drinkLimit > 0) minOf((width - mainWidth) / drinkLimit, MAX_TAB_WIDTH.toPx()) else 0f
     }
+    val cutX: Float = mainWidth * CUT_SHARE
     private val lastTabEnd = mainWidth + tabWidth * drinksLeft
     private val number = scope.caption(labels.number)
     private val returnCaption = scope.caption(labels.returnCaption)
@@ -117,6 +118,7 @@ internal class WristbandPrint(
     private companion object {
         const val MAIN_SHARE = 0.46f
         const val MAIN_SHARE_WITHOUT_TABS = 0.84f
+        const val CUT_SHARE = 0.62f
         const val TIME_SHARE = 0.76f
         const val NUMERAL_SHARE = 0.62f
         const val DRINK_CAPTION_SHARE = 0.86f
