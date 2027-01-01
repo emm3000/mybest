@@ -102,12 +102,18 @@ class HomeViewModel(
         return when {
             dismissedDestination != null -> HomeDestination.DAILY_CHECKS
             isCheckInSettled(routed) -> HomeDestination.CHECK_IN
+            isOutingSettled(routed) -> HomeDestination.PRE_OUTING
             else -> routed
         }
     }
 
     private fun isCheckInSettled(routed: HomeDestination): Boolean =
         routed == HomeDestination.DAILY_CHECKS && _state.value.destination == HomeDestination.CHECK_IN
+
+    private fun isOutingSettled(routed: HomeDestination): Boolean =
+        routed == HomeDestination.DAILY_CHECKS &&
+            _state.value.destination == HomeDestination.PRE_OUTING &&
+            _state.value.today == appDayClock.today()
 
     private fun toggle(type: DailyCheckType) {
         viewModelScope.launch { useCases.toggleDailyCheck(_state.value.today, type) }

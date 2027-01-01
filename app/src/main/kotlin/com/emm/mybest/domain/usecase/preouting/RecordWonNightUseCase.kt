@@ -22,7 +22,7 @@ class RecordWonNightUseCase(
         val today = appDayClock.today()
         if (!today.isWonNightDay()) return RecordWonNightResult.NotWonNightDay
         if (hasDecisionOn(today)) return RecordWonNightResult.DayAlreadyDecided
-        val estimatedCost = getEstimatedOutingCost().first().cost
+        val estimatedCost = getEstimatedOutingCost().first()
         outingRepository.recordWonNight(WonNight(today, estimatedCost))
         return RecordWonNightResult.Recorded(estimatedCost)
     }

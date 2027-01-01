@@ -11,8 +11,6 @@ data class InstallmentInputs(
     val payments: List<DebtPayment>,
     val today: LocalDate,
 ) {
-    val hasDebts: Boolean get() = debts.isNotEmpty()
-
     /**
      * Returns the installment with the earliest payment date on or after [today] among the debts with a balance, with
      * its share of [estimate], or null without them. A debt's installment falls on its due month, or one month later

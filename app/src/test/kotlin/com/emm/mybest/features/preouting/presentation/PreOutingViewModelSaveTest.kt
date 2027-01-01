@@ -1,126 +1,96 @@
 package com.emm.mybest.features.preouting.presentation
 
 import app.cash.turbine.test
-import com.emm.mybest.domain.models.PreOutingSnapshot
-import com.emm.mybest.domain.models.PurchaseGoal
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.MainDispatcherRule
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import kotlin.coroutines.cancellation.CancellationException
 
 class PreOutingViewModelSaveTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val outingRepository = FakeOutingRepository()
-    private val gatedOutingRepository = GatedOutingRepository(outingRepository)
-
-    private fun viewModel(
-        snapshot: PreOutingSnapshot,
-        goal: PurchaseGoal? = null,
-        scenario: Scenario = Scenario(),
-    ): PreOutingViewModel =
-        preOutingViewModel(snapshot, goal, decisionUseCases(scenario, outingRepository, gatedOutingRepository))
+    private val outings = FakeOutingRepository()
+    private val gatedOutings = GatedOutingRepository(outings)
 
     @Test
-    fun `confirming three times while the outing is being saved records one outing`() = runTest {
-        val viewModel = viewModel(EMPTY_SNAPSHOT)
-        stateOf(viewModel)
-        fillForm(viewModel)
+    fun `three taps while the outing is being saved record one outing`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
         val gate = CompletableDeferred<Unit>()
-        gatedOutingRepository.gate = gate
+        gatedOutings.gate = gate
 
         viewModel.effect.test {
-            repeat(3) { viewModel.onIntent(PreOutingIntent.OnConfirmOutingClick) }
+            repeat(3) { viewModel.onIntent(PreOutingIntent.OnPutOnWristbandClick) }
             runCurrent()
             gate.complete(Unit)
             advanceUntilIdle()
             expectNoEvents()
         }
 
-        assertEquals(1, gatedOutingRepository.recordPlannedCalls)
-        assertEquals(1, outingRepository.observeAll().first().size)
-        assertFalse(stateNow(viewModel).form.isOpen)
+        assertEquals(1, gatedOutings.recordPlannedCalls)
+        assertEquals(1, outings.observeAll().first().size)
     }
 
     @Test
-    fun `confirming again after an interrupted save attempts the save again`() = runTest {
-        val viewModel = viewModel(EMPTY_SNAPSHOT)
-        stateOf(viewModel)
-        fillForm(viewModel)
-        gatedOutingRepository.failure = CancellationException("save interrupted")
-
-        viewModel.onIntent(PreOutingIntent.OnConfirmOutingClick)
-        advanceUntilIdle()
-        gatedOutingRepository.failure = null
-        viewModel.onIntent(PreOutingIntent.OnConfirmOutingClick)
-        advanceUntilIdle()
-
-        assertEquals(2, gatedOutingRepository.recordPlannedCalls)
-        assertEquals(1, outingRepository.observeAll().first().size)
-    }
-
-    @Test
-    fun `a failed save reports the failure and keeps the form as filled`() = runTest {
-        val viewModel = viewModel(EMPTY_SNAPSHOT)
-        openFilledForm(viewModel)
-        gatedOutingRepository.failure = IllegalStateException("disk full")
+    fun `a failed save reports the failure and keeps the limits on the ticket`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
+        chooseLimits(viewModel)
+        gatedOutings.failure = IllegalStateException("disk full")
 
         viewModel.effect.test {
-            viewModel.onIntent(PreOutingIntent.OnConfirmOutingClick)
+            viewModel.onIntent(PreOutingIntent.OnPutOnWristbandClick)
             assertEquals(PreOutingEffect.ActionFailed, awaitItem())
             expectNoEvents()
         }
 
-        assertFilledFormKept(stateNow(viewModel))
+        assertEquals(CHOSEN_LIMITS, undecided(viewModel)?.limits)
     }
 
     @Test
-    fun `confirming again after a failed save saves the outing`() = runTest {
-        val viewModel = viewModel(EMPTY_SNAPSHOT)
-        openFilledForm(viewModel)
-        gatedOutingRepository.failure = IllegalStateException("disk full")
-        confirm(viewModel)
-        gatedOutingRepository.failure = null
+    fun `trying again after a failed save records the outing`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
+        gatedOutings.failure = IllegalStateException("disk full")
+        send(viewModel, PreOutingIntent.OnPutOnWristbandClick)
+        gatedOutings.failure = null
 
         viewModel.effect.test {
-            confirm(viewModel)
+            send(viewModel, PreOutingIntent.OnPutOnWristbandClick)
             expectNoEvents()
         }
 
-        assertEquals(2, gatedOutingRepository.recordPlannedCalls)
-        assertEquals(1, outingRepository.observeAll().first().size)
-        assertFalse(stateNow(viewModel).form.isOpen)
+        assertEquals(2, gatedOutings.recordPlannedCalls)
+        assertEquals(1, outings.observeAll().first().size)
     }
 
     @Test
-    fun `an interrupted save does not report a failure`() = runTest {
-        val viewModel = viewModel(EMPTY_SNAPSHOT)
-        openFilledForm(viewModel)
-        gatedOutingRepository.failure = CancellationException("save interrupted")
+    fun `an interrupted save does not report a failure and can be repeated`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
+        gatedOutings.failure = CancellationException("save interrupted")
 
         viewModel.effect.test {
-            confirm(viewModel)
+            send(viewModel, PreOutingIntent.OnPutOnWristbandClick)
             expectNoEvents()
         }
+        gatedOutings.failure = null
+        send(viewModel, PreOutingIntent.OnPutOnWristbandClick)
+
+        assertEquals(2, gatedOutings.recordPlannedCalls)
+        assertEquals(1, outings.observeAll().first().size)
     }
 
     @Test
-    fun `a failed stay in reports the failure and records no won night`() = runTest {
-        val viewModel = viewModel(EMPTY_SNAPSHOT)
-        stateOf(viewModel)
-        gatedOutingRepository.wonNightFailure = IllegalStateException("disk full")
+    fun `a failed stay home reports the failure and records no won night`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
+        gatedOutings.wonNightFailure = IllegalStateException("disk full")
 
         viewModel.effect.test {
             viewModel.onIntent(PreOutingIntent.OnStayInClick)
@@ -128,49 +98,46 @@ class PreOutingViewModelSaveTest {
             expectNoEvents()
         }
 
-        assertEquals(PreOutingDecisionState.Undecided, stateNow(viewModel).decision)
-        assertTrue(outingRepository.observeWonNights(FRIDAY, FRIDAY).first().isEmpty())
+        assertEquals(FIRST_TIME_LIMITS, undecided(viewModel)?.limits)
+        assertTrue(outings.observeWonNights(FRIDAY, FRIDAY).first().isEmpty())
     }
 
     @Test
-    fun `staying in again after a failed stay in records the won night`() = runTest {
-        val viewModel = viewModel(EMPTY_SNAPSHOT)
-        stateOf(viewModel)
-        gatedOutingRepository.wonNightFailure = IllegalStateException("disk full")
-        stayIn(viewModel)
-        gatedOutingRepository.wonNightFailure = null
+    fun `staying home again after a failed one records the won night`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
+        gatedOutings.wonNightFailure = IllegalStateException("disk full")
+        send(viewModel, PreOutingIntent.OnStayInClick)
+        gatedOutings.wonNightFailure = null
 
         viewModel.effect.test {
-            stayIn(viewModel)
+            send(viewModel, PreOutingIntent.OnStayInClick)
             expectNoEvents()
         }
 
-        assertEquals(2, gatedOutingRepository.recordWonNightCalls)
-        assertEquals(PreOutingDecisionState.StayedIn("S/ 380.00"), stateNow(viewModel).decision)
+        assertEquals(2, gatedOutings.recordWonNightCalls)
+        assertEquals(1, outings.observeWonNights(FRIDAY, FRIDAY).first().size)
     }
 
     @Test
-    fun `an interrupted stay in does not report a failure and can be repeated`() = runTest {
-        val viewModel = viewModel(EMPTY_SNAPSHOT)
-        stateOf(viewModel)
-        gatedOutingRepository.wonNightFailure = CancellationException("save interrupted")
+    fun `an interrupted stay home does not report a failure and can be repeated`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
+        gatedOutings.wonNightFailure = CancellationException("save interrupted")
 
         viewModel.effect.test {
-            stayIn(viewModel)
+            send(viewModel, PreOutingIntent.OnStayInClick)
             expectNoEvents()
         }
-        gatedOutingRepository.wonNightFailure = null
-        stayIn(viewModel)
+        gatedOutings.wonNightFailure = null
+        send(viewModel, PreOutingIntent.OnStayInClick)
 
-        assertEquals(2, gatedOutingRepository.recordWonNightCalls)
+        assertEquals(2, gatedOutings.recordWonNightCalls)
     }
 
     @Test
-    fun `staying in three times while the won night is being saved records it once`() = runTest {
-        val viewModel = viewModel(EMPTY_SNAPSHOT)
-        stateOf(viewModel)
+    fun `three taps while the won night is being saved record it once`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
         val gate = CompletableDeferred<Unit>()
-        gatedOutingRepository.wonNightGate = gate
+        gatedOutings.wonNightGate = gate
 
         viewModel.effect.test {
             repeat(3) { viewModel.onIntent(PreOutingIntent.OnStayInClick) }
@@ -180,12 +147,37 @@ class PreOutingViewModelSaveTest {
             expectNoEvents()
         }
 
-        assertEquals(1, gatedOutingRepository.recordWonNightCalls)
-        assertEquals(PreOutingDecisionState.StayedIn("S/ 380.00"), stateNow(viewModel).decision)
+        assertEquals(1, gatedOutings.recordWonNightCalls)
+        assertEquals(1, outings.observeWonNights(FRIDAY, FRIDAY).first().size)
     }
 
-    private fun TestScope.stayIn(viewModel: PreOutingViewModel) {
-        viewModel.onIntent(PreOutingIntent.OnStayInClick)
+    @Test
+    fun `staying home while the outing is being saved records only the outing`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
+        val gate = CompletableDeferred<Unit>()
+        gatedOutings.gate = gate
+
+        send(viewModel, PreOutingIntent.OnPutOnWristbandClick)
+        send(viewModel, PreOutingIntent.OnStayInClick)
+        gate.complete(Unit)
         advanceUntilIdle()
+
+        assertEquals(1, outings.observeAll().first().size)
+        assertEquals(0, gatedOutings.recordWonNightCalls)
+    }
+
+    @Test
+    fun `putting on the wristband while the won night is being saved records only the won night`() = runTest {
+        val viewModel = open(preOutingViewModel(gatedOutings))
+        val gate = CompletableDeferred<Unit>()
+        gatedOutings.wonNightGate = gate
+
+        send(viewModel, PreOutingIntent.OnStayInClick)
+        send(viewModel, PreOutingIntent.OnPutOnWristbandClick)
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, outings.observeWonNights(FRIDAY, FRIDAY).first().size)
+        assertEquals(0, gatedOutings.recordPlannedCalls)
     }
 }

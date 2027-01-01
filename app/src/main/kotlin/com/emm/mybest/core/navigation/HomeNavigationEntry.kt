@@ -50,7 +50,11 @@ private fun HomeShortcut.screen(): Screen = when (this) {
 @Composable
 private fun HomeRoutedContent(destination: HomeDestination, onClose: () -> Unit, navigator: Navigator) {
     when (destination) {
-        HomeDestination.PRE_OUTING -> PreOutingScreen(koinViewModel(), preOutingCallbacks(navigator), onClose, Modifier)
+        HomeDestination.PRE_OUTING -> PreOutingScreen(
+            viewModel = koinViewModel(),
+            onOpenPurchaseGoal = { navigator.navigate(Screen.PurchaseGoal) },
+            modifier = Modifier,
+        )
         HomeDestination.CHECK_IN -> CheckInScreen(koinViewModel(), onClose, Modifier)
         HomeDestination.WEEKLY_SUMMARY -> SummaryScreen(
             koinViewModel(),

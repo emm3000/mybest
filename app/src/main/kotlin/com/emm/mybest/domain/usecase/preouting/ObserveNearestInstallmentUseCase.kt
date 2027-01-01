@@ -18,6 +18,6 @@ class ObserveNearestInstallmentUseCase(
         observeInstallmentInputs(),
         getEstimatedOutingCost(),
     ) { inputs, estimate ->
-        inputs.nearestShare(estimate.cost)
+        inputs.nearestShare(estimate)
     }
 }
