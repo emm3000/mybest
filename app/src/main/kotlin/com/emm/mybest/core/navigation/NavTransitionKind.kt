@@ -1,3 +1,3 @@
 package com.emm.mybest.core.navigation
 
-enum class NavTransitionKind { Push, Pop, TabSwitch, Instant }
+enum class NavTransitionKind { Push, Pop, Instant }

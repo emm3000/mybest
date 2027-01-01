@@ -1,10 +1,6 @@
 package com.emm.mybest.core.navigation
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,11 +8,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.runtime.rememberNavBackStack
 import com.emm.mybest.core.flow.ServeWhileResumed
+import com.emm.mybest.core.navigation.stack.ScreenStack
 import com.emm.mybest.features.history.presentation.HistoryScreen
 import com.emm.mybest.features.history.presentation.HistoryViewModel
 import com.emm.mybest.features.photo.presentation.ComparePhotosScreen
@@ -33,12 +31,9 @@ import com.emm.mybest.features.settings.presentation.SettingsScreen
 import com.emm.mybest.features.settings.presentation.SettingsViewModel
 import com.emm.mybest.features.weight.presentation.AddWeightScreen
 import com.emm.mybest.features.weight.presentation.AddWeightViewModel
-import com.emm.mybest.ui.components.HBottomNavigationBar
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
-
-internal val TOP_LEVEL_SCREENS = setOf(Screen.Home, Screen.More)
 
 @Composable
 fun AppNavigation(
@@ -46,11 +41,8 @@ fun AppNavigation(
     intentAction: String? = null,
     onConsumeAction: () -> Unit = {},
 ) {
-    val navigationState = rememberNavigationState(
-        startRoute = Screen.Home,
-        topLevelRoutes = TOP_LEVEL_SCREENS,
-    )
-    val navigator = remember { Navigator(navigationState) }
+    val backStack = rememberNavBackStack(Screen.Home)
+    val navigator = remember(backStack) { Navigator(backStack) }
     val currentOnConsumeAction by rememberUpdatedState(onConsumeAction)
 
     HandleIntentAction(
@@ -61,36 +53,16 @@ fun AppNavigation(
 
     OpenRequestedOutingResults(navigator)
 
-    val entryProvider = remember(navigator) { appEntryProvider(navigator) }
-    NavDisplay(
-        entries = navigationState.toEntries(entryProvider),
-        onBack = { navigator.goBack() },
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        transitionSpec = { navigationState.currentTransition() },
-        popTransitionSpec = { navigationState.currentTransition() },
-        predictivePopTransitionSpec = { popTransition() },
+    val homeVisibleDestination: HomeVisibleDestination = koinInject()
+    val homeDestination by homeVisibleDestination.destination.collectAsStateWithLifecycle()
+    ScreenStack(
+        backStack = backStack,
+        navigator = navigator,
+        homeDestination = homeDestination,
+        entryProvider = remember(navigator) { appEntryProvider(navigator) },
+        modifier = modifier.background(MaterialTheme.colorScheme.background),
     )
 }
-
-private fun NavigationState.currentTransition() = when (lastTransitionKind) {
-    NavTransitionKind.TabSwitch -> tabSwitchTransition()
-    NavTransitionKind.Pop -> popTransition()
-    NavTransitionKind.Push -> pushTransition()
-    NavTransitionKind.Instant -> EnterTransition.None togetherWith ExitTransition.None
-}
-
-@Composable
-internal fun rememberBottomBar(current: Screen, navigator: Navigator): @Composable () -> Unit =
-    remember(current, navigator) {
-        {
-            HBottomNavigationBar(
-                currentRoute = current,
-                onNavItemClick = { screen -> navigator.navigateFrom(current, screen) },
-            )
-        }
-    }
 
 private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey> = entryProvider {
     homeEntry(navigator)
@@ -177,7 +149,7 @@ private fun HandleIntentAction(
     val promptRequest: LiveOutingPromptRequest = koinInject()
     LaunchedEffect(intentAction) {
         if (intentAction == null) return@LaunchedEffect
-        homeVisibleDestination.screenForLaunchAction(intentAction) { navigator.isStartRouteShown }
+        homeVisibleDestination.screenForLaunchAction(intentAction) { navigator.isHomeShown }
             ?.let(navigator::navigate)
         LaunchActionRule.promptFor(intentAction)?.let(promptRequest::make)
         currentOnConsumeAction()

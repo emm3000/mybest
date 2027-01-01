@@ -50,14 +50,14 @@ object LaunchActionRule {
     }
 
     /**
-     * Returns the screen a launch action opens, or null for an action that opens nothing. When Home is on screen
-     * and already shows that screen embedded, returns [Screen.Home] instead, so the screen is never open twice.
+     * Returns the screen a launch action opens, or null for an action that opens nothing and for a
+     * screen Home already shows embedded, so the screen is never open twice.
      * An unknown Home destination never holds the action back.
      */
     fun screenFor(action: String, homeDestination: HomeDestination?, isHomeVisible: Boolean): Screen? {
         val screen = ACTION_SCREENS[action] ?: return null
         val isEmbeddedOnScreen = isHomeVisible && EMBEDDED_SCREENS[homeDestination] == screen
-        return if (isEmbeddedOnScreen) Screen.Home else screen
+        return screen.takeUnless { isEmbeddedOnScreen }
     }
 
     fun promptFor(action: String): LiveOutingPrompt? = ACTION_PROMPTS[action]

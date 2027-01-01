@@ -61,20 +61,20 @@ class LaunchActionRuleTest {
     }
 
     @Test
-    fun `an action for the screen Home shows on screen stays on Home`() {
+    fun `an action for the screen Home shows on screen opens nothing`() {
         val screens = listOf(
             LaunchActionRule.screenFor(ACTION_CHECK_IN, HomeDestination.CHECK_IN, isHomeVisible = true),
             LaunchActionRule.screenFor(ACTION_WEEKLY_SUMMARY, HomeDestination.WEEKLY_SUMMARY, isHomeVisible = true),
         )
 
-        assertEquals(listOf(Screen.Home, Screen.Home), screens)
+        assertEquals(listOf(null, null), screens)
     }
 
     @Test
-    fun `pre-outing action stays on Home when Home shows the live outing`() {
+    fun `pre-outing action opens nothing when Home shows the live outing`() {
         val screen = LaunchActionRule.screenFor(ACTION_PRE_OUTING, HomeDestination.LIVE_OUTING, isHomeVisible = true)
 
-        assertEquals(Screen.Home, screen)
+        assertNull(screen)
     }
 
     @Test
@@ -136,7 +136,7 @@ class LaunchActionRuleTest {
         val onHome = LIVE_OUTING_ACTIONS.map { LaunchActionRule.screenFor(it, HomeDestination.LIVE_OUTING, true) }
         val onTop = LIVE_OUTING_ACTIONS.map { LaunchActionRule.screenFor(it, HomeDestination.PAST_OUTINGS, true) }
 
-        assertEquals(List(3) { Screen.Home }, onHome)
+        assertEquals(List(3) { null }, onHome)
         assertEquals(List(3) { Screen.PreOuting }, onTop)
     }
 

@@ -1,7 +1,5 @@
 package com.emm.mybest.core.navigation
 
-import androidx.compose.runtime.mutableStateOf
-import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -10,27 +8,21 @@ private val RESULT = Screen.OutingResult(outingId = 7)
 
 class NavigatorTest {
 
-    private val state = NavigationState(
-        startRoute = Screen.Home,
-        topLevelRoute = mutableStateOf(Screen.Home),
-        backStacks = TOP_LEVEL_SCREENS.associateWith { NavBackStack<NavKey>(it) },
-    )
-    private val navigator = Navigator(state)
-
-    private fun stackOf(route: NavKey): List<NavKey> = state.backStacks.getValue(route).toList()
+    private val backStack = mutableListOf<NavKey>(Screen.Home)
+    private val navigator = Navigator(backStack)
 
     @Test
-    fun `the result of an outing cut in Diario goes back to Diario`() {
+    fun `the result of an outing cut over the home goes back to the home`() {
         navigator.openFromHome(RESULT)
-        assertEquals(listOf(Screen.Home, RESULT), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home, RESULT), backStack)
 
         navigator.goBack()
 
-        assertEquals(Screen.Home to true, state.topLevelRoute to navigator.isStartRouteShown)
+        assertEquals(listOf(Screen.Home) to true, backStack to navigator.isHomeShown)
     }
 
     @Test
-    fun `the result of an outing cut over Historia goes back to Diario and leaves no wristband behind`() {
+    fun `the result of an outing cut over Historia goes back to the home and leaves no wristband behind`() {
         navigator.navigate(Screen.More)
         navigator.navigate(Screen.History)
         navigator.navigate(Screen.PreOuting)
@@ -38,8 +30,7 @@ class NavigatorTest {
         navigator.openFromHome(RESULT)
         navigator.goBack()
 
-        assertEquals(Screen.Home to true, state.topLevelRoute to navigator.isStartRouteShown)
-        assertEquals(listOf(Screen.More), stackOf(Screen.More))
+        assertEquals(listOf(Screen.Home), backStack)
     }
 
     @Test
@@ -48,18 +39,18 @@ class NavigatorTest {
 
         navigator.navigate(Screen.PreOuting)
 
-        assertEquals(listOf(Screen.Home, Screen.PreOuting), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home, Screen.PreOuting), backStack)
     }
 
     @Test
-    fun `the result of an outing cut over another screen of Diario goes back to Diario`() {
+    fun `the result of an outing cut over another screen goes back to the home`() {
         navigator.navigate(Screen.AddWeight)
         navigator.navigate(Screen.PreOuting)
 
         navigator.openFromHome(RESULT)
         navigator.goBack()
 
-        assertEquals(listOf(Screen.Home), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home), backStack)
     }
 
     @Test
@@ -69,22 +60,21 @@ class NavigatorTest {
         navigator.navigate(Screen.CheckIn)
 
         navigator.replace(Screen.CheckIn, RESULT)
-        assertEquals(listOf(Screen.More, Screen.History, RESULT), stackOf(Screen.More))
+        assertEquals(listOf(Screen.Home, Screen.More, Screen.History, RESULT), backStack)
 
         navigator.goBack()
 
-        assertEquals(Screen.More, state.topLevelRoute)
-        assertEquals(listOf(Screen.More, Screen.History), stackOf(Screen.More))
+        assertEquals(listOf(Screen.Home, Screen.More, Screen.History), backStack)
     }
 
     @Test
-    fun `a check-in saved after its form was closed leaves Diario in place and opens nothing`() {
+    fun `a check-in saved after its form was closed leaves the home in place and opens nothing`() {
         navigator.navigate(Screen.CheckIn)
         navigator.goBack()
 
         navigator.replace(Screen.CheckIn, RESULT)
 
-        assertEquals(listOf(Screen.Home), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home), backStack)
     }
 
     @Test
@@ -95,8 +85,7 @@ class NavigatorTest {
 
         repeat(2) { navigator.close(Screen.CheckIn) }
 
-        assertEquals(Screen.More, state.topLevelRoute)
-        assertEquals(listOf(Screen.More, Screen.History), stackOf(Screen.More))
+        assertEquals(listOf(Screen.Home, Screen.More, Screen.History), backStack)
     }
 
     @Test
@@ -104,10 +93,10 @@ class NavigatorTest {
         navigator.openFromHome(RESULT)
 
         repeat(2) { navigator.navigateFrom(RESULT, Screen.PurchaseGoal) }
-        assertEquals(listOf(Screen.Home, RESULT, Screen.PurchaseGoal), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home, RESULT, Screen.PurchaseGoal), backStack)
 
         navigator.goBack()
-        assertEquals(listOf(Screen.Home, RESULT), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home, RESULT), backStack)
     }
 
     @Test
@@ -115,12 +104,12 @@ class NavigatorTest {
         navigator.openFromHome(RESULT)
         navigator.navigateFrom(RESULT, Screen.PurchaseGoal)
         navigator.close(RESULT)
-        assertEquals(listOf(Screen.Home, RESULT, Screen.PurchaseGoal), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home, RESULT, Screen.PurchaseGoal), backStack)
 
         navigator.openFromHome(RESULT)
         navigator.close(RESULT)
         navigator.navigateFrom(RESULT, Screen.PurchaseGoal)
-        assertEquals(listOf(Screen.Home), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home), backStack)
     }
 
     @Test
@@ -129,10 +118,10 @@ class NavigatorTest {
         navigator.navigate(Screen.PurchaseGoal)
 
         navigator.navigate(Screen.PreOuting)
-        assertEquals(listOf(Screen.Home, Screen.PurchaseGoal, Screen.PreOuting), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home, Screen.PurchaseGoal, Screen.PreOuting), backStack)
 
         navigator.goBack()
-        assertEquals(listOf(Screen.Home, Screen.PurchaseGoal), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home, Screen.PurchaseGoal), backStack)
     }
 
     @Test
@@ -143,7 +132,7 @@ class NavigatorTest {
         ).map { taps ->
             navigator.navigate(Screen.WeeklySummary)
             taps.forEach { navigator.navigateFrom(Screen.WeeklySummary, it) }
-            stackOf(Screen.Home).also { repeat(2) { navigator.goBack() } }
+            backStack.toList().also { repeat(2) { navigator.goBack() } }
         }
 
         assertEquals(
@@ -162,6 +151,25 @@ class NavigatorTest {
 
         repeat(2) { navigator.close(Screen.Debts) }
 
-        assertEquals(listOf(Screen.Home, Screen.WeeklySummary), stackOf(Screen.Home))
+        assertEquals(listOf(Screen.Home, Screen.WeeklySummary), backStack)
+    }
+
+    @Test
+    fun `Back on the home leaves the home in place`() {
+        navigator.navigate(Screen.More)
+
+        repeat(2) { navigator.goBack() }
+
+        assertEquals(listOf(Screen.Home), backStack)
+    }
+
+    @Test
+    fun `of two quick taps on a band and the main button only the first opens, in both orders`() {
+        val opened = listOf(listOf(RESULT, Screen.PreOuting), listOf(Screen.PreOuting, RESULT)).map { taps ->
+            taps.forEach { navigator.navigateFrom(Screen.Home, it) }
+            backStack.toList().also { navigator.goBack() }
+        }
+
+        assertEquals(listOf(listOf(Screen.Home, RESULT), listOf(Screen.Home, Screen.PreOuting)), opened)
     }
 }
