@@ -26,7 +26,7 @@ Single module `app`, package root `com.emm.mybest`, source set `kotlin/` (never 
 
 - One `State` (immutable `data class`, all `val`), one `Intent` sealed type, one `Effect` sealed type.
 - The ViewModel exposes `StateFlow<State>` and `SharedFlow<Effect>`, plus a single `onIntent(intent)` entry point.
-- One-shot events (navigation, snackbars) are effects, never stored in state.
+- One-shot events (navigation, snackbars) are effects, never stored in state. The exception: when the screen that should serve the event may be gone or not on screen yet, and the event must not be lost, it is a `PendingRequest` (`core/flow/`), served with `ServeWhileResumed`.
 - Time-dependent code receives a `Clock` through the constructor (default `Clock.System`); never call `Clock.System.now()` inside logic, so tests can fake time.
 
 ## Dependency injection
