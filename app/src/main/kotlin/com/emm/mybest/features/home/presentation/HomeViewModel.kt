@@ -43,6 +43,7 @@ class HomeViewModel(
     init {
         homeVisibleDestination.claim(this)
         appDayClock.observeToday()
+            .onEach { dismissedDestination = null }
             .flatMapLatest(::observeHome)
             .onEach { _state.value = it.copy(destination = it.destination?.let(::visibleDestination)) }
             .launchIn(viewModelScope)
