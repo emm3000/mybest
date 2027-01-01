@@ -1,5 +1,6 @@
 package com.emm.mybest.features.preouting.presentation
 
+import app.cash.turbine.test
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.outing.OutingExpense
@@ -231,6 +232,20 @@ class PreOutingViewModelExpensesTest {
             advanceTimeBy(1.seconds)
         }
         assertEquals(listOf(DRINK_AT_25, Money(10_00) to true, EXPENSE_OF_10), logged)
+    }
+
+    @Test
+    fun `an undo that fails keeps the expense and says so`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+        expenses.failure = IllegalStateException("disk full")
+
+        viewModel.effect.test {
+            viewModel.onIntent(PreOutingIntent.OnUndoClick)
+            assertEquals(PreOutingEffect.ActionFailed, awaitItem())
+        }
+
+        assertEquals(listOf(DRINK_AT_25), logged)
+        assertEquals(LastExpense("S/ 25", isDrink = true), liveOuting(viewModel).lastExpense)
     }
 
     @Test
