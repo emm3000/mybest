@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.emm.mybest.core.navigation.stack.ScreenStack
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -33,13 +34,15 @@ class EntryViewModelScopeTest {
     val composeRule = createComposeRule()
 
     private val instanceCounter = AtomicInteger(0)
+    private val probes = mutableListOf<EntryProbeViewModel>()
 
     private val probeModule: Module = module {
         viewModel { params ->
             EntryProbeViewModel(
                 ids = params.values.map { it as String },
                 instanceNumber = instanceCounter.incrementAndGet(),
-            )
+                savedState = get(),
+            ).also(probes::add)
         }
     }
 
@@ -114,6 +117,31 @@ class EntryViewModelScopeTest {
         composeRule.onNodeWithText(firstInstance).assertExists()
     }
 
+    @Test
+    fun twoScreensDoNotShareTheirSavedState() {
+        navigate(Screen.ComparePhotos("A", "B"))
+        composeRule.runOnIdle { probes.last().savedState[NOTE] = "first" }
+
+        navigate(Screen.ComparePhotos("C", "D"))
+
+        composeRule.runOnIdle {
+            assertEquals(listOf("first", null), probes.map { it.savedState.get<String>(NOTE) })
+        }
+    }
+
+    @Test
+    fun goingBackDropsTheSavedState() {
+        navigate(Screen.PhotoViewer("A"))
+        composeRule.runOnIdle { probes.last().savedState[NOTE] = "first" }
+
+        goBack()
+        navigate(Screen.PhotoViewer("A"))
+
+        composeRule.runOnIdle {
+            assertEquals(listOf("first", null), probes.map { it.savedState.get<String>(NOTE) })
+        }
+    }
+
     private fun navigate(route: NavKey) {
         composeRule.runOnIdle { navigator.navigate(route) }
         composeRule.waitForIdle()
@@ -127,6 +155,7 @@ class EntryViewModelScopeTest {
     private fun instanceText(): String = INSTANCE_PREFIX + instanceCounter.get()
 }
 
+private const val NOTE = "note"
 private const val INSTANCE_TAG = "instance"
 private const val INSTANCE_PREFIX = "instance #"
 private const val HOME_TEXT = "home"

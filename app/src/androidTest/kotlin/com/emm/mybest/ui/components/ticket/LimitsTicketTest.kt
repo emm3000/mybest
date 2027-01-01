@@ -1,5 +1,8 @@
 package com.emm.mybest.ui.components.ticket
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
@@ -8,6 +11,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -25,19 +29,24 @@ class LimitsTicketTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private val restorationTester = StateRestorationTester(composeTestRule)
+    private var ownedMoney by mutableStateOf(Money(12_000))
     private val reportedMoney = mutableListOf<Money>()
     private val drinksSteps = mutableListOf<Int>()
     private val returnTimeSteps = mutableListOf<Int>()
 
     @Before
     fun showTicket() {
-        composeTestRule.setContent {
+        restorationTester.setContent {
             LimitsTicket(
-                initialMoney = Money(12_000),
+                initialMoney = ownedMoney,
                 drinks = 3,
                 returnTimeLabel = "2:00",
                 color = WristbandColor.ORANGE,
-                onMoneyChange = reportedMoney::add,
+                onMoneyChange = { money ->
+                    ownedMoney = money
+                    reportedMoney += money
+                },
                 onDrinksStep = drinksSteps::add,
                 onReturnTimeStep = returnTimeSteps::add,
             )
@@ -53,12 +62,30 @@ class LimitsTicketTest {
 
     @Test
     fun theDialCanBeSetAsAProgressBar() {
-        val dial = composeTestRule.onNodeWithContentDescription("Gasto máximo")
+        setDialTo(254f)
 
-        dial.performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> setProgress(254f) }
+        dial().assert(hasStateDescription("S/ 250"))
+        composeTestRule.runOnIdle { assertEquals(listOf(Money(25_000)), reportedMoney) }
+    }
 
-        dial.assert(hasStateDescription("S/ 250"))
-        composeTestRule.runOnIdle { assertEquals(listOf(Money(12_000), Money(25_000)), reportedMoney) }
+    @Test
+    fun theAmountSurvivesARecreation() {
+        setDialTo(250f)
+
+        restorationTester.emulateSavedInstanceStateRestore()
+
+        dial().assert(hasStateDescription("S/ 250"))
+    }
+
+    @Test
+    fun afterARecreationTheDialShowsTheAmountItIsGiven() {
+        setDialTo(250f)
+        composeTestRule.runOnIdle { ownedMoney = Money(9_000) }
+
+        restorationTester.emulateSavedInstanceStateRestore()
+
+        dial().assert(hasStateDescription("S/ 90"))
+        composeTestRule.runOnIdle { assertEquals(Money(9_000), ownedMoney) }
     }
 
     @Test
@@ -75,5 +102,11 @@ class LimitsTicketTest {
             assertEquals(listOf(-1, 1), drinksSteps)
             assertEquals(listOf(-1, 1), returnTimeSteps)
         }
+    }
+
+    private fun dial() = composeTestRule.onNodeWithContentDescription("Gasto máximo")
+
+    private fun setDialTo(soles: Float) {
+        dial().performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> setProgress(soles) }
     }
 }

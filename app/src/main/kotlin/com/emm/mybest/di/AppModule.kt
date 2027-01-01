@@ -166,6 +166,7 @@ import com.emm.mybest.features.more.presentation.MoreViewModel
 import com.emm.mybest.features.photo.presentation.ComparePhotosViewModel
 import com.emm.mybest.features.photo.presentation.PhotosViewModel
 import com.emm.mybest.features.photo.presentation.viewer.PhotoViewerViewModel
+import com.emm.mybest.features.preouting.presentation.ChosenLimits
 import com.emm.mybest.features.preouting.presentation.PreOutingViewModel
 import com.emm.mybest.features.preouting.presentation.cut.CutAndRequestResult
 import com.emm.mybest.features.preouting.presentation.cut.OutingResultRequest
@@ -326,7 +327,7 @@ val appModule = module {
     factory { RecordWonNightUseCase(get(), get(), get(), get()) }
     factory { ObserveTonightUseCase(get(), get()) }
     factory { PreOutingDecisionUseCases(get(), get(), get()) }
-    viewModel { PreOutingViewModel(get(), get(), get(), get()) }
+    viewModel { PreOutingViewModel(get(), get(), get(), get(), ChosenLimits(get())) }
 
     single<ArrivalImageFiles> { ArrivalImageFilesImpl(androidContext(), get()) }
     single<PhotoCaptureFiles> {

@@ -49,7 +49,7 @@ class PreOutingContentTest {
         decision = undecided
 
         composeTestRule.onNodeWithContentDescription("Gasto máximo").assert(hasStateDescription("S/ 250"))
-        composeTestRule.runOnIdle { assertEquals(listOf(PreOutingIntent.OnMoneyChange(Money(250_00))), intents) }
+        composeTestRule.runOnIdle { assertEquals(emptyList<PreOutingIntent>(), intents) }
     }
 
     @Test
