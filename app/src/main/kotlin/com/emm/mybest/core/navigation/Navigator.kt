@@ -10,9 +10,15 @@ class Navigator(val state: NavigationState) {
             state.lastTransitionKind = NavTransitionKind.TabSwitch
             state.topLevelRoute = route
         } else {
-            state.lastTransitionKind = NavTransitionKind.Push
-            state.backStacks[state.topLevelRoute]?.add(route)
+            push(route)
         }
+    }
+
+    private fun push(route: NavKey) {
+        val stack = state.backStacks[state.topLevelRoute] ?: return
+        if (stack.last() == route) return
+        state.lastTransitionKind = NavTransitionKind.Push
+        stack.add(route)
     }
 
     fun openFromHome(route: NavKey) {
