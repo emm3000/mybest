@@ -575,6 +575,8 @@
     <string name="ticket_money">Gasto máximo</string>
     <string name="ticket_drinks">Tragos</string>
     <string name="ticket_return_time">Vuelvo a las</string>
-    <string name="ticket_step_down">%1$s, menos</string>
-    <string name="ticket_step_up">%1$s, más</string>
+    <string name="ticket_drinks_less">Tragos, menos</string>
+    <string name="ticket_drinks_more">Tragos, más</string>
+    <string name="ticket_return_time_earlier">Hora de volver, más temprano</string>
+    <string name="ticket_return_time_later">Hora de volver, más tarde</string>
 </resources>

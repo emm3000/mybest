@@ -19,13 +19,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.emm.mybest.R
 import com.emm.mybest.ui.theme.WristbandInk
 import com.emm.mybest.ui.theme.WristbandType
 
@@ -33,6 +31,8 @@ import com.emm.mybest.ui.theme.WristbandType
 internal fun LimitStepper(
     label: String,
     value: String,
+    stepDownDescription: String,
+    stepUpDescription: String,
     onStep: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -47,8 +47,8 @@ internal fun LimitStepper(
             autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = WristbandType.value.fontSize),
         )
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StepButton(stringResource(R.string.ticket_step_down, label), isMore = false, onClick = { onStep(-1) })
-            StepButton(stringResource(R.string.ticket_step_up, label), isMore = true, onClick = { onStep(1) })
+            StepButton(stepDownDescription, isMore = false, onClick = { onStep(-1) })
+            StepButton(stepUpDescription, isMore = true, onClick = { onStep(1) })
         }
     }
 }
