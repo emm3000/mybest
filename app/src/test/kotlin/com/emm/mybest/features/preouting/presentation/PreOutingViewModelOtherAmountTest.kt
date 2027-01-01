@@ -174,6 +174,56 @@ class PreOutingViewModelOtherAmountTest {
     }
 
     @Test
+    fun `a close tapped right after the keyboard's Done is ignored and keeps what was typed`() = runTest {
+        val viewModel = openLiveOuting()
+        openField(viewModel, PreOutingIntent.OnOtherExpenseClick)
+        type(viewModel, "8.20")
+        advanceTimeBy(1.seconds)
+
+        viewModel.onIntent(PreOutingIntent.OnOtherAmountKeyboardDone)
+        advanceTimeBy(599.milliseconds)
+        viewModel.onIntent(PreOutingIntent.OnAmountCloseClick)
+
+        assertEquals("8.20", liveOuting(viewModel).otherAmount?.input)
+        advanceTimeBy(1.milliseconds)
+        send(viewModel, PreOutingIntent.OnAmountCloseClick)
+        assertNull(liveOuting(viewModel).askedAmount)
+        assertEquals(listOf(DRINK_AT_25), logged)
+    }
+
+    @Test
+    fun `an amount tapped right after the keyboard's Done logs nothing and keeps what was typed`() = runTest {
+        val viewModel = openLiveOuting()
+        openField(viewModel, PreOutingIntent.OnOtherExpenseClick)
+        type(viewModel, "8.20")
+        val typed = logButtonClick(viewModel)
+        advanceTimeBy(1.seconds)
+
+        viewModel.onIntent(PreOutingIntent.OnOtherAmountKeyboardDone)
+        advanceTimeBy(599.milliseconds)
+        viewModel.onIntent(typed)
+        viewModel.onIntent(PreOutingIntent.OnAmountClick(Money(10_00)))
+
+        assertEquals("8.20", liveOuting(viewModel).otherAmount?.input)
+        assertEquals(listOf(DRINK_AT_25), logged)
+    }
+
+    @Test
+    fun `an amount tapped once a slow double tap after Done is over is logged at the first tap`() = runTest {
+        val viewModel = openLiveOuting()
+        openField(viewModel, PreOutingIntent.OnOtherExpenseClick)
+        type(viewModel, "8.20")
+        advanceTimeBy(1.seconds)
+
+        viewModel.onIntent(PreOutingIntent.OnOtherAmountKeyboardDone)
+        advanceTimeBy(600.milliseconds)
+        send(viewModel, logButtonClick(viewModel))
+
+        assertNull(liveOuting(viewModel).askedAmount)
+        assertEquals(listOf(DRINK_AT_25, Money(8_20) to false), logged)
+    }
+
+    @Test
     fun `closing the panel or pressing Back logs nothing, and it opens again on its presets`() = runTest {
         val viewModel = openLiveOuting()
         val closers = listOf(PreOutingIntent.OnAmountCloseClick, PreOutingIntent.OnAmountDismiss)

@@ -61,11 +61,15 @@ class LiveOutingLog(
             null
         }
         PreOutingIntent.OnAmountCloseClick -> {
-            prompt.closeUnlessJustOpened()
+            prompt.closeUnlessSecondTap()
             null
         }
         PreOutingIntent.OnOtherAmountClick -> {
             prompt.openOtherAmount()
+            null
+        }
+        PreOutingIntent.OnOtherAmountKeyboardDone -> {
+            prompt.markKeyboardDone()
             null
         }
         is PreOutingIntent.OnOtherAmountChange -> {
@@ -81,7 +85,7 @@ class LiveOutingLog(
             null
         }
         PreOutingIntent.OnNotYetClick -> {
-            prompt.closeUnlessJustOpened()
+            prompt.closeUnlessSecondTap()
             null
         }
         PreOutingIntent.OnWristbandCut -> change {
@@ -115,7 +119,7 @@ class LiveOutingLog(
 
     private suspend fun logAskedAmount(amount: Money): PreOutingEffect? {
         val askedAmount = prompt.askedAmount ?: return null
-        if (prompt.hasJustOpened) return null
+        if (prompt.isIgnoringTaps) return null
         val hasTypedAmount = prompt.hasTypedAmount
         prompt.close()
         return change {

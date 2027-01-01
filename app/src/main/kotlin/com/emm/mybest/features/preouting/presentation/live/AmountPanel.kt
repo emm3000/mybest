@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
@@ -205,6 +206,7 @@ private fun OtherAmountEntry(
         OtherAmountField(
             initialInput = otherAmount.input,
             onInputChange = { onIntent(PreOutingIntent.OnOtherAmountChange(it)) },
+            onKeyboardDone = { onIntent(PreOutingIntent.OnOtherAmountKeyboardDone) },
             modifier = Modifier.weight(1f).fillMaxHeight(),
         )
         WristbandButton(
@@ -219,7 +221,12 @@ private fun OtherAmountEntry(
 }
 
 @Composable
-private fun OtherAmountField(initialInput: String, onInputChange: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun OtherAmountField(
+    initialInput: String,
+    onInputChange: (String) -> Unit,
+    onKeyboardDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val field = remember { TextFieldState(initialInput) }
     val focusRequester = remember { FocusRequester() }
     val currentOnInputChange by rememberUpdatedState(onInputChange)
@@ -231,7 +238,11 @@ private fun OtherAmountField(initialInput: String, onInputChange: (String) -> Un
         state = field,
         modifier = modifier.focusRequester(focusRequester).withLabelReadByTalkBack(),
         textStyle = WristbandType.button.copy(color = WristbandInk),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+        onKeyboardAction = { performDefaultAction ->
+            onKeyboardDone()
+            performDefaultAction()
+        },
         lineLimits = TextFieldLineLimits.SingleLine,
         cursorBrush = SolidColor(WristbandInk),
         decorator = { innerField ->
