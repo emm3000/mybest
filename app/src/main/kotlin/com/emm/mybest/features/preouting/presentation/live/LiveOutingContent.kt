@@ -58,13 +58,7 @@ internal fun LiveOutingContent(
                 }
             }
         }
-        AmountPanel(
-            askedAmount = outing.askedAmount,
-            color = color,
-            onAmountClick = { onIntent(PreOutingIntent.OnAmountClick(it)) },
-            onCloseClick = { onIntent(PreOutingIntent.OnAmountCloseClick) },
-            onBack = { onIntent(PreOutingIntent.OnAmountDismiss) },
-        )
+        AmountPanel(outing.askedAmount, outing.otherAmount, color, onIntent)
         Flood(color.fill, share = { cut.flood })
     }
 }
@@ -88,6 +82,7 @@ private val nothingLogged = LiveOutingState(
     drinkPriceLabel = null,
     lastExpense = null,
     askedAmount = null,
+    otherAmount = null,
     isCutting = false,
 )
 
@@ -124,6 +119,30 @@ private fun LiveOutingAskingPricePreview() {
 @Composable
 private fun LiveOutingAskingExpensePreview() {
     LiveOutingContent(overTheMoney.copy(askedAmount = AskedAmount.OTHER_EXPENSE), onIntent = {})
+}
+
+@Preview
+@Composable
+private fun LiveOutingOtherAmountEmptyPreview() {
+    LiveOutingContent(
+        outing = nothingLogged.copy(
+            askedAmount = AskedAmount.DRINK_PRICE,
+            otherAmount = LiveOutingPrompt.OtherAmount(AskedAmount.DRINK_PRICE, input = ""),
+        ),
+        onIntent = {},
+    )
+}
+
+@Preview(fontScale = 2f)
+@Composable
+private fun LiveOutingOtherAmountFilledPreview() {
+    LiveOutingContent(
+        outing = overTheMoney.copy(
+            askedAmount = AskedAmount.OTHER_EXPENSE,
+            otherAmount = LiveOutingPrompt.OtherAmount(AskedAmount.OTHER_EXPENSE, input = "8.20"),
+        ),
+        onIntent = {},
+    )
 }
 
 @Preview(fontScale = 2f)

@@ -22,7 +22,8 @@ internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, prompt:
     advice = adviceAt(minutesToReturn),
     drinkPriceLabel = drinkPrice?.formatPenWithoutZeroCents(),
     lastExpense = expenses.lastOrNull()?.let { LastExpense(it.amount.formatPenWithoutZeroCents(), it.isDrink) },
-    askedAmount = prompt as? AskedAmount,
+    askedAmount = prompt?.askedAmount,
+    otherAmount = prompt as? LiveOutingPrompt.OtherAmount,
     isCutting = prompt == LiveOutingPrompt.Cut,
 )
 

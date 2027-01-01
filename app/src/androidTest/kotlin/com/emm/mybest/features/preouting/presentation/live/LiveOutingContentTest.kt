@@ -8,12 +8,15 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.features.preouting.presentation.PreOutingIntent
@@ -42,6 +45,7 @@ class LiveOutingContentTest {
         drinkPriceLabel = null,
         lastExpense = null,
         askedAmount = null,
+        otherAmount = null,
         isCutting = false,
     )
     private val oneDrinkLogged = nothingLogged.copy(
@@ -114,6 +118,35 @@ class LiveOutingContentTest {
     }
 
     @Test
+    fun anotherAmountIsAskedFromEitherPanel() {
+        outing = nothingLogged.copy(askedAmount = AskedAmount.DRINK_PRICE)
+
+        composeTestRule.onNodeWithText("Otro monto").performClick()
+
+        composeTestRule.runOnIdle { assertEquals(listOf(PreOutingIntent.OnOtherAmountClick), intents) }
+    }
+
+    @Test
+    fun theFieldCarriesItsLabelAndSendsWhatIsTyped() {
+        outing = asking("")
+
+        composeTestRule.onNodeWithText("Monto en soles").performTextInput("8,20")
+
+        composeTestRule.runOnIdle { assertEquals(PreOutingIntent.OnOtherAmountChange("8,20"), intents.last()) }
+    }
+
+    @Test
+    fun theButtonToLogIsOffUntilTheAmountCanBeLogged() {
+        outing = asking("")
+        composeTestRule.onNodeWithText("Anotar").assertIsNotEnabled()
+
+        outing = asking("8.20")
+        composeTestRule.onNodeWithText("Anotar").assertIsEnabled().performClick()
+
+        composeTestRule.runOnIdle { assertEquals(PreOutingIntent.OnAmountClick(Money(8_20)), intents.last()) }
+    }
+
+    @Test
     fun theWristbandReadsThatNoDrinksAreLeft() {
         outing = nothingLogged.copy(drinksLeft = 0, wristbandEnd = WristbandEnd.TORN)
 
@@ -139,6 +172,11 @@ class LiveOutingContentTest {
             assertEquals(top, wristbandTop())
         }
     }
+
+    private fun asking(input: String) = nothingLogged.copy(
+        askedAmount = AskedAmount.OTHER_EXPENSE,
+        otherAmount = LiveOutingPrompt.OtherAmount(AskedAmount.OTHER_EXPENSE, input),
+    )
 
     private fun wristbandTop() =
         composeTestRule.onNodeWithContentDescription("Hora de volver", substring = true).getBoundsInRoot().top

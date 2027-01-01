@@ -64,6 +64,14 @@ class LiveOutingLog(
             prompt.closeUnlessJustOpened()
             null
         }
+        PreOutingIntent.OnOtherAmountClick -> {
+            prompt.openOtherAmount()
+            null
+        }
+        is PreOutingIntent.OnOtherAmountChange -> {
+            prompt.typeOtherAmount(intent.input)
+            null
+        }
     }
 
     private suspend fun applyCutIntent(intent: PreOutingIntent.CutIntent): PreOutingEffect? = when (intent) {
@@ -107,8 +115,14 @@ class LiveOutingLog(
 
     private suspend fun logAskedAmount(amount: Money): PreOutingEffect? {
         val askedAmount = prompt.askedAmount ?: return null
+        val hasTypedAmount = prompt.hasTypedAmount
         prompt.close()
-        return change { logExpense(amount, isDrink = askedAmount == AskedAmount.DRINK_PRICE).toEffect() }
+        return change {
+            attempt { logExpense(amount, isDrink = askedAmount == AskedAmount.DRINK_PRICE) }
+                .onFailure { if (hasTypedAmount) prompt.reopenLastClosed() }
+                .getOrThrow()
+                .toEffect()
+        }
     }
 }
 

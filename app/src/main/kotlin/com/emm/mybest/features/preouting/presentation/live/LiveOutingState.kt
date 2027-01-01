@@ -17,5 +17,6 @@ data class LiveOutingState(
     val drinkPriceLabel: String?,
     val lastExpense: LastExpense?,
     val askedAmount: AskedAmount?,
+    val otherAmount: LiveOutingPrompt.OtherAmount?,
     val isCutting: Boolean,
 )
