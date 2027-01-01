@@ -91,7 +91,7 @@ class LiveOutingLog(
     }
 
     private suspend fun changeWithPromptClosed(block: suspend () -> PreOutingEffect?): PreOutingEffect? {
-        if (prompt.hasJustClosed()) return null
+        if (prompt.hasJustClosed) return null
         return change {
             val outing = observeLiveOuting().first()
             if (outing != null && prompt.isOpenFor(outing.id)) null else block()
@@ -115,6 +115,7 @@ class LiveOutingLog(
 
     private suspend fun logAskedAmount(amount: Money): PreOutingEffect? {
         val askedAmount = prompt.askedAmount ?: return null
+        if (prompt.hasJustOpened) return null
         val hasTypedAmount = prompt.hasTypedAmount
         prompt.close()
         return change {

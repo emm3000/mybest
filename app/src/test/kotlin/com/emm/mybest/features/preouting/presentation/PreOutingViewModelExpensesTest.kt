@@ -33,6 +33,11 @@ private val TAPS_BELOW_THE_PANEL = listOf(
     PreOutingIntent.OnOtherExpenseClick,
 )
 
+private val PANELS = listOf(
+    PreOutingIntent.OnDrinkLongClick to AskedAmount.DRINK_PRICE,
+    PreOutingIntent.OnOtherExpenseClick to AskedAmount.OTHER_EXPENSE,
+)
+
 class PreOutingViewModelExpensesTest {
 
     @get:Rule
@@ -60,6 +65,7 @@ class PreOutingViewModelExpensesTest {
 
         send(viewModel, PreOutingIntent.OnOtherExpenseClick)
         assertEquals(AskedAmount.OTHER_EXPENSE, liveOuting(viewModel).askedAmount)
+        advanceTimeBy(1.seconds)
         send(viewModel, PreOutingIntent.OnAmountClick(Money(10_00)))
 
         val outing = liveOuting(viewModel)
@@ -77,6 +83,7 @@ class PreOutingViewModelExpensesTest {
         send(viewModel, PreOutingIntent.OnDrinkLongClick)
         assertEquals(AskedAmount.DRINK_PRICE, liveOuting(viewModel).askedAmount)
         assertEquals(listOf(DRINK_AT_25), logged)
+        advanceTimeBy(1.seconds)
         send(viewModel, PreOutingIntent.OnAmountClick(Money(40_00)))
         assertEquals("S/ 40", liveOuting(viewModel).drinkPriceLabel)
         advanceTimeBy(1.seconds)
@@ -134,6 +141,7 @@ class PreOutingViewModelExpensesTest {
     fun `a slow double tap on an amount neither undoes the new drink nor opens a panel`() = runTest {
         val viewModel = openLiveOuting(DRINK_AT_25)
         send(viewModel, PreOutingIntent.OnDrinkLongClick)
+        advanceTimeBy(1.seconds)
         viewModel.onIntent(PreOutingIntent.OnAmountClick(Money(40_00)))
         advanceTimeBy(500.milliseconds)
 
@@ -192,6 +200,37 @@ class PreOutingViewModelExpensesTest {
 
         assertNull(liveOuting(viewModel).askedAmount)
         assertEquals(listOf(DRINK_AT_25), logged)
+    }
+
+    @Test
+    fun `a fixed amount tapped right before a slow double tap is over logs nothing and keeps the panel`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+
+        PANELS.forEach { (opener, asked) ->
+            viewModel.onIntent(opener)
+            advanceTimeBy(599.milliseconds)
+            viewModel.onIntent(PreOutingIntent.OnAmountClick(Money(40_00)))
+
+            assertEquals(asked, liveOuting(viewModel).askedAmount)
+            send(viewModel, PreOutingIntent.OnAmountDismiss)
+            advanceTimeBy(1.seconds)
+        }
+        assertEquals(listOf(DRINK_AT_25), logged)
+    }
+
+    @Test
+    fun `a fixed amount tapped right after a slow double tap is over is logged at the first tap`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+
+        PANELS.forEach { (opener, _) ->
+            viewModel.onIntent(opener)
+            advanceTimeBy(600.milliseconds)
+            send(viewModel, PreOutingIntent.OnAmountClick(Money(10_00)))
+
+            assertNull(liveOuting(viewModel).askedAmount)
+            advanceTimeBy(1.seconds)
+        }
+        assertEquals(listOf(DRINK_AT_25, Money(10_00) to true, EXPENSE_OF_10), logged)
     }
 
     @Test

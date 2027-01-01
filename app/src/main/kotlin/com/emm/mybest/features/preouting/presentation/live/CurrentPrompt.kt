@@ -20,6 +20,10 @@ class CurrentPrompt(private val timeSource: TimeSource = TimeSource.Monotonic) {
 
     val hasTypedAmount: Boolean get() = prompted.value?.prompt is LiveOutingPrompt.OtherAmount
 
+    val hasJustOpened: Boolean get() = openedAt.isWithinADoubleTap()
+
+    val hasJustClosed: Boolean get() = closedAt.isWithinADoubleTap()
+
     fun observeFor(outingId: Long): Flow<LiveOutingPrompt?> =
         prompted.map { it?.takeIf { prompted -> prompted.outingId == outingId }?.prompt }
 
@@ -29,7 +33,7 @@ class CurrentPrompt(private val timeSource: TimeSource = TimeSource.Monotonic) {
     }
 
     fun openOtherAmount() {
-        if (openedAt.isWithinADoubleTap()) return
+        if (hasJustOpened) return
         val shown = prompted.value ?: return
         val askedAmount = shown.prompt.askedAmount ?: return
         prompted.value = shown.copy(prompt = LiveOutingPrompt.OtherAmount(askedAmount, input = ""))
@@ -54,15 +58,13 @@ class CurrentPrompt(private val timeSource: TimeSource = TimeSource.Monotonic) {
     }
 
     fun closeUnlessJustOpened() {
-        if (openedAt.isWithinADoubleTap()) return
+        if (hasJustOpened) return
         close()
     }
 
     fun isOpenFor(outingId: Long): Boolean = prompted.value?.outingId == outingId
-
-    fun hasJustClosed(): Boolean = closedAt.isWithinADoubleTap()
-
-    private fun TimeMark?.isWithinADoubleTap(): Boolean = this != null && elapsedNow() < SLOW_DOUBLE_TAP
 }
 
 private data class Prompted(val outingId: Long, val prompt: LiveOutingPrompt)
+
+private fun TimeMark?.isWithinADoubleTap(): Boolean = this != null && elapsedNow() < SLOW_DOUBLE_TAP
