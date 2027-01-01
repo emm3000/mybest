@@ -27,6 +27,7 @@ import com.emm.mybest.data.capture.NotificationAccessCheckerImpl
 import com.emm.mybest.data.media.PhotoCaptureFilesImpl
 import com.emm.mybest.data.media.PhotoFileNames
 import com.emm.mybest.data.outing.OutingExpenseRepositoryImpl
+import com.emm.mybest.data.outing.OutingTransactionImpl
 import com.emm.mybest.data.reminder.CheckInReminderSchedulerImpl
 import com.emm.mybest.data.reminder.DebtReminderSchedulerImpl
 import com.emm.mybest.data.reminder.PreOutingReminderSchedulerImpl
@@ -35,6 +36,7 @@ import com.emm.mybest.data.reminder.WeightReminderSchedulerImpl
 import com.emm.mybest.data.withAppMigrations
 import com.emm.mybest.domain.media.PhotoCaptureFiles
 import com.emm.mybest.domain.outing.OutingExpenseRepository
+import com.emm.mybest.domain.outing.OutingTransaction
 import com.emm.mybest.domain.reminder.CheckInReminderScheduler
 import com.emm.mybest.domain.reminder.DebtReminderScheduler
 import com.emm.mybest.domain.reminder.PreOutingReminderScheduler
@@ -204,9 +206,10 @@ val appModule = module {
 
     single { get<AppDatabase>().outingExpenseDao() }
     single<OutingExpenseRepository> { OutingExpenseRepositoryImpl(get()) }
-    factory { LogOutingExpenseUseCase(get(), get(), get()) }
+    single<OutingTransaction> { OutingTransactionImpl(get()) }
+    factory { LogOutingExpenseUseCase(get(), get(), get(), get()) }
     factory { UndoLastOutingExpenseUseCase(get(), get(), get()) }
-    factory { CutWristbandUseCase(get(), get(), get()) }
+    factory { CutWristbandUseCase(get(), get(), get(), get()) }
     factory { ObserveLiveOutingUseCase(get(), get(), get()) }
     factory { ObserveMinutesToReturnUseCase(get()) }
     factory { LiveOutingLog(get(), get(), get(), get(), get(), CurrentPrompt()) }

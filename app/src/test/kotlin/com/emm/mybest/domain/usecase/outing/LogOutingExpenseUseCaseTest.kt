@@ -6,6 +6,7 @@ import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.outing.OutingExpense
 import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
+import com.emm.mybest.testing.FakeOutingTransaction
 import com.emm.mybest.testing.FixedClock
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -19,6 +20,7 @@ class LogOutingExpenseUseCaseTest {
     private fun useCase(outing: Outing?, now: Instant = SATURDAY_AT_02_00) = LogOutingExpenseUseCase(
         FakeOutingRepository(initialOutings = listOfNotNull(outing)),
         expenses,
+        FakeOutingTransaction(),
         AppDayClock(FixedClock(now), LIMA),
     )
 

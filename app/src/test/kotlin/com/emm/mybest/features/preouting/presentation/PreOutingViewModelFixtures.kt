@@ -30,6 +30,7 @@ import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingState
 import com.emm.mybest.testing.FakeDebtRepository
 import com.emm.mybest.testing.FakeOutingExpenseRepository
+import com.emm.mybest.testing.FakeOutingTransaction
 import com.emm.mybest.testing.FakePurchaseGoalRepository
 import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.FixedClock
@@ -139,6 +140,7 @@ internal fun preOutingViewModel(
     timeSource: TimeSource = TestTimeSource(),
 ): PreOutingViewModel {
     val setup = FakeSetupRepository(scenario.setup)
+    val transaction = FakeOutingTransaction()
     val hasDecisionOn = HasDecisionOnUseCase(outings)
     return PreOutingViewModel(
         observeContextInputs = ObserveContextInputsUseCase(
@@ -159,9 +161,9 @@ internal fun preOutingViewModel(
         liveOutingLog = LiveOutingLog(
             ObserveLiveOutingUseCase(outings, expenses, clock),
             ObserveMinutesToReturnUseCase(clock),
-            LogOutingExpenseUseCase(outings, expenses, clock),
+            LogOutingExpenseUseCase(outings, expenses, transaction, clock),
             UndoLastOutingExpenseUseCase(outings, expenses, clock),
-            CutWristbandUseCase(outings, expenses, clock),
+            CutWristbandUseCase(outings, expenses, transaction, clock),
             CurrentPrompt(timeSource),
         ),
     )
