@@ -100,6 +100,7 @@ import com.emm.mybest.domain.usecase.history.HistoryBodySources
 import com.emm.mybest.domain.usecase.history.HistoryNightSources
 import com.emm.mybest.domain.usecase.history.LogbookMoneySources
 import com.emm.mybest.domain.usecase.history.LogbookSources
+import com.emm.mybest.domain.usecase.home.ObservePastEveningsUseCase
 import com.emm.mybest.domain.usecase.home.ResolveHomeDestinationUseCase
 import com.emm.mybest.domain.usecase.note.AddNoteUseCase
 import com.emm.mybest.domain.usecase.note.DeleteNoteUseCase
@@ -283,6 +284,7 @@ val appModule = module {
     factory { ObserveHasPendingCheckInUseCase(get(), get()) }
     factory { HomeUseCases(get(), get(), get(), get(), get(), get(), get()) }
     factory { ResolveHomeDestinationUseCase(get(), get(), get()) }
+    factory { ObservePastEveningsUseCase(get(), get()) }
 
     factory { ObserveSetupUseCase(get()) }
     factory { UpdateSetupUseCase(get()) }
