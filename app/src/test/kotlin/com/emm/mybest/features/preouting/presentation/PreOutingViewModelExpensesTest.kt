@@ -10,17 +10,27 @@ import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.testTimeSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val OUTING_ID = 1L
 private val DRINK_AT_25 = Money(25_00) to true
 private val DRINK_AT_40 = Money(40_00) to true
 private val EXPENSE_OF_10 = Money(10_00) to false
+private val TAPS_BELOW_THE_PANEL = listOf(
+    PreOutingIntent.OnUndoClick,
+    PreOutingIntent.OnDrinkClick,
+    PreOutingIntent.OnDrinkLongClick,
+    PreOutingIntent.OnOtherExpenseClick,
+)
 
 class PreOutingViewModelExpensesTest {
 
@@ -40,7 +50,7 @@ class PreOutingViewModelExpensesTest {
             stored.add(OUTING_ID, OutingExpense(amount, isDrink, loggedAt = eveningOf(FRIDAY)))
         }
         val clock = AppDayClock(FixedClock(eveningOf(FRIDAY)), LIMA)
-        return open(preOutingViewModel(outings, expenses = expenses, clock = clock))
+        return open(preOutingViewModel(outings, expenses = expenses, clock = clock, timeSource = testTimeSource))
     }
 
     @Test
@@ -68,6 +78,7 @@ class PreOutingViewModelExpensesTest {
         assertEquals(listOf(DRINK_AT_25), logged)
         send(viewModel, PreOutingIntent.OnAmountClick(Money(40_00)))
         assertEquals("S/ 40", liveOuting(viewModel).drinkPriceLabel)
+        advanceTimeBy(1.seconds)
         send(viewModel, PreOutingIntent.OnDrinkClick)
 
         assertEquals(listOf(DRINK_AT_25, DRINK_AT_40, DRINK_AT_40), logged)
@@ -116,5 +127,45 @@ class PreOutingViewModelExpensesTest {
 
         assertEquals(AskedAmount.OTHER_EXPENSE, liveOuting(viewModel).askedAmount)
         assertEquals(listOf(DRINK_AT_25), logged)
+    }
+
+    @Test
+    fun `a slow double tap on an amount neither undoes the new drink nor opens a panel`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+        send(viewModel, PreOutingIntent.OnDrinkLongClick)
+        viewModel.onIntent(PreOutingIntent.OnAmountClick(Money(40_00)))
+        advanceTimeBy(500.milliseconds)
+
+        TAPS_BELOW_THE_PANEL.forEach(viewModel::onIntent)
+        advanceUntilIdle()
+
+        assertNull(liveOuting(viewModel).askedAmount)
+        assertEquals(listOf(DRINK_AT_25, DRINK_AT_40), logged)
+    }
+
+    @Test
+    fun `a slow double tap on close neither logs nor undoes nor opens a panel`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+        send(viewModel, PreOutingIntent.OnOtherExpenseClick)
+        viewModel.onIntent(PreOutingIntent.OnAmountDismiss)
+        advanceTimeBy(500.milliseconds)
+
+        TAPS_BELOW_THE_PANEL.forEach(viewModel::onIntent)
+        advanceUntilIdle()
+
+        assertNull(liveOuting(viewModel).askedAmount)
+        assertEquals(listOf(DRINK_AT_25), logged)
+    }
+
+    @Test
+    fun `a moment after the panel closes the buttons answer again`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+        send(viewModel, PreOutingIntent.OnOtherExpenseClick)
+        viewModel.onIntent(PreOutingIntent.OnAmountDismiss)
+        advanceTimeBy(1.seconds)
+
+        send(viewModel, PreOutingIntent.OnUndoClick)
+
+        assertEquals(emptyList<Pair<Money, Boolean>>(), logged)
     }
 }

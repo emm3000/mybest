@@ -23,6 +23,7 @@ import com.emm.mybest.domain.usecase.preouting.ObserveTonightUseCase
 import com.emm.mybest.domain.usecase.preouting.PlanOutingUseCase
 import com.emm.mybest.domain.usecase.preouting.PreOutingDecisionUseCases
 import com.emm.mybest.domain.usecase.preouting.RecordWonNightUseCase
+import com.emm.mybest.features.preouting.presentation.live.AmountPrompt
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingState
 import com.emm.mybest.testing.FakeDebtRepository
@@ -45,6 +46,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+import kotlin.time.TestTimeSource
+import kotlin.time.TimeSource
 
 internal val LIMA = TimeZone.of("America/Lima")
 internal val FRIDAY = LocalDate(2026, 10, 23)
@@ -90,15 +93,16 @@ internal class SlowOutingExpenseRepository(
 ) : OutingExpenseRepository by delegate {
 
     var failure: Throwable? = null
+    var writeTime = 50.milliseconds
 
     override suspend fun add(outingId: Long, expense: OutingExpense) {
-        delay(50.milliseconds)
+        delay(writeTime)
         failure?.let { throw it }
         delegate.add(outingId, expense)
     }
 
     override suspend fun deleteLastAdded(outingId: Long) {
-        delay(50.milliseconds)
+        delay(writeTime)
         delegate.deleteLastAdded(outingId)
     }
 }
@@ -116,6 +120,7 @@ internal fun preOutingViewModel(
     scenario: Scenario = Scenario(),
     expenses: OutingExpenseRepository = FakeOutingExpenseRepository(),
     clock: AppDayClock = AppDayClock(FixedClock(eveningOf(scenario.today)), LIMA),
+    timeSource: TimeSource = TestTimeSource(),
 ): PreOutingViewModel {
     val setup = FakeSetupRepository(scenario.setup)
     val hasDecisionOn = HasDecisionOnUseCase(outings)
@@ -140,6 +145,7 @@ internal fun preOutingViewModel(
             ObserveMinutesToReturnUseCase(clock),
             LogOutingExpenseUseCase(outings, expenses, clock),
             UndoLastOutingExpenseUseCase(outings, expenses, clock),
+            AmountPrompt(timeSource),
         ),
     )
 }
