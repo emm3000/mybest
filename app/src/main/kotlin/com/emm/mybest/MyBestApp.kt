@@ -10,9 +10,11 @@ import com.emm.mybest.core.notification.DEBT_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.LIVE_OUTING_CHANNEL_ID
 import com.emm.mybest.core.notification.PHOTO_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.PRE_OUTING_REMINDER_CHANNEL_ID
+import com.emm.mybest.core.notification.RETURN_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.WEIGHT_REMINDER_CHANNEL_ID
 import com.emm.mybest.di.appModule
 import com.emm.mybest.domain.usecase.outing.SyncLiveNotificationUseCase
+import com.emm.mybest.domain.usecase.outing.SyncReturnReminderUseCase
 import com.emm.mybest.domain.usecase.reminder.SyncRemindersUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -26,6 +28,7 @@ private data class ChannelSpec(
     val id: String,
     @StringRes val nameRes: Int,
     @StringRes val descriptionRes: Int,
+    val isUrgent: Boolean = false,
 )
 
 private val CHANNEL_SPECS = listOf(
@@ -59,6 +62,12 @@ private val CHANNEL_SPECS = listOf(
         R.string.live_notification_channel_name,
         R.string.live_notification_channel_description,
     ),
+    ChannelSpec(
+        RETURN_REMINDER_CHANNEL_ID,
+        R.string.return_reminder_channel_name,
+        R.string.return_reminder_channel_description,
+        isUrgent = true,
+    ),
 )
 
 class MyBestApp : Application() {
@@ -78,14 +87,18 @@ class MyBestApp : Application() {
         CHANNEL_SPECS.forEach { spec -> notificationManager.createNotificationChannel(createChannel(spec)) }
     }
 
-    private fun createChannel(spec: ChannelSpec): NotificationChannel =
-        NotificationChannel(spec.id, getString(spec.nameRes), NotificationManager.IMPORTANCE_DEFAULT).apply {
+    private fun createChannel(spec: ChannelSpec): NotificationChannel {
+        val importance = if (spec.isUrgent) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT
+        return NotificationChannel(spec.id, getString(spec.nameRes), importance).apply {
             description = getString(spec.descriptionRes)
+            enableVibration(spec.isUrgent)
         }
+    }
 
     private fun startSyncs() {
         val appScope = get<CoroutineScope>(named(APP_SCOPE_NAME))
         appScope.launch { get<SyncRemindersUseCase>()() }
         appScope.launch { get<SyncLiveNotificationUseCase>()() }
+        appScope.launch { get<SyncReturnReminderUseCase>()() }
     }
 }

@@ -20,6 +20,8 @@ class FakeOutingRepository(
     private val dailyChecks: FakeDailyCheckRepository = FakeDailyCheckRepository(),
 ) : OutingRepository {
 
+    var isReadable = true
+
     private val outings = MutableStateFlow(initialOutings)
     private val wonNights = MutableStateFlow(initialWonNights)
     private val noOutingAnswers = MutableStateFlow(initialNoOutingAnswers)
@@ -27,7 +29,10 @@ class FakeOutingRepository(
     override fun observeAll(): Flow<List<Outing>> = outings
 
     override fun observeRange(from: LocalDate, to: LocalDate): Flow<List<Outing>> =
-        outings.map { all -> all.filter { it.appDay in from..to } }
+        outings.map { all ->
+            check(isReadable) { "The outings cannot be read" }
+            all.filter { it.appDay in from..to }
+        }
 
     override fun observePending(): Flow<List<Outing>> = outings.map { all -> all.filter { it.isPendingCheckIn } }
 
@@ -69,6 +74,10 @@ class FakeOutingRepository(
 
     override suspend fun recordNoOuting(appDay: LocalDate) {
         noOutingAnswers.value = noOutingAnswers.value + appDay
+    }
+
+    fun replaceWith(restored: List<Outing>) {
+        outings.value = restored
     }
 
     private fun nextId(): Long = outings.value.size + 1L

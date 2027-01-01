@@ -308,6 +308,12 @@
     <string name="live_notification_no_drinks">Sin tragos. Tu hora de volver: %1$s.</string>
     <string name="live_notification_drink_failed">No se anotó el trago. Intenta de nuevo.</string>
     <string name="live_notification_arrived">Ya llegué</string>
+    <string name="return_reminder_channel_name">Hora de volver</string>
+    <string name="return_reminder_channel_description">Aviso para pedir tu taxi antes de tu hora de volver</string>
+    <string name="return_reminder_title">Vuelves a las %1$s</string>
+    <string name="return_reminder_title_at_one">Vuelves a la %1$s</string>
+    <string name="return_reminder_taxi">Pide tu taxi con tiempo.</string>
+    <string name="return_reminder_taxi_and_money">Pide tu taxi con tiempo. Te quedan %1$s.</string>
     <string name="cut_title">Corta tu pulsera</string>
     <string name="cut_body">Desliza hacia abajo sobre la línea.</string>
     <string name="cut_action">Cortar</string>

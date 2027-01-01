@@ -75,6 +75,17 @@ Shown during a live outing, on the lock screen and in the shade, without sound. 
 - Once dismissed, it is not shown again for that outing. Before Android 14 the system does not let the user dismiss it.
 - Without the notification permission it is not shown, and logging in the app works the same.
 
+## Return reminder
+
+Shown once per outing, a while before its return time, so the user can ask for a taxi. It sounds and vibrates, and its code is in `data/outing/reminder/`.
+
+- It says the return time ("Vuelves a las 2:00") and the money left at that moment. With nothing left, or over the limit, it does not speak of money.
+- An outing planned too close to its return time has none.
+- A tap opens the live outing. The cut cancels it, and removes it when it is already on screen.
+- It follows a change of clock or time zone. After a reboot it is scheduled again; if its moment passed with the phone off, it is shown on the next start, unless the return time passed too.
+- It does not depend on the live notification: dismissing that one does not stop it. Without the notification permission it is not shown.
+- After a restore it starts over: an outing planned then, or one that came live with the backup, has its own.
+
 ## Check-in (`checkin`)
 
 - Opens on the oldest pending outing. With none pending, on Saturday and Sunday app days it asks about the evening before, unless the user already said they stayed in.
@@ -155,3 +166,5 @@ Each one is scheduled only after its time is set in Ajustes.
 | Weigh-in | On the weigh-in day |
 | Photo | With the weigh-in reminder, if switched on and there is no photo from the last 28 days |
 | Installment | Three days before an unpaid installment |
+
+The [return reminder](#return-reminder) has no time of its own: it follows the return time of each outing.
