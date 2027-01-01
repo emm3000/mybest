@@ -1,11 +1,15 @@
 package com.emm.mybest.ui.components.ticket
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -15,6 +19,7 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -33,6 +38,7 @@ class LimitsTicketTest {
 
     private val restorationTester = StateRestorationTester(composeTestRule)
     private var ownedMoney by mutableStateOf(Money(12_000))
+    private var ownedDrinks by mutableIntStateOf(3)
     private val reportedMoney = mutableListOf<Money>()
     private val drinksSteps = mutableListOf<Int>()
     private val returnTimeSteps = mutableListOf<Int>()
@@ -42,14 +48,17 @@ class LimitsTicketTest {
         restorationTester.setContent {
             LimitsTicket(
                 initialMoney = ownedMoney,
-                drinks = 3,
+                drinks = ownedDrinks,
                 returnTimeLabel = "2:00",
                 color = WristbandColor.ORANGE,
                 onMoneyChange = { money ->
                     ownedMoney = money
                     reportedMoney += money
                 },
-                onDrinksStep = drinksSteps::add,
+                onDrinksStep = { step ->
+                    ownedDrinks += step
+                    drinksSteps += step
+                },
                 onReturnTimeStep = returnTimeSteps::add,
             )
         }
@@ -122,6 +131,22 @@ class LimitsTicketTest {
             assertEquals(listOf(-1, 1), drinksSteps)
             assertEquals(listOf(-1, 1), returnTimeSteps)
         }
+    }
+
+    @Test
+    fun aValueIsAnnouncedOnlyOnceItChanges() {
+        val isAnnounced = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        val isSilent = SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion)
+        composeTestRule.onNodeWithText("3").assert(isSilent)
+        composeTestRule.onNodeWithText("2:00").assert(isSilent)
+
+        composeTestRule.onNodeWithContentDescription("Tragos, más").performClick()
+        composeTestRule.onNodeWithText("4").assert(isAnnounced)
+        composeTestRule.onNodeWithContentDescription("Tragos, menos").performClick()
+        composeTestRule.onNodeWithText("3").assert(isAnnounced)
+
+        composeTestRule.onNodeWithContentDescription("Hora de volver, más tarde").performClick()
+        composeTestRule.onNodeWithText("2:00").assert(isSilent)
     }
 
     private fun dial() = composeTestRule.onNodeWithContentDescription("Gasto máximo")

@@ -13,14 +13,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,11 +43,14 @@ internal fun LimitStepper(
     onStep: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val firstValue = remember { value }
+    var hasChanged by remember { mutableStateOf(false) }
+    LaunchedEffect(value) { if (value != firstValue) hasChanged = true }
     Column(modifier) {
         BasicText(label, style = WristbandType.label.copy(color = WristbandInk))
         BasicText(
             text = value,
-            modifier = Modifier.padding(top = 6.dp),
+            modifier = Modifier.padding(top = 6.dp).semantics { if (hasChanged) liveRegion = LiveRegionMode.Polite },
             style = WristbandType.value.copy(color = WristbandInk),
             softWrap = false,
             maxLines = 1,

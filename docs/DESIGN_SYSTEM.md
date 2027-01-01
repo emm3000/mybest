@@ -121,7 +121,7 @@ In `ui/components/ticket/`:
 | `LimitsTicket` | The ticket where the user sets money, drinks and return time. The caller owns the drinks and the return time and answers each step down or up. The ticket owns the money: it starts at `initialMoney`, moved to the nearest step, and `onMoneyChange` reports that first amount and every later one |
 | `MoneyCell` | The money dial: the amount under the needle of a ruler, in fixed steps between two ends, both set in `MoneyDial`. The user drags the ruler; TalkBack sets it as a progress bar |
 | `CheckTicket` | One daily check as a small ticket: a tap punches today, and the week shows as seven marks from Monday to Sunday, with today as a ring until it is done. The caller passes the color behind it, which shows through the holes, and one name size for all the tickets of a row. With an `offReason` it is dimmed and cannot be tapped. TalkBack reads the name, that reason, the days done this week and the state |
-| `LimitStepper` | One limit with its two buttons. The caller says what each button does. Its value follows the font scale and shrinks only when it does not fit |
+| `LimitStepper` | One limit with its two buttons. The caller says what each button does, and TalkBack announces each new value. Its value follows the font scale and shrinks only when it does not fit |
 
 In `ui/components/pastouting/`, for the list of past outings:
 
