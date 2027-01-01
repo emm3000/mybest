@@ -122,6 +122,7 @@ internal class SlowOutingExpenseRepository(
 
     override suspend fun deleteLastAdded(outingId: Long) {
         delay(writeTime)
+        failure?.let { throw it }
         delegate.deleteLastAdded(outingId)
     }
 }
