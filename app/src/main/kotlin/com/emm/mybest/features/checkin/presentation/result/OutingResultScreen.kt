@@ -2,19 +2,16 @@ package com.emm.mybest.features.checkin.presentation.result
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emm.mybest.R
-import com.emm.mybest.ui.components.HSnackbarHost
 import com.emm.mybest.ui.components.wristband.wristbandMaterial
 import com.emm.mybest.ui.theme.WristbandColor
 import kotlinx.coroutines.launch
@@ -31,8 +28,9 @@ fun OutingResultScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     OutingResultEffects(viewModel, snackbarHostState, onOpenPurchaseGoal)
     Box(modifier.fillMaxSize().wristbandMaterial(WristbandColor.ofOuting(outingNumber).fill)) {
-        result?.let { OutingResultContent(it, viewModel::onIntent, onDone) }
-        HSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).systemBarsPadding())
+        result?.let {
+            OutingResultContent(it, viewModel::onIntent, onDone, snackbarHostState = snackbarHostState)
+        }
     }
 }
 
