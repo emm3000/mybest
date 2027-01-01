@@ -290,10 +290,14 @@
     <string name="live_outing_time_to_return">Ya es hora de volver. Pide tu taxi.</string>
     <string name="live_outing_first_drink">Trago</string>
     <string name="live_outing_next_drink">Trago %1$s</string>
+    <string name="live_outing_change_drink_price">Cambiar el precio del trago</string>
+    <string name="live_outing_other_expense">Otro gasto</string>
     <string name="live_outing_drink_logged">Trago anotado, %1$s</string>
+    <string name="live_outing_other_expense_logged">Gasto anotado, %1$s</string>
     <string name="live_outing_undo">Deshacer</string>
     <string name="live_outing_price_title">¿Cuánto cuesta el trago aquí?</string>
-    <string name="live_outing_price_close">Cerrar</string>
+    <string name="live_outing_other_expense_title">¿Cuánto gastaste?</string>
+    <string name="live_outing_amount_close">Cerrar</string>
     <string name="pre_outing_stayed_in">Hoy te quedas en casa</string>
     <string name="pre_outing_stayed_in_saved">Te ahorras cerca de</string>
     <string name="pre_outing_won_night_added">Se suma a No gastado este mes (estimado).</string>

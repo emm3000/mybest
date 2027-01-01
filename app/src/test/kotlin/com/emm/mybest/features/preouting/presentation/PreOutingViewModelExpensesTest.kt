@@ -1,0 +1,120 @@
+package com.emm.mybest.features.preouting.presentation
+
+import com.emm.mybest.core.datetime.AppDayClock
+import com.emm.mybest.core.money.Money
+import com.emm.mybest.domain.outing.OutingExpense
+import com.emm.mybest.features.preouting.presentation.live.AskedAmount
+import com.emm.mybest.features.preouting.presentation.live.LastExpense
+import com.emm.mybest.testing.FakeOutingExpenseRepository
+import com.emm.mybest.testing.FakeOutingRepository
+import com.emm.mybest.testing.FixedClock
+import com.emm.mybest.testing.MainDispatcherRule
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+
+private const val OUTING_ID = 1L
+private val DRINK_AT_25 = Money(25_00) to true
+private val DRINK_AT_40 = Money(40_00) to true
+private val EXPENSE_OF_10 = Money(10_00) to false
+
+class PreOutingViewModelExpensesTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val outings = FakeOutingRepository()
+    private val stored = FakeOutingExpenseRepository()
+    private val expenses = SlowOutingExpenseRepository(stored)
+
+    private val logged: List<Pair<Money, Boolean>>
+        get() = stored.stored[OUTING_ID].orEmpty().map { it.amount to it.isDrink }
+
+    private suspend fun TestScope.openLiveOuting(vararg alreadyLogged: Pair<Money, Boolean>): PreOutingViewModel {
+        outings.recordPlanned(FRIDAY, FIRST_TIME_LIMITS)
+        alreadyLogged.forEach { (amount, isDrink) ->
+            stored.add(OUTING_ID, OutingExpense(amount, isDrink, loggedAt = eveningOf(FRIDAY)))
+        }
+        val clock = AppDayClock(FixedClock(eveningOf(FRIDAY)), LIMA)
+        return open(preOutingViewModel(outings, expenses = expenses, clock = clock))
+    }
+
+    @Test
+    fun `another expense lowers the money left and neither the drinks nor their price`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+
+        send(viewModel, PreOutingIntent.OnOtherExpenseClick)
+        assertEquals(AskedAmount.OTHER_EXPENSE, liveOuting(viewModel).askedAmount)
+        send(viewModel, PreOutingIntent.OnAmountClick(Money(10_00)))
+
+        val outing = liveOuting(viewModel)
+        assertNull(outing.askedAmount)
+        assertEquals(listOf(DRINK_AT_25, EXPENSE_OF_10), logged)
+        assertEquals(Money(85_00), outing.moneyLeftOrOver)
+        assertEquals(2, outing.drinksLeft)
+        assertEquals("S/ 25", outing.drinkPriceLabel)
+    }
+
+    @Test
+    fun `a long click asks the price, and the chosen one logs that drink and the next ones`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+
+        send(viewModel, PreOutingIntent.OnDrinkLongClick)
+        assertEquals(AskedAmount.DRINK_PRICE, liveOuting(viewModel).askedAmount)
+        assertEquals(listOf(DRINK_AT_25), logged)
+        send(viewModel, PreOutingIntent.OnAmountClick(Money(40_00)))
+        assertEquals("S/ 40", liveOuting(viewModel).drinkPriceLabel)
+        send(viewModel, PreOutingIntent.OnDrinkClick)
+
+        assertEquals(listOf(DRINK_AT_25, DRINK_AT_40, DRINK_AT_40), logged)
+    }
+
+    @Test
+    fun `undo says what it removes, a drink or another expense`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25, EXPENSE_OF_10)
+
+        assertEquals(LastExpense("S/ 10", isDrink = false), liveOuting(viewModel).lastExpense)
+        send(viewModel, PreOutingIntent.OnUndoClick)
+
+        assertEquals(LastExpense("S/ 25", isDrink = true), liveOuting(viewModel).lastExpense)
+        assertEquals(listOf(DRINK_AT_25), logged)
+    }
+
+    @Test
+    fun `with only another expense logged the first drink still asks its price`() = runTest {
+        val viewModel = openLiveOuting(EXPENSE_OF_10)
+
+        send(viewModel, PreOutingIntent.OnDrinkClick)
+
+        assertEquals(AskedAmount.DRINK_PRICE, liveOuting(viewModel).askedAmount)
+        assertEquals(listOf(EXPENSE_OF_10), logged)
+    }
+
+    @Test
+    fun `a drink and then another expense tapped quickly logs the drink and asks the expense`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+
+        viewModel.onIntent(PreOutingIntent.OnDrinkClick)
+        viewModel.onIntent(PreOutingIntent.OnOtherExpenseClick)
+        advanceUntilIdle()
+
+        assertEquals(AskedAmount.OTHER_EXPENSE, liveOuting(viewModel).askedAmount)
+        assertEquals(listOf(DRINK_AT_25, DRINK_AT_25), logged)
+    }
+
+    @Test
+    fun `another expense and then a drink tapped quickly only asks the expense`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+
+        viewModel.onIntent(PreOutingIntent.OnOtherExpenseClick)
+        viewModel.onIntent(PreOutingIntent.OnDrinkClick)
+        advanceUntilIdle()
+
+        assertEquals(AskedAmount.OTHER_EXPENSE, liveOuting(viewModel).askedAmount)
+        assertEquals(listOf(DRINK_AT_25), logged)
+    }
+}

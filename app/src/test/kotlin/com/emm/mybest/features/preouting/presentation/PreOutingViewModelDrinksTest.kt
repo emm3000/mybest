@@ -4,45 +4,24 @@ import app.cash.turbine.test
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.outing.OutingExpense
-import com.emm.mybest.domain.outing.OutingExpenseRepository
+import com.emm.mybest.features.preouting.presentation.live.AskedAmount
 import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.MainDispatcherRule
 import com.emm.mybest.testing.MutableClock
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val OUTING_ID = 1L
-
-private class SlowOutingExpenseRepository(
-    private val delegate: OutingExpenseRepository,
-) : OutingExpenseRepository by delegate {
-
-    var failure: Throwable? = null
-
-    override suspend fun add(outingId: Long, expense: OutingExpense) {
-        delay(50.milliseconds)
-        failure?.let { throw it }
-        delegate.add(outingId, expense)
-    }
-
-    override suspend fun deleteLastAdded(outingId: Long) {
-        delay(50.milliseconds)
-        delegate.deleteLastAdded(outingId)
-    }
-}
 
 class PreOutingViewModelDrinksTest {
 
@@ -71,7 +50,7 @@ class PreOutingViewModelDrinksTest {
 
         viewModel.tap(PreOutingIntent.OnDrinkClick)
 
-        assertTrue(liveOuting(viewModel).isAskingPrice)
+        assertEquals(AskedAmount.DRINK_PRICE, liveOuting(viewModel).askedAmount)
         assertEquals(emptyList<Money>(), loggedPrices)
     }
 
@@ -80,10 +59,10 @@ class PreOutingViewModelDrinksTest {
         val viewModel = openLiveOuting()
         send(viewModel, PreOutingIntent.OnDrinkClick)
 
-        viewModel.tap(PreOutingIntent.OnDrinkPriceClick(Money(25_00)))
+        viewModel.tap(PreOutingIntent.OnAmountClick(Money(25_00)))
 
-        assertFalse(liveOuting(viewModel).isAskingPrice)
-        assertEquals("S/ 25", liveOuting(viewModel).lastDrinkPriceLabel)
+        assertNull(liveOuting(viewModel).askedAmount)
+        assertEquals("S/ 25", liveOuting(viewModel).drinkPriceLabel)
         assertTrue(stored.stored.getValue(OUTING_ID).single().isDrink)
         assertEquals(listOf(Money(25_00)), loggedPrices)
     }
@@ -94,7 +73,7 @@ class PreOutingViewModelDrinksTest {
 
         viewModel.tap(PreOutingIntent.OnDrinkClick)
 
-        assertFalse(liveOuting(viewModel).isAskingPrice)
+        assertNull(liveOuting(viewModel).askedAmount)
         assertEquals(listOf(Money(25_00), Money(30_00), Money(30_00)), loggedPrices)
     }
 
@@ -114,8 +93,8 @@ class PreOutingViewModelDrinksTest {
         send(viewModel, PreOutingIntent.OnDrinkClick)
 
         viewModel.tap(
-            PreOutingIntent.OnDrinkPriceClick(Money(25_00)),
-            PreOutingIntent.OnDrinkPriceClick(Money(40_00)),
+            PreOutingIntent.OnAmountClick(Money(25_00)),
+            PreOutingIntent.OnAmountClick(Money(40_00)),
         )
         advanceUntilIdle()
 
@@ -127,9 +106,9 @@ class PreOutingViewModelDrinksTest {
         val viewModel = openLiveOuting()
         send(viewModel, PreOutingIntent.OnDrinkClick)
 
-        viewModel.tap(PreOutingIntent.OnDrinkPriceClick(Money(25_00)), PreOutingIntent.OnDrinkClick)
+        viewModel.tap(PreOutingIntent.OnAmountClick(Money(25_00)), PreOutingIntent.OnDrinkClick)
 
-        assertFalse(liveOuting(viewModel).isAskingPrice)
+        assertNull(liveOuting(viewModel).askedAmount)
         assertEquals(listOf(Money(25_00), Money(25_00)), loggedPrices)
     }
 
@@ -138,9 +117,9 @@ class PreOutingViewModelDrinksTest {
         val viewModel = openLiveOuting()
         send(viewModel, PreOutingIntent.OnDrinkClick)
 
-        viewModel.tap(PreOutingIntent.OnDrinkPriceDismiss, PreOutingIntent.OnDrinkPriceClick(Money(25_00)))
+        viewModel.tap(PreOutingIntent.OnAmountDismiss, PreOutingIntent.OnAmountClick(Money(25_00)))
 
-        assertFalse(liveOuting(viewModel).isAskingPrice)
+        assertNull(liveOuting(viewModel).askedAmount)
         assertEquals(emptyList<Money>(), loggedPrices)
     }
 
@@ -150,7 +129,7 @@ class PreOutingViewModelDrinksTest {
 
         viewModel.tap(PreOutingIntent.OnUndoClick)
 
-        assertEquals("S/ 25", liveOuting(viewModel).lastDrinkPriceLabel)
+        assertEquals("S/ 25", liveOuting(viewModel).drinkPriceLabel)
         assertEquals(listOf(Money(25_00)), loggedPrices)
     }
 
@@ -160,8 +139,8 @@ class PreOutingViewModelDrinksTest {
 
         viewModel.tap(PreOutingIntent.OnUndoClick, PreOutingIntent.OnDrinkClick)
 
-        assertNull(liveOuting(viewModel).lastDrinkPriceLabel)
-        assertTrue(liveOuting(viewModel).isAskingPrice)
+        assertNull(liveOuting(viewModel).lastExpense)
+        assertEquals(AskedAmount.DRINK_PRICE, liveOuting(viewModel).askedAmount)
     }
 
     @Test
@@ -203,20 +182,23 @@ class PreOutingViewModelDrinksTest {
     }
 
     @Test
-    fun `the panel left open does not reach the next outing`() = runTest {
+    fun `the panel left open neither reaches the next outing nor blocks its buttons`() = runTest {
         outings.recordPlanned(FRIDAY, FIRST_TIME_LIMITS)
         val viewModel = preOutingViewModel(outings, expenses = expenses, clock = clock)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         viewModel.tap(PreOutingIntent.OnDrinkClick)
         runCurrent()
-        assertTrue(liveOutingNow(viewModel).isAskingPrice)
+        assertEquals(AskedAmount.DRINK_PRICE, liveOutingNow(viewModel).askedAmount)
 
         outings.recordPlanned(SATURDAY, FIRST_TIME_LIMITS)
         systemClock.instant = eveningOf(SATURDAY)
         clock.noticeReturn()
         runCurrent()
 
-        assertEquals(2L to false, liveOutingNow(viewModel).run { outingNumber to isAskingPrice })
+        assertEquals(2L to null, liveOutingNow(viewModel).run { outingNumber to askedAmount })
+        viewModel.tap(PreOutingIntent.OnDrinkClick)
+        runCurrent()
+        assertEquals(AskedAmount.DRINK_PRICE, liveOutingNow(viewModel).askedAmount)
     }
 }

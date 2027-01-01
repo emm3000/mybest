@@ -43,18 +43,18 @@ internal fun LiveOutingContent(
     Box(modifier.fillMaxSize().background(color.ground)) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             WhatIsLeft(outing, Modifier.weight(1f))
-            DrinkControls(
-                lastPriceLabel = outing.lastDrinkPriceLabel,
-                buttonColor = color.fill,
-                onDrinkClick = { onIntent(PreOutingIntent.OnDrinkClick) },
-                onUndoClick = { onIntent(PreOutingIntent.OnUndoClick) },
+            ExpenseControls(
+                drinkPriceLabel = outing.drinkPriceLabel,
+                lastExpense = outing.lastExpense,
+                drinkColor = color.fill,
+                onIntent = onIntent,
             )
         }
-        DrinkPricePanel(
-            isOpen = outing.isAskingPrice,
+        AmountPanel(
+            askedAmount = outing.askedAmount,
             color = color,
-            onPriceClick = { onIntent(PreOutingIntent.OnDrinkPriceClick(it)) },
-            onDismiss = { onIntent(PreOutingIntent.OnDrinkPriceDismiss) },
+            onAmountClick = { onIntent(PreOutingIntent.OnAmountClick(it)) },
+            onDismiss = { onIntent(PreOutingIntent.OnAmountDismiss) },
         )
     }
 }
@@ -111,8 +111,9 @@ private val nothingLogged = LiveOutingState(
     drinksLeft = 3,
     returnTimeLabel = "2:00",
     advice = ReturnAdvice.TimeLeft("4\u00A0h 17\u00A0min"),
-    lastDrinkPriceLabel = null,
-    isAskingPrice = false,
+    drinkPriceLabel = null,
+    lastExpense = null,
+    askedAmount = null,
 )
 
 private val overTheMoney = nothingLogged.copy(
@@ -121,7 +122,8 @@ private val overTheMoney = nothingLogged.copy(
     moneyLeftOrOver = Money(cents = 15_00),
     drinksLeft = 0,
     advice = ReturnAdvice.NoDrinksLeft,
-    lastDrinkPriceLabel = "S/ 45",
+    drinkPriceLabel = "S/ 40",
+    lastExpense = LastExpense("S/ 5", isDrink = false),
 )
 
 @Preview
@@ -139,7 +141,13 @@ private fun LiveOutingOverTheMoneyPreview() {
 @Preview
 @Composable
 private fun LiveOutingAskingPricePreview() {
-    LiveOutingContent(nothingLogged.copy(isAskingPrice = true), onIntent = {})
+    LiveOutingContent(nothingLogged.copy(askedAmount = AskedAmount.DRINK_PRICE), onIntent = {})
+}
+
+@Preview
+@Composable
+private fun LiveOutingAskingExpensePreview() {
+    LiveOutingContent(overTheMoney.copy(askedAmount = AskedAmount.OTHER_EXPENSE), onIntent = {})
 }
 
 @Preview(fontScale = 2f)

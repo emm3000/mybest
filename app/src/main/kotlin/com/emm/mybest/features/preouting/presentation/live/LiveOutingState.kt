@@ -12,6 +12,7 @@ data class LiveOutingState(
     val drinksLeft: Int,
     val returnTimeLabel: String,
     val advice: ReturnAdvice,
-    val lastDrinkPriceLabel: String?,
-    val isAskingPrice: Boolean,
+    val drinkPriceLabel: String?,
+    val lastExpense: LastExpense?,
+    val askedAmount: AskedAmount?,
 )

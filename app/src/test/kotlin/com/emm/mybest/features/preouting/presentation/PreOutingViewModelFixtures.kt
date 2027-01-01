@@ -7,6 +7,7 @@ import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.PurchaseGoal
 import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.domain.models.WonNight
+import com.emm.mybest.domain.outing.OutingExpense
 import com.emm.mybest.domain.outing.OutingExpenseRepository
 import com.emm.mybest.domain.repository.OutingRepository
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
@@ -30,6 +31,7 @@ import com.emm.mybest.testing.FakePurchaseGoalRepository
 import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.FixedClock
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -41,6 +43,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 internal val LIMA = TimeZone.of("America/Lima")
@@ -79,6 +82,24 @@ internal class GatedOutingRepository(
         wonNightFailure?.let { throw it }
         wonNightGate?.await()
         delegate.recordWonNight(wonNight)
+    }
+}
+
+internal class SlowOutingExpenseRepository(
+    private val delegate: OutingExpenseRepository,
+) : OutingExpenseRepository by delegate {
+
+    var failure: Throwable? = null
+
+    override suspend fun add(outingId: Long, expense: OutingExpense) {
+        delay(50.milliseconds)
+        failure?.let { throw it }
+        delegate.add(outingId, expense)
+    }
+
+    override suspend fun deleteLastAdded(outingId: Long) {
+        delay(50.milliseconds)
+        delegate.deleteLastAdded(outingId)
     }
 }
 
