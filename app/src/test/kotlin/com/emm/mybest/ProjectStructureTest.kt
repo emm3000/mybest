@@ -18,14 +18,13 @@ class ProjectStructureTest {
     private val sourceRoot = File("src/main/kotlin/com/emm/mybest")
 
     private val oversized = mapOf(
-        "core/navigation" to 21,
+        "core/navigation" to 20,
         "data/entities" to 26,
         "domain/models" to 53,
         "features/checkin/presentation" to 17,
         "features/goal/presentation" to 20,
         "features/history/presentation" to 17,
         "features/home/presentation" to 30,
-        "features/preouting/presentation" to 18,
         "features/summary/presentation" to 21,
         "ui/components" to 25,
     )
@@ -42,10 +41,10 @@ class ProjectStructureTest {
         "data/media" to 5,
         "data/reminder" to 1,
         "domain/media" to 3,
-        "domain/models" to 60,
+        "domain/models" to 56,
         "domain/reminder" to 14,
         "domain/repository" to 46,
-        "domain/usecase" to 68,
+        "domain/usecase" to 63,
         "domain/validation" to 10,
         "features/home" to 4,
         "features/summary" to 1,

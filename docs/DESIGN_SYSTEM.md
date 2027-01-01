@@ -10,7 +10,6 @@ The code is the source for every value. This file says what each token and compo
 - **Hierarchy from opacity.** Text is bone at different strengths, not different hues.
 - **Sage is the only accent.** It marks what is done, kept or selected, and the main action of a screen. Never use it for a problem.
 - **Error always comes with words.** It marks broken limits, relapses, invalid input and destructive actions, with text next to it. The calendar marks are the exception; they have a legend.
-- **Staying in comes first.** On the pre-outing screen "Me quedo" is the filled button and "Salgo" the outlined one.
 - **Hairlines and square corners.** Dividers are 1 dp and every Material shape has a 0 dp radius. Two components differ: `HSwitch` is a pill, and the time picker has a rounded selection band and a shadow.
 
 ## Color
@@ -50,7 +49,7 @@ In `ui/components/`:
 | `HBottomSheet` | Modal bottom sheet |
 | `HSnackbarHost`, `HSnackbar` | Snackbars |
 | `HBottomNavigationBar` | The four tabs. The labels share one size and shrink together until all fit on one line |
-| `LimitRow`, `LimitInput`, `LimitTimeValue` | Rows for money, drinks and return time, in the pre-outing and the check-in |
+| `LimitRow`, `LimitInput`, `LimitTimeValue` | Rows for money, drinks and return time, in the check-in |
 | `LimitOutcomeState.message()` | The sentence for a kept or exceeded limit |
 | `ReminderTimePickerDialog` | Time picker, used for reminders and return times |
 | `rememberPhotoCameraHandler` | Camera permission and capture, shared by Photos and Historia |
@@ -74,7 +73,7 @@ Two behaviors in `ReminderTimePickerDialog.kt` are easy to break:
 
 ## Wristband look
 
-The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. **No screen uses it yet**: they all keep Atelier Dark.
+The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the limits screen uses it; the others keep Atelier Dark.
 
 Tokens, in `ui/theme/`:
 

@@ -102,16 +102,14 @@ import com.emm.mybest.domain.usecase.photo.ReplacePhotoUseCase
 import com.emm.mybest.domain.usecase.photo.SavePhotosUseCase
 import com.emm.mybest.domain.usecase.preouting.GetEstimatedOutingCostUseCase
 import com.emm.mybest.domain.usecase.preouting.HasDecisionOnUseCase
+import com.emm.mybest.domain.usecase.preouting.ObserveContextInputsUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveInstallmentInputsUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveNearestInstallmentUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveNotSpentThisMonthUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveOutingMonthUseCase
-import com.emm.mybest.domain.usecase.preouting.ObservePreOutingSnapshotUseCase
-import com.emm.mybest.domain.usecase.preouting.ObservePurchaseGoalLeftUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveTonightUseCase
 import com.emm.mybest.domain.usecase.preouting.PlanOutingUseCase
 import com.emm.mybest.domain.usecase.preouting.PreOutingDecisionUseCases
-import com.emm.mybest.domain.usecase.preouting.PreOutingUseCases
 import com.emm.mybest.domain.usecase.preouting.RecordWonNightUseCase
 import com.emm.mybest.domain.usecase.relapse.ObserveRelapsesUseCase
 import com.emm.mybest.domain.usecase.relapse.ObserveReturnTimesUseCase
@@ -275,15 +273,13 @@ val appModule = module {
     factory { ObserveOutingMonthUseCase(get(), get(), get()) }
     factory { ObserveInstallmentInputsUseCase(get(), get()) }
     factory { ObserveNearestInstallmentUseCase(get(), get()) }
-    factory { ObservePurchaseGoalLeftUseCase(get()) }
-    factory { PreOutingUseCases(get(), get(), get(), get(), get()) }
-    factory { ObservePreOutingSnapshotUseCase(get()) }
+    factory { ObserveContextInputsUseCase(get(), get(), get()) }
     factory { HasDecisionOnUseCase(get()) }
     factory { PlanOutingUseCase(get(), get(), get()) }
     factory { RecordWonNightUseCase(get(), get(), get(), get()) }
     factory { ObserveTonightUseCase(get(), get()) }
     factory { PreOutingDecisionUseCases(get(), get(), get()) }
-    viewModel { PreOutingViewModel(get(), get(), get()) }
+    viewModel { PreOutingViewModel(get(), get()) }
 
     single<PhotoCaptureFiles> {
         PhotoCaptureFilesImpl(androidContext(), PhotoFileNames(Clock.System, TimeZone.currentSystemDefault()), get())

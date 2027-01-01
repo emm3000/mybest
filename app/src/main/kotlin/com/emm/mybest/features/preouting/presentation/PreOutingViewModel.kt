@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.core.flow.SUBSCRIPTION_TIMEOUT_MS
 import com.emm.mybest.core.flow.effectFlow
-import com.emm.mybest.domain.repository.PurchaseGoalRepository
-import com.emm.mybest.domain.usecase.preouting.ObservePreOutingSnapshotUseCase
+import com.emm.mybest.domain.models.Limits
+import com.emm.mybest.domain.models.Tonight
+import com.emm.mybest.domain.usecase.preouting.ObserveContextInputsUseCase
+import com.emm.mybest.domain.usecase.preouting.OfferedLimits
 import com.emm.mybest.domain.usecase.preouting.PlanOutingResult
 import com.emm.mybest.domain.usecase.preouting.PreOutingDecisionUseCases
 import com.emm.mybest.domain.usecase.preouting.RecordWonNightResult
@@ -17,53 +19,72 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 class PreOutingViewModel(
-    observeSnapshot: ObservePreOutingSnapshotUseCase,
-    purchaseGoalRepository: PurchaseGoalRepository,
+    observeContextInputs: ObserveContextInputsUseCase,
     private val decisions: PreOutingDecisionUseCases,
 ) : ViewModel() {
 
     private val _effect = effectFlow<PreOutingEffect>()
     val effect: SharedFlow<PreOutingEffect> = _effect.asSharedFlow()
 
-    private val form = MutableStateFlow(PreOutingForm())
-    private var confirmJob: Job? = null
-    private var stayInJob: Job? = null
+    private val whileSubscribed = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS)
+    private val tonight: StateFlow<Tonight?> = decisions.observeTonight().stateIn(viewModelScope, whileSubscribed, null)
+    private val chosenLimits = MutableStateFlow<ChosenLimits?>(null)
+    private var decisionJob: Job? = null
 
     val state: StateFlow<PreOutingState> = combine(
-        combine(observeSnapshot(), purchaseGoalRepository.observeGoal().map { it?.name }) { snapshot, goalName ->
-            snapshot.toState(goalName)
-        },
-        decisions.observeTonight(),
-        form,
-        PreOutingState::withDecision,
-    ).stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-        initialValue = PreOutingState(),
-    )
+        tonight.filterNotNull(),
+        observeContextInputs(),
+        chosenLimits,
+    ) { tonight, contextInputs, chosen ->
+        PreOutingState(tonight.toDecisionState(limits = chosen.limitsOn(tonight), contextInputs = contextInputs))
+    }.stateIn(viewModelScope, whileSubscribed, PreOutingState())
 
     fun onIntent(intent: PreOutingIntent) {
         when (intent) {
-            is PreOutingIntent.OnPromptClick -> _effect.tryEmit(intent.prompt.destination())
+            is PreOutingIntent.OnMoneyChange -> chooseLimits { it.copy(money = intent.money) }
+            is PreOutingIntent.OnDrinksStep -> chooseLimits { OfferedLimits.stepDrinks(it, intent.step) }
+            is PreOutingIntent.OnReturnTimeStep -> chooseLimits { OfferedLimits.stepReturnTime(it, intent.step) }
+            PreOutingIntent.OnGoalPromptClick -> _effect.tryEmit(PreOutingEffect.OpenPurchaseGoal)
+            PreOutingIntent.OnPutOnWristbandClick -> putOnWristband()
             PreOutingIntent.OnStayInClick -> stayIn()
-            PreOutingIntent.OnConfirmOutingClick -> confirmOuting()
-            else -> editForm(intent)
         }
     }
 
-    private fun editForm(intent: PreOutingIntent) {
-        form.update { it.reduce(intent) }
+    private fun chooseLimits(change: (Limits) -> Limits) {
+        val tonight = tonight.value ?: return
+        chosenLimits.value = ChosenLimits(tonight.appDay, change(chosenLimits.value.limitsOn(tonight)))
+    }
+
+    private fun putOnWristband() {
+        if (decisionJob?.isActive == true) return
+        val limits = tonight.value?.let { chosenLimits.value.limitsOn(it) } ?: return
+        decisionJob = viewModelScope.launch {
+            attempt { decisions.planOuting(limits) }
+                .onSuccess(::onPlanResult)
+                .onFailure { _effect.emit(PreOutingEffect.ActionFailed) }
+        }
+    }
+
+    private fun onPlanResult(result: PlanOutingResult) {
+        when (result) {
+            PlanOutingResult.Planned -> Unit
+            PlanOutingResult.DayAlreadyDecided -> _effect.tryEmit(PreOutingEffect.DayAlreadyDecided)
+            PlanOutingResult.NonPositiveMoney,
+            PlanOutingResult.NegativeDrinks,
+            PlanOutingResult.ReturnTimeInDaytime,
+            -> _effect.tryEmit(PreOutingEffect.ActionFailed)
+        }
     }
 
     private fun stayIn() {
-        if (stayInJob?.isActive == true) return
-        stayInJob = viewModelScope.launch {
+        if (decisionJob?.isActive == true) return
+        decisionJob = viewModelScope.launch {
             attempt { decisions.recordWonNight() }
                 .onSuccess(::onStayInResult)
                 .onFailure { _effect.emit(PreOutingEffect.ActionFailed) }
@@ -77,25 +98,9 @@ class PreOutingViewModel(
             RecordWonNightResult.DayAlreadyDecided -> _effect.tryEmit(PreOutingEffect.DayAlreadyDecided)
         }
     }
-
-    private fun confirmOuting() {
-        if (confirmJob?.isActive == true) return
-        val limits = form.value.takeIf { it.canConfirm }?.toLimits() ?: return
-        confirmJob = viewModelScope.launch {
-            attempt { decisions.planOuting(limits) }
-                .onSuccess(::onPlanResult)
-                .onFailure { _effect.emit(PreOutingEffect.ActionFailed) }
-        }
-    }
-
-    private fun onPlanResult(result: PlanOutingResult) {
-        when (result) {
-            PlanOutingResult.Planned -> form.value = PreOutingForm()
-            PlanOutingResult.DayAlreadyDecided -> _effect.tryEmit(PreOutingEffect.DayAlreadyDecided)
-            PlanOutingResult.NonPositiveMoney,
-            PlanOutingResult.NegativeDrinks,
-            PlanOutingResult.ReturnTimeInDaytime,
-            -> Unit
-        }
-    }
 }
+
+private data class ChosenLimits(val appDay: LocalDate, val limits: Limits)
+
+private fun ChosenLimits?.limitsOn(tonight: Tonight): Limits =
+    this?.takeIf { it.appDay == tonight.appDay }?.limits ?: tonight.startingLimits

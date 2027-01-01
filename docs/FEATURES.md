@@ -8,7 +8,7 @@ Each screen lives in `features/<name>/presentation/`, under `app/src/main/kotlin
 
 Onboarding shows until it is finished or skipped. After it there are four tabs: Diario, Resumen, Historia and Ajustes. Every other screen opens on top of a tab.
 
-A notification opens its own screen: pre-outing, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
+A notification opens its own screen: limits, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
 
 ## Onboarding (`onboarding`)
 
@@ -21,21 +21,23 @@ The Home tab picks what to show:
 | When | Shows |
 |---|---|
 | 05:00–12:00, with a check-in to answer | Check-in |
-| 18:00–05:00 on a Friday or Saturday app day, with nothing decided | Pre-outing |
+| 18:00–05:00 on a Friday or Saturday app day, with nothing decided | Limits screen |
 | 18:00–05:00 on a Sunday app day | Weekly summary |
 | Any other time | Daily checks |
 
 "Ver mis checks de hoy" leaves the picked screen for the daily checks.
 
-The daily checks view has the four checks, the week against the targets, shortcuts, the next installment, and the latest weight and photo. Shortcuts to the pre-outing and the weekly summary are always there; the one to the check-in only when an outing is pending. Gym, diet and English toggle with one tap. Alcohol is a NO/SÍ question where SÍ means the user drank.
+The daily checks view has the four checks, the week against the targets, shortcuts, the next installment, and the latest weight and photo. Shortcuts to the limits screen and the weekly summary are always there; the one to the check-in only when an outing is pending. Gym, diet and English toggle with one tap. Alcohol is a NO/SÍ question where SÍ means the user drank.
 
-## Pre-outing (`preouting`)
+## Limits screen (`preouting`)
 
-- Shows the estimated outing cost, its share of the nearest installment, what is left for the purchase goal, outings against the monthly limit with a warning before going over it, and the money spent on outings and not spent this month.
-- A missing number becomes a prompt that opens the screen where it is set.
-- "Salgo" opens the limits form. Confirming needs a money limit above zero, drinks, a return time between 18:00 and 04:59, and both checklist steps.
-- "Me quedo" appears only on Friday and Saturday app days. The won night keeps the estimate of that moment.
-- One decision per app day.
+- Asks "¿Hasta dónde hoy?" on the limits ticket: money, drinks and return time. They start from the last planned outing, each moved to the nearest value offered. With no planned outing, they start on the fixed values of `OfferedLimits.firstTime`.
+- Below the ticket, one context line for the money on the dial: the outing goes over the monthly limit, its share of the purchase goal, or its share of the nearest installment. With none of them, a prompt opens the purchase goal.
+- "Ponerme la pulsera" plans the outing with the limits on the ticket.
+- "Hoy me quedo en casa" appears only on Friday and Saturday app days. The won night keeps the estimated outing cost of that moment.
+- One decision per app day. Once it is made, the screen shows it: the money limit and the wristband, or the won night with its estimate.
+- Diario keeps showing the decision made on it until "Ver mis checks de hoy", a restart of the app or the next app day.
+- The color is the one of the next outing, or of the planned one.
 
 ## Check-in (`checkin`)
 
@@ -63,7 +65,7 @@ Tapping a day or a row opens the day detail, where a weight can be deleted and a
 ## Debts (`debts`)
 
 - Add, edit and delete debts. "MARCAR CUOTA PAGADA" books the installment due next and lowers the balance; the button comes back once that due date has passed.
-- A debt with no balance reads "SALDADA" and is skipped by Diario, the pre-outing and the reminder.
+- A debt with no balance reads "SALDADA" and is skipped by Diario, the limits screen and the reminder.
 
 ## Purchase goal (`goal`)
 

@@ -155,7 +155,7 @@ Data entered through the UI. For data over several days, repeat the action at ea
 |---|---|
 | S0 | `pm clear`, grant POST_NOTIFICATIONS, launch, "Omitir" |
 | S-A0 | S0. Ajustes: "COSTO TÍPICO DE UNA SALIDA" 100, "LÍMITE DE SALIDAS AL MES" 4, GYM 4, DIETA 5, INGLÉS 3, ALCOHOL 2. Deudas: "Banco", saldo 2000, cuota 400, día 15. Meta de compra: "Zapatillas", 450 |
-| S-A1 | S-A0. At K3, pre-outing "Salgo": 100, 3, 02:00, both checklist items, "Confirmar salida". Leaves a planned outing pending on Fri 6 Nov |
+| S-A1 | S-A0. At K3, set S/ 100, 3 and 2:00 on the limits screen, then "Ponerme la pulsera". Leaves a planned outing pending on Fri 6 Nov |
 | S-B0 | S0 |
 | S-C0 | S0. Ajustes: PESO OBJETIVO 75, GYM 4, DIETA 5, INGLÉS 3, ALCOHOL 2 |
 

@@ -83,4 +83,44 @@ class ObserveTonightUseCaseTest {
 
         assertEquals(NightDecision.StayedIn(WonNight(FRIDAY, null)), useCase().first().decision)
     }
+
+    @Test
+    fun `the next outing takes the highest outing id plus one`() = runTest {
+        val outings = listOf(planned(7, LocalDate(2026, 10, 2)), planned(3, LocalDate(2026, 10, 9)))
+
+        assertEquals(8L, useCase(FakeOutingRepository(outings)).invoke().first().nextOutingNumber)
+        assertEquals(1L, useCase(FakeOutingRepository()).invoke().first().nextOutingNumber)
+    }
+
+    @Test
+    fun `the limits start from the latest planned outing`() = runTest {
+        val unplanned = Outing(3, LocalDate(2026, 10, 16), OutingKind.UNPLANNED, limits = null, checkIn = null)
+        val outings = listOf(
+            planned(1, LocalDate(2026, 10, 2), LIMITS.copy(drinks = 9)),
+            planned(2, LocalDate(2026, 10, 9)),
+            unplanned,
+        )
+
+        assertEquals(LIMITS, useCase(FakeOutingRepository(outings)).invoke().first().startingLimits)
+    }
+
+    @Test
+    fun `each starting limit moves to the nearest value offered`() = runTest {
+        val stored = Limits(Money(84_50), drinks = 14, returnTime = LocalTime(4, 59))
+        val outings = listOf(planned(1, LocalDate(2026, 10, 2), stored))
+
+        val startingLimits = useCase(FakeOutingRepository(outings)).invoke().first().startingLimits
+
+        assertEquals(Limits(Money(80_00), drinks = 10, returnTime = LocalTime(4, 30)), startingLimits)
+    }
+
+    @Test
+    fun `without a planned outing the limits start at 120 soles, 3 drinks and 02_00`() = runTest {
+        val startingLimits = useCase(FakeOutingRepository()).invoke().first().startingLimits
+
+        assertEquals(Limits(Money(120_00), drinks = 3, returnTime = LocalTime(2, 0)), startingLimits)
+    }
+
+    private fun planned(id: Long, appDay: LocalDate, limits: Limits = LIMITS) =
+        Outing(id, appDay, OutingKind.PLANNED, limits, checkIn = null)
 }

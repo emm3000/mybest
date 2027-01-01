@@ -1,27 +1,5 @@
 package com.emm.mybest.features.preouting.presentation
 
 data class PreOutingState(
-    val isLoaded: Boolean = false,
-    val spentOnOutingsLabel: String = "",
-    val estimatedOutingCostLabel: String? = null,
-    val isEstimateAveraged: Boolean = false,
-    val debtName: String = "",
-    val paymentDay: Int = 0,
-    val nightPercent: Int? = null,
-    val isNightPercentCapped: Boolean = false,
-    val goalName: String? = null,
-    val goalLeftLabel: String? = null,
-    val outingsThisMonth: Int = 0,
-    val monthlyOutingLimit: Int? = null,
-    val isNextOutingOverLimit: Boolean = false,
-    val notSpentLabel: String = "",
-    val prompts: Set<PreOutingPrompt> = emptySet(),
-    val tonightLabel: String = "",
-    val canStayIn: Boolean = false,
-    val decision: PreOutingDecisionState = PreOutingDecisionState.Undecided,
-    val form: PreOutingForm = PreOutingForm(),
-    val moneyLimitLabel: String? = null,
-    val returnTimeLabel: String? = null,
-    val isReturnTimeOutOfRange: Boolean = false,
-    val canConfirmOuting: Boolean = false,
+    val decision: PreOutingDecisionState = PreOutingDecisionState.Loading,
 )

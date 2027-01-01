@@ -5,16 +5,20 @@ A personal Android app that helps one person break the weekend chain of going ou
 ## Weekend
 
 **Outing**:
-A night out, recorded either as planned (through the pre-outing screen) or as unplanned (reported at the next-day check-in).
+A night out, recorded either as planned (through the limits screen) or as unplanned (reported at the next-day check-in).
 _Avoid_: Party, night, event
 
 **Limits**:
 The three caps set before a planned outing: money, drinks and return time.
 _Avoid_: Budget, rules, caps
 
-**Pre-outing checklist**:
-The two steps confirmed before going out: credit cards off and out of the phone wallet, outing account loaded with the money limit.
-_Avoid_: Preparation
+**Limits ticket**:
+The visual object where the user sets the limits before putting on the wristband.
+_Avoid_: Form, card
+
+**Context line**:
+The one sentence under the limits ticket that says what the money on it means for the monthly outing limit, the purchase goal or the nearest installment.
+_Avoid_: Hint, tip, warning
 
 **Won night**:
 A Friday or Saturday evening where the user chose not to go out.

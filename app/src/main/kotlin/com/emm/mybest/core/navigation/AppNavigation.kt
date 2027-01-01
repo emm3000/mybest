@@ -139,8 +139,7 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         val viewModel: PreOutingViewModel = koinViewModel()
         PreOutingScreen(
             viewModel = viewModel,
-            callbacks = preOutingCallbacks(navigator),
-            onBack = { navigator.goBack() },
+            onOpenPurchaseGoal = { navigator.navigate(Screen.PurchaseGoal) },
             modifier = Modifier,
         )
     }
