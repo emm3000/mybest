@@ -29,7 +29,7 @@ class HomeVisibleDestinationTest {
     @Test
     fun `an older Home going away keeps what a newer Home published`() {
         holder.claim(oldHome)
-        holder.publish(oldHome, HomeDestination.DAILY_CHECKS)
+        holder.publish(oldHome, HomeDestination.PAST_OUTINGS)
         holder.claim(newHome)
         holder.publish(newHome, HomeDestination.CHECK_IN)
 
@@ -41,10 +41,10 @@ class HomeVisibleDestinationTest {
     @Test
     fun `a Home that lost ownership cannot publish again`() {
         holder.claim(oldHome)
-        holder.publish(oldHome, HomeDestination.DAILY_CHECKS)
+        holder.publish(oldHome, HomeDestination.PAST_OUTINGS)
         holder.claim(newHome)
 
-        holder.publish(oldHome, HomeDestination.PRE_OUTING)
+        holder.publish(oldHome, HomeDestination.WEEKLY_SUMMARY)
 
         assertNull(holder.destination.value)
         holder.publish(newHome, HomeDestination.CHECK_IN)
@@ -54,9 +54,9 @@ class HomeVisibleDestinationTest {
     @Test
     fun `waiting for a loaded Home returns its destination`() = runTest {
         holder.claim(newHome)
-        holder.publish(newHome, HomeDestination.PRE_OUTING)
+        holder.publish(newHome, HomeDestination.WEEKLY_SUMMARY)
 
-        assertEquals(HomeDestination.PRE_OUTING, holder.awaitLoaded())
+        assertEquals(HomeDestination.WEEKLY_SUMMARY, holder.awaitLoaded())
     }
 
     @Test

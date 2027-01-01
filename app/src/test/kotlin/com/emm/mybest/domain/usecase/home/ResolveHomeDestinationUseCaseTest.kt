@@ -49,23 +49,15 @@ class ResolveHomeDestinationUseCaseTest {
     private fun plannedOn(appDay: LocalDate) = Outing(1, appDay, OutingKind.PLANNED, LIMITS, checkIn = null)
 
     @Test
-    fun `friday from 18_00 opens the pre-outing`() = runTest {
-        assertEquals(HomeDestination.PRE_OUTING, destinationAt(FRIDAY, 18))
+    fun `friday and saturday evenings show the home, also after midnight`() = runTest {
+        val destinations = listOf(destinationAt(FRIDAY, 18), destinationAt(SATURDAY, 20), destinationAt(SATURDAY, 2))
+
+        assertEquals(List(3) { HomeDestination.PAST_OUTINGS }, destinations)
     }
 
     @Test
-    fun `saturday evening opens the pre-outing`() = runTest {
-        assertEquals(HomeDestination.PRE_OUTING, destinationAt(SATURDAY, 20))
-    }
-
-    @Test
-    fun `saturday at 02_00 is still friday evening`() = runTest {
-        assertEquals(HomeDestination.PRE_OUTING, destinationAt(SATURDAY, 2))
-    }
-
-    @Test
-    fun `friday before 18_00 shows the daily checks`() = runTest {
-        assertEquals(HomeDestination.DAILY_CHECKS, destinationAt(FRIDAY, 17))
+    fun `friday before 18_00 shows the home`() = runTest {
+        assertEquals(HomeDestination.PAST_OUTINGS, destinationAt(FRIDAY, 17))
     }
 
     @Test
@@ -114,14 +106,14 @@ class ResolveHomeDestinationUseCaseTest {
             destinationAt(SATURDAY, 9, repository),
         )
 
-        assertEquals(List(3) { HomeDestination.DAILY_CHECKS }, destinations)
+        assertEquals(List(3) { HomeDestination.PAST_OUTINGS }, destinations)
     }
 
     @Test
-    fun `a won night already recorded shows the daily checks`() = runTest {
+    fun `a won night already recorded shows the home`() = runTest {
         val repository = FakeOutingRepository(initialWonNights = listOf(WonNight(FRIDAY, Money(380_00))))
 
-        assertEquals(HomeDestination.DAILY_CHECKS, destinationAt(FRIDAY, 20, repository))
+        assertEquals(HomeDestination.PAST_OUTINGS, destinationAt(FRIDAY, 20, repository))
     }
 
     @Test
@@ -137,15 +129,15 @@ class ResolveHomeDestinationUseCaseTest {
     }
 
     @Test
-    fun `a weekday morning without a task shows the daily checks`() = runTest {
-        assertEquals(HomeDestination.DAILY_CHECKS, destinationAt(WEDNESDAY, 9))
+    fun `a weekday morning without a task shows the home`() = runTest {
+        assertEquals(HomeDestination.PAST_OUTINGS, destinationAt(WEDNESDAY, 9))
     }
 
     @Test
     fun `from noon a pending outing no longer opens the check-in`() = runTest {
         val repository = FakeOutingRepository(initialOutings = listOf(plannedOn(FRIDAY)))
 
-        assertEquals(HomeDestination.DAILY_CHECKS, destinationAt(SATURDAY, 12, repository))
+        assertEquals(HomeDestination.PAST_OUTINGS, destinationAt(SATURDAY, 12, repository))
     }
 
     @Test
@@ -159,12 +151,12 @@ class ResolveHomeDestinationUseCaseTest {
     }
 
     @Test
-    fun `sunday before 18_00 shows the daily checks`() = runTest {
-        assertEquals(HomeDestination.DAILY_CHECKS, destinationAt(SUNDAY, 15))
+    fun `sunday before 18_00 shows the home`() = runTest {
+        assertEquals(HomeDestination.PAST_OUTINGS, destinationAt(SUNDAY, 15))
     }
 
     @Test
-    fun `a weekday afternoon shows the daily checks`() = runTest {
-        assertEquals(HomeDestination.DAILY_CHECKS, destinationAt(WEDNESDAY, 15))
+    fun `a weekday afternoon shows the home`() = runTest {
+        assertEquals(HomeDestination.PAST_OUTINGS, destinationAt(WEDNESDAY, 15))
     }
 }

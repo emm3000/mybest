@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -41,10 +40,10 @@ class FirstLaunchTest {
     }
 
     @Test
-    fun a_first_launch_opens_on_Diario() {
+    fun a_first_launch_opens_on_the_home_or_on_what_it_routes_to() {
         launch(Intent.ACTION_MAIN).use {
             composeRule.waitUntilAtLeastOneExists(
-                hasContentDescription(context.getString(R.string.nav_home)),
+                hasText(context.getString(R.string.home_go_out)) or hasText(context.getString(R.string.home_go_home)),
                 SCREEN_TIMEOUT_MILLIS,
             )
         }

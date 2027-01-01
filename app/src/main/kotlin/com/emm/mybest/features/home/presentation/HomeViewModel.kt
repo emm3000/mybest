@@ -16,31 +16,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-
-private fun buildHomeState(inputs: HomeInputs, destination: HomeDestination): HomeState =
-    HomeState(
-        isLoading = false,
-        today = inputs.today,
-        dayOfWeek = inputs.today.dayOfWeek,
-        lastWeightKg = computeLastWeight(inputs.weights),
-        previousWeightKg = computePreviousWeight(inputs.weights),
-        photoCount = inputs.photos.size,
-        lastPhotoType = computeLastPhotoType(inputs.photos),
-        lastPhotoDaysAgo = computeLastPhotoDaysAgo(inputs.photos, inputs.today),
-        checkWeeks = inputs.checkWeeks,
-        destination = destination,
-        shortcuts = computeShortcuts(inputs.agenda.hasPendingCheckIn),
-        nextInstallment = computeNextInstallment(inputs.agenda.nextInstallment),
-        pastOutings = inputs.pastOutings,
-    )
 
 class HomeViewModel(
     private val useCases: HomeUseCases,
@@ -48,30 +30,23 @@ class HomeViewModel(
     private val homeVisibleDestination: HomeVisibleDestination,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(
-        HomeState(
-            isLoading = true,
-            today = appDayClock.today(),
-            dayOfWeek = appDayClock.today().dayOfWeek,
-        ),
-    )
+    private val _state = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = _state.asStateFlow()
 
     private val _effect = effectFlow<HomeEffect>()
     val effect: SharedFlow<HomeEffect> = _effect.asSharedFlow()
 
     private val resumes = MutableStateFlow(0)
-    private var routedDestination = HomeDestination.DAILY_CHECKS
+    private var routedDestination: HomeDestination? = null
     private var dismissedDestination: HomeDestination? = null
 
     init {
         homeVisibleDestination.claim(this)
         appDayClock.observeToday()
-            .flatMapLatest(::observeInputs)
-            .onEach { _state.value = buildHomeState(it, visibleDestination(it.agenda.destination)) }
+            .flatMapLatest(::observeHome)
+            .onEach { _state.value = it.copy(destination = it.destination?.let(::visibleDestination)) }
             .launchIn(viewModelScope)
-        state.filterNot { it.isLoading }
-            .map { it.destination }
+        state.mapNotNull { it.destination }
             .onEach { homeVisibleDestination.publish(this, it) }
             .launchIn(viewModelScope)
     }
@@ -83,7 +58,7 @@ class HomeViewModel(
     fun onIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.ToggleDailyCheck -> toggle(intent.type)
-            HomeIntent.ShowDailyChecks -> showDailyChecks()
+            HomeIntent.ShowHome -> showHome()
             HomeIntent.Resume -> {
                 appDayClock.noticeReturn()
                 resumes.update { it + 1 }
@@ -91,25 +66,19 @@ class HomeViewModel(
         }
     }
 
-    private fun showDailyChecks() {
+    private fun showHome() {
         dismissedDestination = routedDestination
-        _state.update { it.copy(destination = HomeDestination.DAILY_CHECKS) }
+        _state.update { it.copy(destination = HomeDestination.PAST_OUTINGS) }
     }
 
     private fun visibleDestination(routed: HomeDestination): HomeDestination {
-        routedDestination = routed
+        val isOutingStartedWhileOpen =
+            routed == HomeDestination.LIVE_OUTING && routedDestination !in setOf(null, routed)
         if (routed != dismissedDestination) dismissedDestination = null
-        return when {
-            dismissedDestination != null -> HomeDestination.DAILY_CHECKS
-            isStayInSettled(routed) -> HomeDestination.PRE_OUTING
-            else -> routed
-        }
+        if (isOutingStartedWhileOpen) dismissedDestination = routed
+        routedDestination = routed
+        return if (dismissedDestination == null) routed else HomeDestination.PAST_OUTINGS
     }
-
-    private fun isStayInSettled(routed: HomeDestination): Boolean =
-        routed == HomeDestination.DAILY_CHECKS &&
-            _state.value.destination == HomeDestination.PRE_OUTING &&
-            _state.value.today == appDayClock.today()
 
     private fun toggle(type: DailyCheckType) {
         val today = appDayClock.today()
@@ -119,20 +88,9 @@ class HomeViewModel(
         }
     }
 
-    private fun observeInputs(today: LocalDate): Flow<HomeInputs> = combine(
-        useCases.observeWeightProgress(),
-        useCases.observePhotos(),
-        useCases.observeCheckWeeks(today),
-        observeAgenda(),
-        useCases.pastOutings.observeWith(useCases.observeCheckWeeks(today)),
-    ) { weights, photos, checkWeeks, agenda, pastOutings ->
-        HomeInputs(today, weights, photos, checkWeeks, agenda, pastOutings)
-    }
-
-    private fun observeAgenda(): Flow<HomeAgenda> = combine(
+    private fun observeHome(today: LocalDate): Flow<HomeState> = combine(
         resumes.flatMapLatest { useCases.resolveDestination() },
-        useCases.observeHasPendingCheckIn(),
-        useCases.observeNextInstallment(),
-        ::HomeAgenda,
+        useCases.pastOutings.observeWith(useCases.observeCheckWeeks(today)),
+        ::HomeState,
     )
 }

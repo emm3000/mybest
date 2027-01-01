@@ -24,7 +24,6 @@ private val ACTION_PROMPTS: Map<String, LiveOutingPrompt> = mapOf(
 
 private val EMBEDDED_SCREENS: Map<HomeDestination, Screen> = mapOf(
     HomeDestination.LIVE_OUTING to Screen.PreOuting,
-    HomeDestination.PRE_OUTING to Screen.PreOuting,
     HomeDestination.CHECK_IN to Screen.CheckIn,
     HomeDestination.WEEKLY_SUMMARY to Screen.WeeklySummary,
 )

@@ -20,43 +20,45 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
 import com.emm.mybest.ui.components.atelier.Hairline
 import com.emm.mybest.ui.theme.AtelierWarm
 
+private val LINK_MIN_HEIGHT = 56.dp
+private val LINK_GUTTER = 28.dp
+
 @Composable
 internal fun HomeRoutedScreen(
-    onShowDailyChecks: () -> Unit,
-    bottomBar: @Composable () -> Unit,
+    onShowHome: () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = bottomBar,
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues)) {
             Box(modifier = Modifier.weight(1f)) { content() }
             Hairline()
-            ShowDailyChecksLink(onClick = onShowDailyChecks)
+            ShowHomeLink(onClick = onShowHome)
         }
     }
 }
 
 @Composable
-private fun ShowDailyChecksLink(onClick: () -> Unit) {
+private fun ShowHomeLink(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = HOME_ROW_HEIGHT_MIN)
+            .heightIn(min = LINK_MIN_HEIGHT)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = HOME_SECTION_PADDING_HORIZONTAL),
+            .padding(horizontal = LINK_GUTTER),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
-            text = stringResource(R.string.home_show_daily_checks),
+            text = stringResource(R.string.home_go_home),
             style = MaterialTheme.typography.bodyMedium,
             color = AtelierWarm,
         )

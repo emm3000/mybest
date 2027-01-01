@@ -78,7 +78,6 @@ import com.emm.mybest.domain.usecase.capture.CaptureNotificationUseCase
 import com.emm.mybest.domain.usecase.capture.ObserveCaptureOverviewUseCase
 import com.emm.mybest.domain.usecase.capture.ObserveCaptureSummaryUseCase
 import com.emm.mybest.domain.usecase.checkin.ObserveCheckInTaskUseCase
-import com.emm.mybest.domain.usecase.checkin.ObserveHasPendingCheckInUseCase
 import com.emm.mybest.domain.usecase.checkin.RecordNoOutingUseCase
 import com.emm.mybest.domain.usecase.checkin.RecordUnplannedOutingUseCase
 import com.emm.mybest.domain.usecase.checkin.SaveCheckInUseCase
@@ -126,7 +125,6 @@ import com.emm.mybest.domain.usecase.preouting.GetEstimatedOutingCostUseCase
 import com.emm.mybest.domain.usecase.preouting.HasDecisionOnUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveContextInputsUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveInstallmentInputsUseCase
-import com.emm.mybest.domain.usecase.preouting.ObserveNearestInstallmentUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveNotSpentThisMonthUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveOutingMonthUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveTonightUseCase
@@ -148,7 +146,6 @@ import com.emm.mybest.domain.usecase.summary.WeeklySummarySections
 import com.emm.mybest.domain.usecase.weight.DeleteWeightByDateUseCase
 import com.emm.mybest.domain.usecase.weight.GetNearestWeightOnDateUseCase
 import com.emm.mybest.domain.usecase.weight.ObserveWeighInTrendUseCase
-import com.emm.mybest.domain.usecase.weight.ObserveWeightProgressUseCase
 import com.emm.mybest.domain.usecase.weight.SaveWeightUseCase
 import com.emm.mybest.features.capture.presentation.NotificationCaptureUseCases
 import com.emm.mybest.features.capture.presentation.NotificationCaptureViewModel
@@ -282,9 +279,8 @@ val appModule = module {
     factory { ObserveCheckWeeksUseCase(get(), get(), get()) }
     factory { ObserveWeekProgressUseCase(get(), get()) }
     factory { ToggleDailyCheckUseCase(get(), get()) }
-    factory { ObserveHasPendingCheckInUseCase(get(), get()) }
     factory { PastOutingsUseCases(get(), get(), get(), get(), get()) }
-    factory { HomeUseCases(get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory { HomeUseCases(get(), get(), get(), get()) }
     factory { ResolveHomeDestinationUseCase(get(), get(), get()) }
     factory { ObservePastEveningsUseCase(get(), get()) }
 
@@ -295,7 +291,6 @@ val appModule = module {
 
     factory { SaveWeightUseCase(get()) }
     factory { DeleteWeightByDateUseCase(get()) }
-    factory { ObserveWeightProgressUseCase(get()) }
     factory { ObserveWeighInTrendUseCase(get(), get()) }
     factory { GetNearestWeightOnDateUseCase(get()) }
 
@@ -323,7 +318,6 @@ val appModule = module {
     factory { ObserveNotSpentThisMonthUseCase(get(), get()) }
     factory { ObserveOutingMonthUseCase(get(), get(), get()) }
     factory { ObserveInstallmentInputsUseCase(get(), get()) }
-    factory { ObserveNearestInstallmentUseCase(get(), get()) }
     factory { ObserveContextInputsUseCase(get(), get(), get()) }
     factory { HasDecisionOnUseCase(get()) }
     factory { PlanOutingUseCase(get(), get(), get()) }
