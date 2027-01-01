@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
 import com.emm.mybest.core.money.Money
+import com.emm.mybest.core.money.MoneyLimitScale
 import com.emm.mybest.core.money.formatPenWithoutZeroCents
 import com.emm.mybest.ui.components.wristband.FittedNumber
 import com.emm.mybest.ui.theme.WristbandInk
@@ -94,7 +95,7 @@ private fun Modifier.moneySemantics(label: String, dial: MoneyDial): Modifier = 
     stateDescription = dial.money.formatPenWithoutZeroCents()
     progressBarRangeInfo = ProgressBarRangeInfo(
         current = dial.money.inSoles(),
-        range = MoneyDial.LOWEST.inSoles()..MoneyDial.HIGHEST.inSoles(),
+        range = MoneyLimitScale.LOWEST.inSoles()..MoneyLimitScale.HIGHEST.inSoles(),
         steps = (MoneyDial.LAST_NOTCH - MoneyDial.FIRST_NOTCH).toInt() - 1,
     )
     setProgress { soles ->
