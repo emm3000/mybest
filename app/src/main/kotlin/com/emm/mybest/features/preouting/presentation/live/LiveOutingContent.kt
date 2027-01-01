@@ -35,8 +35,8 @@ internal fun LiveOutingContent(
 ) {
     val color = WristbandColor.ofOuting(outing.outingNumber)
     val cut = rememberWristbandCut(outing.isCutting) { onIntent(PreOutingIntent.OnWristbandCut) }
-    val onNotYet = { if (!cut.isFinished) onIntent(PreOutingIntent.OnCutDismiss) }
-    BackHandler(enabled = outing.isCutting, onBack = onNotYet)
+    val leaveCut = { intent: PreOutingIntent.CutIntent -> if (!cut.isFinished) onIntent(intent) }
+    BackHandler(enabled = outing.isCutting) { leaveCut(PreOutingIntent.OnCutDismiss) }
     Box(modifier.fillMaxSize().background(color.ground)) {
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
             val heightAboveWristband = heightAboveWristbandIn(maxHeight)
@@ -45,7 +45,7 @@ internal fun LiveOutingContent(
                 CutSwap(outing.isCutting, contentAlignment = Alignment.BottomCenter) { isCutting ->
                     if (isCutting) {
                         NotYetButton(
-                            onClick = onNotYet,
+                            onClick = { leaveCut(PreOutingIntent.OnNotYetClick) },
                             modifier = Modifier.padding(
                                 start = GROUND_GUTTER,
                                 end = GROUND_GUTTER,

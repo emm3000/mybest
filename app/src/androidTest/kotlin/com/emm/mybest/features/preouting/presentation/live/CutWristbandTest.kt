@@ -117,7 +117,7 @@ class CutWristbandTest {
         composeTestRule.waitForIdle()
         Espresso.pressBack()
 
-        assertSent(PreOutingIntent.OnCutDismiss, PreOutingIntent.OnCutDismiss)
+        assertSent(PreOutingIntent.OnNotYetClick, PreOutingIntent.OnCutDismiss)
     }
 
     @Test

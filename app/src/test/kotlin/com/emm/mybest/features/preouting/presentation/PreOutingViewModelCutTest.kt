@@ -129,16 +129,27 @@ class PreOutingViewModelCutTest {
 
         viewModel.onIntent(PreOutingIntent.OnArrivedClick)
         advanceTimeBy(500.milliseconds)
-        viewModel.onIntent(PreOutingIntent.OnCutDismiss)
+        viewModel.onIntent(PreOutingIntent.OnNotYetClick)
 
         assertTrue(liveOuting(viewModel).isCutting)
+    }
+
+    @Test
+    fun `Back right after the invitation opens leaves it`() = runTest {
+        val viewModel = openLiveOuting()
+
+        viewModel.onIntent(PreOutingIntent.OnArrivedClick)
+        advanceTimeBy(100.milliseconds)
+        viewModel.onIntent(PreOutingIntent.OnCutDismiss)
+
+        assertEquals(false, liveOuting(viewModel).isCutting)
     }
 
     @Test
     fun `a slow double tap on leaving does not open the invitation again`() = runTest {
         val viewModel = openInvitation()
 
-        viewModel.onIntent(PreOutingIntent.OnCutDismiss)
+        viewModel.onIntent(PreOutingIntent.OnNotYetClick)
         advanceTimeBy(500.milliseconds)
         viewModel.onIntent(PreOutingIntent.OnArrivedClick)
 
