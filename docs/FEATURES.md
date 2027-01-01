@@ -94,7 +94,7 @@ Exports and restores the database file from Ajustes. Photo files and the onboard
 
 An export never overwrites: the name it proposes carries the date and time, and a file that already has content is refused and stays as it was. If an export fails, the file it started is deleted, or the user is asked to delete it when the app cannot.
 
-After a restore the app relaunches itself. A backup from another schema version or an unreadable file is refused. If a restore fails after the database was closed, the data stays as it was and the app relaunches too.
+After a restore the app relaunches itself. A backup made since the v1 release is brought up to date and restored with all its rows. A backup made before it or by a newer app, and an unreadable file, are refused and the data stays as it was. If a restore fails after the database was closed, the data stays as it was and the app relaunches too.
 
 ## Reminders
 
