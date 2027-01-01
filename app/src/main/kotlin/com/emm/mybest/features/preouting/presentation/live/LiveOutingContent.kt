@@ -1,7 +1,6 @@
 package com.emm.mybest.features.preouting.presentation.live
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -36,6 +35,7 @@ private const val DAY_ALPHA = 0.72f
 private const val SPACE_ABOVE_MONEY = 1f
 private const val SPACE_BELOW_MONEY = 0.6f
 private const val SHARE_ABOVE_WRISTBAND = 1.12f / 2.12f
+private val ROOM_FOR_ADVICE_AND_CONTROLS = 262.dp
 
 @Composable
 internal fun LiveOutingContent(
@@ -46,12 +46,9 @@ internal fun LiveOutingContent(
     val color = WristbandColor.ofOuting(outing.outingNumber)
     Box(modifier.fillMaxSize().background(color.ground)) {
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
-            val heightAboveWristband = (maxHeight - WORN_WRISTBAND_HEIGHT).coerceAtLeast(0.dp) * SHARE_ABOVE_WRISTBAND
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                WhatIsLeft(outing, heightAboveWristband)
+            val heightAboveWristband = heightAboveWristbandIn(maxHeight)
+            Column {
+                WhatIsLeft(outing, heightAboveWristband, Modifier.weight(1f).verticalScroll(rememberScrollState()))
                 ExpenseControls(
                     drinkPriceLabel = outing.drinkPriceLabel,
                     lastExpense = outing.lastExpense,
@@ -67,6 +64,11 @@ internal fun LiveOutingContent(
             onDismiss = { onIntent(PreOutingIntent.OnAmountDismiss) },
         )
     }
+}
+
+private fun heightAboveWristbandIn(screenHeight: Dp): Dp {
+    val freeHeight = screenHeight - WORN_WRISTBAND_HEIGHT
+    return minOf(freeHeight * SHARE_ABOVE_WRISTBAND, freeHeight - ROOM_FOR_ADVICE_AND_CONTROLS).coerceAtLeast(0.dp)
 }
 
 @Composable
