@@ -56,6 +56,18 @@ class MoneyTest {
     }
 
     @Test
+    fun `an amount without cents prints only its soles`() {
+        assertEquals("S/ 120", Money(12_000).formatPenWithoutZeroCents())
+        assertEquals("S/ 2,000", Money(200_000).formatPenWithoutZeroCents())
+    }
+
+    @Test
+    fun `an amount with cents prints them with two decimals`() {
+        assertEquals("S/ 80.50", Money(8_050).formatPenWithoutZeroCents())
+        assertEquals("S/ 0.05", Money(5).formatPenWithoutZeroCents())
+    }
+
+    @Test
     fun parseOrNullReadsWholeSoles() {
         assertEquals(Money(12000), Money.parseOrNull("120"))
     }
