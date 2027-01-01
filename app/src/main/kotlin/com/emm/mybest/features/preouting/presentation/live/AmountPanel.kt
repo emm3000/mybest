@@ -64,18 +64,19 @@ internal fun AmountPanel(
     askedAmount: AskedAmount?,
     color: WristbandColor,
     onAmountClick: (Money) -> Unit,
-    onDismiss: () -> Unit,
+    onCloseClick: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val asked = updateTransition(askedAmount, label = "asked amount")
-    BackHandler(enabled = askedAmount != null, onBack = onDismiss)
+    BackHandler(enabled = askedAmount != null, onBack = onBack)
     Box(modifier.fillMaxSize()) {
         asked.AnimatedVisibility(
             visible = { it != null },
             enter = fadeIn(tween(SCRIM_FADE_MS)),
             exit = fadeOut(tween(SCRIM_FADE_MS)),
         ) {
-            Scrim(onDismiss)
+            Scrim(onCloseClick)
         }
         asked.AnimatedVisibility(
             visible = { it != null },
@@ -84,13 +85,13 @@ internal fun AmountPanel(
             exit = slideOutVertically(tween(CLOSE_MS)) { height -> height },
         ) {
             val shownAmount = asked.targetState ?: asked.currentState
-            if (shownAmount != null) AmountChoices(shownAmount, color, onAmountClick, onDismiss)
+            if (shownAmount != null) AmountChoices(shownAmount, color, onAmountClick, onCloseClick)
         }
     }
 }
 
 @Composable
-private fun Scrim(onDismiss: () -> Unit) {
+private fun Scrim(onCloseClick: () -> Unit) {
     Spacer(
         Modifier
             .fillMaxSize()
@@ -99,7 +100,7 @@ private fun Scrim(onDismiss: () -> Unit) {
                 interactionSource = null,
                 indication = null,
                 onClickLabel = stringResource(R.string.live_outing_amount_close),
-                onClick = onDismiss,
+                onClick = onCloseClick,
             ),
     )
 }
@@ -109,7 +110,7 @@ private fun AmountChoices(
     askedAmount: AskedAmount,
     color: WristbandColor,
     onAmountClick: (Money) -> Unit,
-    onDismiss: () -> Unit,
+    onCloseClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -147,7 +148,7 @@ private fun AmountChoices(
                 }
             }
         }
-        QuietButton(stringResource(R.string.live_outing_amount_close), WristbandInk, onDismiss)
+        QuietButton(stringResource(R.string.live_outing_amount_close), WristbandInk, onCloseClick)
     }
 }
 

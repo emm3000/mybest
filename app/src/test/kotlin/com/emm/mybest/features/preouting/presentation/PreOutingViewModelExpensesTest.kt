@@ -148,7 +148,8 @@ class PreOutingViewModelExpensesTest {
     fun `a slow double tap on close neither logs nor undoes nor opens a panel`() = runTest {
         val viewModel = openLiveOuting(DRINK_AT_25)
         send(viewModel, PreOutingIntent.OnOtherExpenseClick)
-        viewModel.onIntent(PreOutingIntent.OnAmountDismiss)
+        advanceTimeBy(1.seconds)
+        viewModel.onIntent(PreOutingIntent.OnAmountCloseClick)
         advanceTimeBy(500.milliseconds)
 
         TAPS_BELOW_THE_PANEL.forEach(viewModel::onIntent)
@@ -168,6 +169,39 @@ class PreOutingViewModelExpensesTest {
         send(viewModel, PreOutingIntent.OnUndoClick)
 
         assertEquals(emptyList<Pair<Money, Boolean>>(), logged)
+    }
+
+    @Test
+    fun `a close tapped right after the panel opens is ignored`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+
+        viewModel.onIntent(PreOutingIntent.OnOtherExpenseClick)
+        advanceTimeBy(500.milliseconds)
+        viewModel.onIntent(PreOutingIntent.OnAmountCloseClick)
+
+        assertEquals(AskedAmount.OTHER_EXPENSE, liveOuting(viewModel).askedAmount)
+    }
+
+    @Test
+    fun `a moment after the panel opens close shuts it`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+
+        send(viewModel, PreOutingIntent.OnOtherExpenseClick)
+        advanceTimeBy(1.seconds)
+        send(viewModel, PreOutingIntent.OnAmountCloseClick)
+
+        assertNull(liveOuting(viewModel).askedAmount)
+        assertEquals(listOf(DRINK_AT_25), logged)
+    }
+
+    @Test
+    fun `Back right after the panel opens shuts it`() = runTest {
+        val viewModel = openLiveOuting(DRINK_AT_25)
+
+        send(viewModel, PreOutingIntent.OnOtherExpenseClick)
+        send(viewModel, PreOutingIntent.OnAmountDismiss)
+
+        assertNull(liveOuting(viewModel).askedAmount)
     }
 
     @Test

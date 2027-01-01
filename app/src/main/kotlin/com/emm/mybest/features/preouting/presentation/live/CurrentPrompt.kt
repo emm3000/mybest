@@ -31,9 +31,12 @@ class CurrentPrompt(private val timeSource: TimeSource = TimeSource.Monotonic) {
         closedAt = timeSource.markNow()
     }
 
-    fun isOpenFor(outingId: Long): Boolean = prompted.value?.outingId == outingId
+    fun closeUnlessJustOpened() {
+        if (openedAt.isWithinADoubleTap()) return
+        close()
+    }
 
-    fun hasJustOpened(): Boolean = openedAt.isWithinADoubleTap()
+    fun isOpenFor(outingId: Long): Boolean = prompted.value?.outingId == outingId
 
     fun hasJustClosed(): Boolean = closedAt.isWithinADoubleTap()
 

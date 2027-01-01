@@ -62,7 +62,8 @@ internal fun LiveOutingContent(
             askedAmount = outing.askedAmount,
             color = color,
             onAmountClick = { onIntent(PreOutingIntent.OnAmountClick(it)) },
-            onDismiss = { onIntent(PreOutingIntent.OnAmountDismiss) },
+            onCloseClick = { onIntent(PreOutingIntent.OnAmountCloseClick) },
+            onBack = { onIntent(PreOutingIntent.OnAmountDismiss) },
         )
         Flood(color.fill, share = { cut.flood })
     }
