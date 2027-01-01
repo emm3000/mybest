@@ -298,6 +298,17 @@
     <string name="live_outing_other_expense_title">¿Cuánto gastaste?</string>
     <string name="live_outing_amount_close">Cerrar</string>
     <string name="live_outing_arrived">Ya llegué a casa</string>
+    <string name="live_notification_channel_name">Tu noche</string>
+    <string name="live_notification_channel_description">Lo que te queda durante la salida, con botones para anotar sin abrir la app</string>
+    <string name="live_notification_left">Te quedan %1$s</string>
+    <string name="live_notification_over">Te pasaste %1$s</string>
+    <plurals name="live_notification_drinks">
+        <item quantity="one">%1$d trago. Tu hora de volver: %2$s.</item>
+        <item quantity="other">%1$d tragos. Tu hora de volver: %2$s.</item>
+    </plurals>
+    <string name="live_notification_no_drinks">Sin tragos. Tu hora de volver: %1$s.</string>
+    <string name="live_notification_drink_failed">No se anotó el trago. Intenta de nuevo.</string>
+    <string name="live_notification_arrived">Ya llegué</string>
     <string name="cut_title">Corta tu pulsera</string>
     <string name="cut_body">Desliza hacia abajo sobre la línea.</string>
     <string name="cut_action">Cortar</string>

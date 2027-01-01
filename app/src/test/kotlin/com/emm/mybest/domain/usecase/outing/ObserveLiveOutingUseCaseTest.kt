@@ -35,7 +35,7 @@ class ObserveLiveOutingUseCaseTest {
 
     @Test
     fun `emits the live outing with its expenses in the order logged`() = runTest {
-        assertEquals(LiveOuting(id = 7, LIMITS, listOf(TAXI, DRINK)), useCase(logged = listOf(TAXI, DRINK))().first())
+        assertEquals(LiveOuting(id = 7, FRIDAY, LIMITS, listOf(TAXI, DRINK)), liveOutingWith(TAXI, DRINK))
     }
 
     @Test
@@ -50,7 +50,7 @@ class ObserveLiveOutingUseCaseTest {
 
         val emitted = observeLiveOuting().take(2).toList()
 
-        assertEquals(listOf(LiveOuting(id = 7, LIMITS, emptyList()), null), emitted)
+        assertEquals(listOf(LiveOuting(id = 7, FRIDAY, LIMITS, emptyList()), null), emitted)
     }
 
     @Test

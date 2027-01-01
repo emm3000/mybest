@@ -90,9 +90,9 @@ Each reminder is unique periodic work named `pre_outing_reminder_friday`, `pre_o
 | W1 | Set the clock a few minutes early and relaunch. In Ajustes pick a different time 2–3 min ahead. Keep the screen on and wait up to 15 min | Unconfirmed. Slow |
 | W2 | Schedule the reminder and move the clock past it without a force-stop. Find the job with `adb -s $S shell dumpsys jobscheduler $PKG` (`androidx.work.systemjobscheduler:u0a<uid>/<jobId>`), then `adb -s $S shell cmd jobscheduler run -f -n androidx.work.systemjobscheduler $PKG <jobId>`. Without `-n` it answers "Could not find job" | Proven. Use this one |
 | W3 | List queued work: `adb -s $S shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p $PKG`, then `adb -s $S logcat -d -s WM-DiagnosticsWrkr`. Tags read `reminder-time:<HH:MM>@<zone>` | Proven |
-| W4 | Open the screen a notification opens: `adb -s $S shell am start -n $PKG/.MainActivity -a com.emm.mybest.<ACTION>` with `ACTION_PRE_OUTING`, `ACTION_CHECK_IN`, `ACTION_DEBTS`, `ACTION_ADD_WEIGHT`, `ACTION_ADD_PHOTO` or `ACTION_WEEKLY_SUMMARY` | Proven. Tests the routing, not the worker |
+| W4 | Open the screen a notification opens: `adb -s $S shell am start -n $PKG/.MainActivity -a com.emm.mybest.<ACTION>` with `ACTION_PRE_OUTING`, `ACTION_CHECK_IN`, `ACTION_DEBTS`, `ACTION_ADD_WEIGHT`, `ACTION_ADD_PHOTO` or `ACTION_WEEKLY_SUMMARY`. During a live outing, also `ACTION_DRINK_PRICE`, `ACTION_OTHER_EXPENSE` and `ACTION_CUT_WRISTBAND` | Proven. Tests the routing, not the worker |
 
-See what was posted with `adb -s $S shell dumpsys notification --noredact` (look for `pkg=com.emm.mybest`). Open the shade with `adb -s $S shell cmd statusbar expand-notifications`. Channels: `weight_reminder`, `pre_outing_reminder`, `check_in_reminder`, `photo_reminder`, `debt_reminder`.
+See what was posted with `adb -s $S shell dumpsys notification --noredact` (look for `pkg=com.emm.mybest`). Open the shade with `adb -s $S shell cmd statusbar expand-notifications`. Channels: `weight_reminder`, `pre_outing_reminder`, `check_in_reminder`, `photo_reminder`, `debt_reminder`, `live_outing`.
 
 Revoke the permission with `adb -s $S shell pm revoke $PKG android.permission.POST_NOTIFICATIONS`.
 

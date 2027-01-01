@@ -12,7 +12,7 @@ Paths are relative to `app/src/main/kotlin/com/emm/mybest/`.
 |---|---|
 | `features/<name>/presentation/` | One folder per screen or tab: composables, ViewModel, `State`, `Intent`, `Effect`, and the mapping from domain models to state |
 | `domain/models/` | Plain Kotlin models with their own small rules (`Debt`, `Outing`, `Setup`) |
-| `domain/outing/` | The live outing with its expenses, how it is found, and the contract that stores them |
+| `domain/outing/` | The live outing with its expenses, how it is found, and the contracts that store them and show its notification |
 | `domain/usecase/<name>/` | One class per rule or action. Setup and backup use cases sit directly in `domain/usecase/` |
 | `domain/repository/` | The contracts that `data/` implements |
 | `data/` | Repository implementations, the Room database, backup, WorkManager reminders and the notification listener |
@@ -35,7 +35,9 @@ Navigation 3, in `core/navigation/`. `Screen` lists every destination and `AppNa
 
 Each back stack entry has its own saved state and ViewModel store, so a ViewModel lives as long as its entry.
 
-A notification or launcher shortcut starts `MainActivity` with an action from `NavigationActions.kt`. `LaunchActionRule` picks the screen and makes sure an action runs once.
+A notification or launcher shortcut starts `MainActivity` with an action from `NavigationActions.kt`. `LaunchActionRule` picks the screen and makes sure an action runs once. It also picks the panel or the cut that an action of the live notification opens.
+
+An effect is lost when its screen is gone. Two one-shot events cross that gap as a `PendingRequest`, which waits until the screen in front serves it: the result after a cut, which the root of the app opens because the saved check-in takes the live outing off Diario, and the prompt of a launch action, which the live outing opens once it is on screen.
 
 ## Time
 
@@ -47,6 +49,7 @@ Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr
 |---|---|
 | All records | Room database `my_best_db`, tables below |
 | Photos | JPEG files in the app's `files/photos/`; `progress_photo` keeps the address of each file |
+| The outing whose notification was dismissed | Preferences file of `NotificationDismissalsImpl`. It is not a record of the user, so it is not in the database or its backup |
 
 | Table | Holds |
 |---|---|
@@ -72,6 +75,14 @@ Version 10 is the v1 schema. Only older databases are recreated; every later cha
 1. `MyBestApp` starts `SyncRemindersUseCase`, which watches the reminder times in the setup.
 2. When a time changes it calls a scheduler: the contract is in `domain/reminder/`, the WorkManager version in `data/reminder/`.
 3. When the work runs, the worker posts the notification. The check-in, debt and photo reminders first ask a use case in `domain/usecase/reminder/` whether they still apply.
+
+## Live notification
+
+- `MyBestApp` starts `SyncLiveNotificationUseCase`, which follows the live outing while the process is alive. `UpdateLiveNotificationUseCase` is the only one that shows or removes the notification: it reads the stored outing each time and runs one update at a time, so an old amount never covers a newer one. It also remembers the outing on which a drink failed, because the process that the tap starts updates the same outing right after and would cover the failure.
+- The drink action and the dismissal are broadcasts to `LiveNotificationReceiver`, so they work with the process dead. It holds the broadcast with `goAsync` until the write and the new notification are done. The actions that open the app are activity intents, because Android does not let a receiver start an activity.
+- At 05:00 the system removes the notification by itself, through `setTimeoutAfter`: no alarm and no process are needed. That removal also sends the dismissal, so the dismissal names the app day of its own outing.
+- A reboot and an app update remove every notification. The same receiver hears both and runs the update, so the live one returns unless it was dismissed.
+- A drink from the notification does not pass through the screen. `LogOutingExpenseUseCase` and `CutWristbandUseCase` each run in one `OutingTransaction`, so a drink is either counted by the cut or refused.
 
 ## Notification capture
 

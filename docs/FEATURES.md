@@ -8,7 +8,7 @@ Each screen lives in `features/<name>/presentation/`, under `app/src/main/kotlin
 
 The app opens on Diario, with nothing to set first. There are four tabs: Diario, Resumen, Historia and Ajustes. Every other screen opens on top of a tab.
 
-A notification opens its own screen: limits, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
+A notification opens its own screen: limits, live outing, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
 
 ## Diario (`home`)
 
@@ -52,6 +52,19 @@ The daily checks view has the four checks, the week against the targets, shortcu
 - The cut saves the check-in and opens the result. The spend is the sum of the logged expenses, the drinks are counted, and the return time is that moment. There is no mood. With nothing logged, it saves no spend and no drinks.
 - A cut in the daytime saves no return time, because no return limit falls there.
 - If 05:00 passes before the cut, nothing is saved and the check-in asks about the outing.
+
+## Live notification
+
+Shown during a live outing, on the lock screen and in the shade, without sound. Its code is in `data/outing/notification/`, not in a screen.
+
+- The title is the money left ("Te quedan") or over ("Te pasaste"). Below it, the drinks left and the return time, a bar with the share of the limit already spent, and a clock that counts down to the return time. Its color is the one of the wristband.
+- "Trago" logs a drink at the price of the last one, without opening the app or unlocking the phone. Each quick tap counts. Before the first drink there is no price, so it opens the price panel.
+- When a drink cannot be saved, the line of the drinks left says that it was not logged and to try again. It stays until the outing changes or the app starts again, and it does not bring back a dismissed notification.
+- "Otro gasto" opens its panel in the app and "Ya llegué" opens the cut. A tap on the rest opens the live outing. With the phone locked, these ask to unlock it first.
+- From Android 16 it asks to be a Live Update, with the money left in the status bar. On older versions it is a normal notification with a progress bar.
+- It goes away at the cut and at 05:00. After a reboot or an app update it comes back by itself.
+- Once dismissed, it is not shown again for that outing. Before Android 14 the system does not let the user dismiss it.
+- Without the notification permission it is not shown, and logging in the app works the same.
 
 ## Check-in (`checkin`)
 

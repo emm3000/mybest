@@ -7,10 +7,12 @@ import androidx.annotation.StringRes
 import com.emm.mybest.core.coroutines.APP_SCOPE_NAME
 import com.emm.mybest.core.notification.CHECK_IN_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.DEBT_REMINDER_CHANNEL_ID
+import com.emm.mybest.core.notification.LIVE_OUTING_CHANNEL_ID
 import com.emm.mybest.core.notification.PHOTO_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.PRE_OUTING_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.WEIGHT_REMINDER_CHANNEL_ID
 import com.emm.mybest.di.appModule
+import com.emm.mybest.domain.usecase.outing.SyncLiveNotificationUseCase
 import com.emm.mybest.domain.usecase.reminder.SyncRemindersUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -52,6 +54,11 @@ private val CHANNEL_SPECS = listOf(
         R.string.debt_reminder_channel_name,
         R.string.debt_reminder_channel_description,
     ),
+    ChannelSpec(
+        LIVE_OUTING_CHANNEL_ID,
+        R.string.live_notification_channel_name,
+        R.string.live_notification_channel_description,
+    ),
 )
 
 class MyBestApp : Application() {
@@ -63,7 +70,7 @@ class MyBestApp : Application() {
             modules(appModule)
         }
         ensureNotificationChannels()
-        startReminderSync()
+        startSyncs()
     }
 
     private fun ensureNotificationChannels() {
@@ -76,7 +83,9 @@ class MyBestApp : Application() {
             description = getString(spec.descriptionRes)
         }
 
-    private fun startReminderSync() {
-        get<CoroutineScope>(named(APP_SCOPE_NAME)).launch { get<SyncRemindersUseCase>()() }
+    private fun startSyncs() {
+        val appScope = get<CoroutineScope>(named(APP_SCOPE_NAME))
+        appScope.launch { get<SyncRemindersUseCase>()() }
+        appScope.launch { get<SyncLiveNotificationUseCase>()() }
     }
 }

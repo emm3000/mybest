@@ -3,6 +3,7 @@ package com.emm.mybest.di
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.compose.ui.graphics.toArgb
 import androidx.room.Room
 import androidx.work.WorkManager
 import com.emm.mybest.core.coroutines.APP_SCOPE_NAME
@@ -28,6 +29,8 @@ import com.emm.mybest.data.media.PhotoCaptureFilesImpl
 import com.emm.mybest.data.media.PhotoFileNames
 import com.emm.mybest.data.outing.OutingExpenseRepositoryImpl
 import com.emm.mybest.data.outing.OutingTransactionImpl
+import com.emm.mybest.data.outing.notification.LiveOutingNotifierImpl
+import com.emm.mybest.data.outing.notification.NotificationDismissalsImpl
 import com.emm.mybest.data.reminder.CheckInReminderSchedulerImpl
 import com.emm.mybest.data.reminder.DebtReminderSchedulerImpl
 import com.emm.mybest.data.reminder.PreOutingReminderSchedulerImpl
@@ -35,6 +38,8 @@ import com.emm.mybest.data.reminder.ReminderNotifier
 import com.emm.mybest.data.reminder.WeightReminderSchedulerImpl
 import com.emm.mybest.data.withAppMigrations
 import com.emm.mybest.domain.media.PhotoCaptureFiles
+import com.emm.mybest.domain.outing.LiveOutingNotifier
+import com.emm.mybest.domain.outing.NotificationDismissals
 import com.emm.mybest.domain.outing.OutingExpenseRepository
 import com.emm.mybest.domain.outing.OutingTransaction
 import com.emm.mybest.domain.reminder.CheckInReminderScheduler
@@ -93,11 +98,15 @@ import com.emm.mybest.domain.usecase.note.AddNoteUseCase
 import com.emm.mybest.domain.usecase.note.DeleteNoteUseCase
 import com.emm.mybest.domain.usecase.note.UpdateNoteUseCase
 import com.emm.mybest.domain.usecase.outing.CutWristbandUseCase
+import com.emm.mybest.domain.usecase.outing.DismissLiveNotificationUseCase
+import com.emm.mybest.domain.usecase.outing.LogDrinkFromNotificationUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveMinutesToReturnUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveOutingResultUseCase
+import com.emm.mybest.domain.usecase.outing.SyncLiveNotificationUseCase
 import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
+import com.emm.mybest.domain.usecase.outing.UpdateLiveNotificationUseCase
 import com.emm.mybest.domain.usecase.photo.DeletePhotoUseCase
 import com.emm.mybest.domain.usecase.photo.GetPhotosOverviewUseCase
 import com.emm.mybest.domain.usecase.photo.ObservePhotosUseCase
@@ -162,6 +171,7 @@ import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
 import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
 import com.emm.mybest.features.summary.presentation.SummaryViewModel
 import com.emm.mybest.features.weight.presentation.AddWeightViewModel
+import com.emm.mybest.ui.theme.WristbandColor
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -215,6 +225,14 @@ val appModule = module {
     factory { CutWristbandUseCase(get(), get(), get(), get()) }
     factory { ObserveLiveOutingUseCase(get(), get(), get()) }
     factory { ObserveMinutesToReturnUseCase(get()) }
+    single<NotificationDismissals> { NotificationDismissalsImpl(androidContext(), get()) }
+    single<LiveOutingNotifier> {
+        LiveOutingNotifierImpl(androidContext(), get()) { WristbandColor.ofOuting(it).fill.toArgb() }
+    }
+    single { UpdateLiveNotificationUseCase(get(), get(), get()) }
+    factory { SyncLiveNotificationUseCase(get(), get()) }
+    factory { LogDrinkFromNotificationUseCase(get(), get(), get()) }
+    factory { DismissLiveNotificationUseCase(get(), get()) }
     single { OutingResultRequest() }
     single { LiveOutingPromptRequest() }
     factory { LiveOutingLog(get(), get(), get(), get(), CutAndRequestResult(get(), get()), CurrentPrompt()) }
