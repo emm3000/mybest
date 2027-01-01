@@ -116,6 +116,11 @@ class DateTimeUtilsTest {
     }
 
     @Test
+    fun `a spoken date joins the day and the month`() {
+        assertEquals("Viernes 6 de noviembre", LocalDate(2026, 11, 6).formatEsSpokenDate())
+    }
+
+    @Test
     fun `formatEsWeekdayDayMonth keeps the accent when uppercased`() {
         assertEquals("SÁBADO 7 NOVIEMBRE", LocalDate(2026, 11, 7).formatEsWeekdayDayMonth().uppercase())
     }

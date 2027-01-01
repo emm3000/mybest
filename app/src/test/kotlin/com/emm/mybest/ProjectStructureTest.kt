@@ -21,7 +21,7 @@ class ProjectStructureTest {
         "core/navigation" to 20,
         "data/entities" to 26,
         "domain/models" to 53,
-        "features/checkin/presentation" to 17,
+        "features/checkin/presentation" to 16,
         "features/goal/presentation" to 20,
         "features/history/presentation" to 17,
         "features/home/presentation" to 30,

@@ -15,10 +15,18 @@ import com.emm.mybest.domain.usecase.checkin.ObserveCheckInTaskUseCase
 import com.emm.mybest.domain.usecase.checkin.RecordNoOutingUseCase
 import com.emm.mybest.domain.usecase.checkin.RecordUnplannedOutingUseCase
 import com.emm.mybest.domain.usecase.checkin.SaveCheckInUseCase
+import com.emm.mybest.domain.usecase.outing.ObserveOutingResultUseCase
+import com.emm.mybest.domain.usecase.relapse.ObserveRelapsesUseCase
+import com.emm.mybest.domain.usecase.relapse.ObserveReturnTimesUseCase
+import com.emm.mybest.features.checkin.presentation.result.LimitMark
+import com.emm.mybest.features.checkin.presentation.result.RecordedValue
+import com.emm.mybest.features.checkin.presentation.result.ResultHeadline
+import com.emm.mybest.testing.FakeDailyCheckRepository
+import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
+import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
-import com.emm.mybest.ui.components.LimitOutcomeState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
@@ -78,6 +86,15 @@ class CheckInViewModelTest {
                 saveCheckIn = SaveCheckInUseCase(repository),
                 recordUnplannedOuting = RecordUnplannedOutingUseCase(repository),
                 recordNoOuting = RecordNoOutingUseCase(repository),
+                observeResult = ObserveOutingResultUseCase(
+                    FakeOutingExpenseRepository(),
+                    ObserveReturnTimesUseCase(
+                        ObserveRelapsesUseCase(repository, FakeSetupRepository()),
+                        FakeDailyCheckRepository(),
+                        clock,
+                    ),
+                    clock,
+                ),
             ),
         )
     }
@@ -109,6 +126,7 @@ class CheckInViewModelTest {
     private fun TestScope.observeFromStart(viewModel: CheckInViewModel): List<CheckInState> {
         val seen = mutableListOf<CheckInState>()
         backgroundScope.launch { viewModel.state.collect(seen::add) }
+        runCurrent()
         advanceUntilIdle()
         return seen
     }
@@ -157,21 +175,21 @@ class CheckInViewModelTest {
     }
 
     @Test
-    fun `saving shows how far each limit was exceeded`() = runTest {
+    fun `saving shows the result of the outing`() = runTest {
         val repository = FakeOutingRepository(initialOutings = listOf(PLANNED))
         val viewModel = viewModel(repository)
         stateOf(viewModel)
 
         val state = act(viewModel, *answerPlanned, CheckInIntent.OnSaveClick)
 
-        assertEquals(CheckInStep.RESULT, state.step)
+        assertEquals(ResultHeadline.Over("S/ 60", daysToReturn = null), state.result?.headline)
         assertEquals(
             listOf(
-                LimitOutcomeState.MoneyExceeded("S/ 60.00"),
-                LimitOutcomeState.DrinksExceeded(1),
-                LimitOutcomeState.Kept(LimitKind.RETURN_TIME),
+                LimitMark(LimitKind.MONEY, "S/ 200", RecordedValue("S/ 260", isKept = false)),
+                LimitMark(LimitKind.DRINKS, "4", RecordedValue("5", isKept = false)),
+                LimitMark(LimitKind.RETURN_TIME, "2:00", RecordedValue("1:40", isKept = true)),
             ),
-            state.outcomes,
+            state.result?.marks,
         )
         assertEquals(
             CheckIn(Money(260_00), 5, LocalTime(1, 40), mood = 2),
@@ -207,11 +225,11 @@ class CheckInViewModelTest {
 
         assertEquals(
             listOf(
-                LimitOutcomeState.Kept(LimitKind.MONEY),
-                LimitOutcomeState.Kept(LimitKind.DRINKS),
-                LimitOutcomeState.ReturnTimeExceeded(390),
+                LimitMark(LimitKind.MONEY, "S/ 200", RecordedValue("S/ 150", isKept = true)),
+                LimitMark(LimitKind.DRINKS, "4", RecordedValue("4", isKept = true)),
+                LimitMark(LimitKind.RETURN_TIME, "2:00", RecordedValue("8:30", isKept = false)),
             ),
-            state.outcomes,
+            state.result?.marks,
         )
     }
 
@@ -239,7 +257,7 @@ class CheckInViewModelTest {
         repository.recordUnplanned(THURSDAY)
         val seen = observeFromStart(viewModel)
 
-        assertTrue(seen.none { it.step == CheckInStep.RESULT })
+        assertTrue(seen.none { it.result != null })
         assertEquals(CheckInStep.FORM, seen.last().step)
         assertEquals("JUE · 22 OCT", seen.last().dayLabel)
     }
@@ -268,8 +286,7 @@ class CheckInViewModelTest {
             assertEquals(CheckInEffect.Close, awaitItem())
             assertEquals(result, closing)
         }
-        assertEquals(CheckInStep.RESULT, result.step)
-        assertEquals("JUE · 22 OCT", result.dayLabel)
+        assertEquals("Jueves 22 de octubre", result.result?.dayLabel)
     }
 
     @Test
@@ -282,7 +299,7 @@ class CheckInViewModelTest {
 
         val seen = observeFromStart(viewModel)
 
-        assertTrue(seen.none { it.step == CheckInStep.RESULT })
+        assertTrue(seen.none { it.result != null })
         assertEquals("VIE · 23 OCT", seen.last().dayLabel)
     }
 
@@ -394,6 +411,6 @@ class CheckInViewModelTest {
         val saved = act(viewModel, CheckInIntent.OnSaveClick)
 
         assertTrue(state.canSave)
-        assertEquals(CheckInStep.RESULT, saved.step)
+        assertEquals(ResultHeadline.Unplanned("S/ 90"), saved.result?.headline)
     }
 }

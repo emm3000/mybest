@@ -4,18 +4,17 @@ import com.emm.mybest.core.datetime.MONTH_ABBR_ES
 import com.emm.mybest.core.datetime.formatHhMm
 import com.emm.mybest.core.datetime.shortEs
 import com.emm.mybest.core.money.formatPen
-import com.emm.mybest.domain.models.LimitResult
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.Outing
+import com.emm.mybest.domain.outing.OutingResult
 import com.emm.mybest.domain.usecase.checkin.CheckInTask
-import com.emm.mybest.ui.components.toOutcome
+import com.emm.mybest.features.checkin.presentation.result.toState
 import kotlinx.datetime.LocalDate
 
-internal fun toCheckInState(task: CheckInTask?, form: CheckInForm, saved: Outing?): CheckInState = when {
-    saved != null -> saved.toResultState()
-    task == null -> CheckInState()
-    else -> task.toState(form)
-}
+internal fun toCheckInState(task: CheckInTask?, form: CheckInForm): CheckInState =
+    task?.toState(form) ?: CheckInState()
+
+internal fun OutingResult.toCheckInState(): CheckInState = CheckInState(isLoaded = true, result = toState())
 
 private fun CheckInTask.toState(form: CheckInForm): CheckInState = when (this) {
     is CheckInTask.PendingOuting -> outing.toFormState(form)
@@ -35,14 +34,6 @@ private fun Outing.toFormState(form: CheckInForm): CheckInState = CheckInState(
     form = form,
     returnTimeLabel = form.returnTime?.formatHhMm(),
     canSave = form.isCompleteFor(kind),
-)
-
-private fun Outing.toResultState(): CheckInState = CheckInState(
-    isLoaded = true,
-    step = CheckInStep.RESULT,
-    dayLabel = appDay.toDayLabel(),
-    limits = limits?.toState(),
-    outcomes = limitResults().map(LimitResult::toOutcome),
 )
 
 private fun Limits.toState(): CheckInLimitsState = CheckInLimitsState(

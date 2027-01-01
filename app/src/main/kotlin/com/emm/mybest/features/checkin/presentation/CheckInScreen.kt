@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emm.mybest.R
+import com.emm.mybest.features.checkin.presentation.result.OutingResultContent
 import com.emm.mybest.ui.components.HSnackbarHost
 import com.emm.mybest.ui.components.ReminderTimePickerDialog
 import kotlinx.coroutines.launch
@@ -30,7 +31,12 @@ fun CheckInScreen(
         modifier = modifier,
         snackbarHost = { HSnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
-        CheckInBody(state = state, onIntent = viewModel::onIntent, modifier = Modifier.padding(paddingValues))
+        val result = state.result
+        if (result != null) {
+            OutingResultContent(result, onDone = { viewModel.onIntent(CheckInIntent.OnDoneClick) })
+        } else {
+            CheckInBody(state = state, onIntent = viewModel::onIntent, modifier = Modifier.padding(paddingValues))
+        }
     }
 }
 
@@ -69,7 +75,6 @@ private fun CheckInBody(
         CheckInStep.NO_TASK -> CheckInEmptyContent(onIntent = onIntent, modifier = modifier)
         CheckInStep.QUESTION -> CheckInQuestionContent(state = state, onIntent = onIntent, modifier = modifier)
         CheckInStep.FORM -> CheckInFormContent(state = state, onIntent = onIntent, modifier = modifier)
-        CheckInStep.RESULT -> CheckInResultContent(state = state, onIntent = onIntent, modifier = modifier)
     }
     if (state.form.isTimePickerOpen) {
         ReminderTimePickerDialog(

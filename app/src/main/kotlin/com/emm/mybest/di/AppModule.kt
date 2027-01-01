@@ -94,6 +94,7 @@ import com.emm.mybest.domain.usecase.onboarding.ObserveOnboardingCompletedUseCas
 import com.emm.mybest.domain.usecase.onboarding.SetOnboardingCompletedUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
+import com.emm.mybest.domain.usecase.outing.ObserveOutingResultUseCase
 import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.photo.DeletePhotoUseCase
 import com.emm.mybest.domain.usecase.photo.GetPhotosOverviewUseCase
@@ -330,7 +331,8 @@ val appModule = module {
     factory { SaveCheckInUseCase(get()) }
     factory { RecordUnplannedOutingUseCase(get()) }
     factory { RecordNoOutingUseCase(get()) }
-    factory { CheckInUseCases(get(), get(), get(), get()) }
+    factory { ObserveOutingResultUseCase(get(), get(), get()) }
+    factory { CheckInUseCases(get(), get(), get(), get(), get()) }
     viewModel { CheckInViewModel(get()) }
 
     factory { ObserveWeekOutingsUseCase(get()) }

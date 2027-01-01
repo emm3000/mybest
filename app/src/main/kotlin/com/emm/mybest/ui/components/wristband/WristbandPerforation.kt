@@ -9,11 +9,13 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.ui.theme.WristbandInk
 
-fun Modifier.perforatedTop(ground: Color): Modifier = drawBehind {
-    val topRight = Offset(size.width, 0f)
-    drawPerforation(Offset.Zero, topRight)
+fun Modifier.perforatedTop(): Modifier = drawBehind {
+    drawPerforation(Offset.Zero, Offset(size.width, 0f))
+}
+
+fun Modifier.perforatedTop(ground: Color): Modifier = perforatedTop().drawBehind {
     drawCircle(ground, radius = PUNCH_RADIUS.toPx(), center = Offset.Zero)
-    drawCircle(ground, radius = PUNCH_RADIUS.toPx(), center = topRight)
+    drawCircle(ground, radius = PUNCH_RADIUS.toPx(), center = Offset(size.width, 0f))
 }
 
 fun Modifier.perforatedStart(): Modifier = drawBehind {

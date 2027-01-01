@@ -73,6 +73,8 @@ fun LocalDate.formatEsWeekdayDayMonth(): String {
     return "$weekday $day ${monthNameEs(month.ordinal + 1)}"
 }
 
+fun LocalDate.formatEsSpokenDate(): String = "${dayOfWeek.longEs()} $day de ${monthNameEs(month.ordinal + 1)}"
+
 fun YearMonthValue.formatEsMonthYear(): String {
     val value = "${monthNameEs(month)} $year"
     return value.replaceFirstChar { it.uppercase() }
