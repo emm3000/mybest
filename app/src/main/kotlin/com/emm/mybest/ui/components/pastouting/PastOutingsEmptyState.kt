@@ -36,9 +36,13 @@ private const val TILT_DEGREES = -4f
 private const val BODY_ALPHA = 0.84f
 
 @Composable
-fun PastOutingsEmptyState(nextOutingNumber: Long, modifier: Modifier = Modifier) {
+fun PastOutingsEmptyState(
+    nextOutingNumber: Long,
+    modifier: Modifier = Modifier,
+    wristbandModifier: Modifier = Modifier,
+) {
     Column(modifier) {
-        WristbandBetweenWords(nextOutingNumber)
+        WristbandBetweenWords(nextOutingNumber, wristbandModifier)
         BasicText(
             text = stringResource(R.string.past_outings_empty_body),
             modifier = Modifier.padding(start = GUTTER, top = BODY_TOP_PADDING, end = GUTTER),
@@ -48,7 +52,11 @@ fun PastOutingsEmptyState(nextOutingNumber: Long, modifier: Modifier = Modifier)
 }
 
 @Composable
-private fun WristbandBetweenWords(nextOutingNumber: Long, modifier: Modifier = Modifier) {
+private fun WristbandBetweenWords(
+    nextOutingNumber: Long,
+    wristbandModifier: Modifier,
+    modifier: Modifier = Modifier,
+) {
     val goOut = stringResource(R.string.past_outings_empty_go_out)
     val withoutRegrets = stringResource(R.string.past_outings_empty_without_regrets)
     Column(
@@ -64,7 +72,7 @@ private fun WristbandBetweenWords(nextOutingNumber: Long, modifier: Modifier = M
             drinkLimit = SAMPLE_DRINKS,
             drinksLeft = SAMPLE_DRINKS,
             end = WristbandEnd.CLEAN,
-            modifier = Modifier.padding(vertical = TILT_ROOM).rotate(TILT_DEGREES),
+            modifier = wristbandModifier.padding(vertical = TILT_ROOM).rotate(TILT_DEGREES),
         )
         FittedNumber(withoutRegrets, Color.White, Modifier.padding(horizontal = GUTTER))
     }
