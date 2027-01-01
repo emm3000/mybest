@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -114,6 +115,29 @@ class LiveOutingContentTest {
 
         composeTestRule.onNodeWithContentDescription("No te quedan tragos. Hora de volver: 2:00.").assertExists()
     }
+
+    @Test
+    fun theWristbandStaysInPlaceWhileExpensesAreLogged() {
+        val top = wristbandTop()
+
+        listOf(
+            oneDrinkLogged,
+            oneDrinkLogged.copy(moneyLeftOrOver = Money(45_00), drinksLeft = 0, advice = ReturnAdvice.NoDrinksLeft),
+            oneDrinkLogged.copy(
+                moneyLeftOrOver = Money(5_00),
+                isOverMoney = true,
+                drinksLeft = 0,
+                advice = ReturnAdvice.NoDrinksLeft,
+                lastExpense = LastExpense("S/ 50", isDrink = false),
+            ),
+        ).forEach { logged ->
+            outing = logged
+            assertEquals(top, wristbandTop())
+        }
+    }
+
+    private fun wristbandTop() =
+        composeTestRule.onNodeWithContentDescription("Hora de volver", substring = true).getBoundsInRoot().top
 
     private fun hasLongClickLabel(label: String) = SemanticsMatcher("long click label is '$label'") { node ->
         node.config.getOrNull(SemanticsActions.OnLongClick)?.label == label

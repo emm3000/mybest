@@ -1,6 +1,7 @@
 package com.emm.mybest.features.preouting.presentation.live
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
 import com.emm.mybest.core.money.Money
@@ -31,7 +34,7 @@ private val ADVICE_BOTTOM_PADDING = 12.dp
 private const val DAY_ALPHA = 0.72f
 private const val SPACE_ABOVE_MONEY = 1f
 private const val SPACE_BELOW_MONEY = 0.6f
-private const val SPACE_BELOW_ADVICE = 0.6f
+private const val SHARE_ABOVE_WRISTBAND = 1.12f / 2.12f
 
 @Composable
 internal fun LiveOutingContent(
@@ -41,14 +44,20 @@ internal fun LiveOutingContent(
 ) {
     val color = WristbandColor.ofOuting(outing.outingNumber)
     Box(modifier.fillMaxSize().background(color.ground)) {
-        Column(Modifier.fillMaxSize().systemBarsPadding()) {
-            WhatIsLeft(outing, Modifier.weight(1f))
-            ExpenseControls(
-                drinkPriceLabel = outing.drinkPriceLabel,
-                lastExpense = outing.lastExpense,
-                drinkColor = color.fill,
-                onIntent = onIntent,
-            )
+        BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
+            val heightAboveWristband = (maxHeight - WORN_WRISTBAND_HEIGHT).coerceAtLeast(0.dp) * SHARE_ABOVE_WRISTBAND
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                WhatIsLeft(outing, heightAboveWristband)
+                ExpenseControls(
+                    drinkPriceLabel = outing.drinkPriceLabel,
+                    lastExpense = outing.lastExpense,
+                    drinkColor = color.fill,
+                    onIntent = onIntent,
+                )
+            }
         }
         AmountPanel(
             askedAmount = outing.askedAmount,
@@ -60,37 +69,31 @@ internal fun LiveOutingContent(
 }
 
 @Composable
-private fun WhatIsLeft(outing: LiveOutingState, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier) {
-        Column(Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight)) {
+private fun WhatIsLeft(outing: LiveOutingState, heightAboveWristband: Dp, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Column(Modifier.heightIn(min = heightAboveWristband).padding(horizontal = GROUND_GUTTER)) {
             BasicText(
                 text = outing.dayLabel,
-                modifier = Modifier.padding(start = GROUND_GUTTER, top = DAY_TOP_PADDING, end = GROUND_GUTTER),
+                modifier = Modifier.padding(top = DAY_TOP_PADDING),
                 style = WristbandType.label.copy(color = Color.White.copy(alpha = DAY_ALPHA)),
             )
             Spacer(Modifier.weight(SPACE_ABOVE_MONEY))
-            MoneyLeft(
-                money = outing.moneyLeftOrOver,
-                isOver = outing.isOverMoney,
-                limitLabel = outing.moneyLimitLabel,
-                modifier = Modifier.padding(horizontal = GROUND_GUTTER),
-            )
+            MoneyLeft(money = outing.moneyLeftOrOver, isOver = outing.isOverMoney, limitLabel = outing.moneyLimitLabel)
             Spacer(Modifier.weight(SPACE_BELOW_MONEY))
-            WornWristband(
-                outingNumber = outing.outingNumber,
-                returnTimeLabel = outing.returnTimeLabel,
-                drinkLimit = outing.drinkLimit,
-                drinksLeft = outing.drinksLeft,
-            )
-            BasicText(
-                text = outing.advice.inWords(),
-                modifier = Modifier
-                    .padding(horizontal = GROUND_GUTTER)
-                    .padding(top = ADVICE_TOP_PADDING, bottom = ADVICE_BOTTOM_PADDING),
-                style = WristbandType.lead.copy(color = Color.White),
-            )
-            Spacer(Modifier.weight(SPACE_BELOW_ADVICE))
         }
+        WornWristband(
+            outingNumber = outing.outingNumber,
+            returnTimeLabel = outing.returnTimeLabel,
+            drinkLimit = outing.drinkLimit,
+            drinksLeft = outing.drinksLeft,
+        )
+        BasicText(
+            text = outing.advice.inWords(),
+            modifier = Modifier
+                .padding(horizontal = GROUND_GUTTER)
+                .padding(top = ADVICE_TOP_PADDING, bottom = ADVICE_BOTTOM_PADDING),
+            style = WristbandType.lead.copy(color = Color.White),
+        )
     }
 }
 
