@@ -61,7 +61,7 @@ private fun wristbandInWords(drinksLeft: Int, returnTimeLabel: String): String {
 
 private fun leanOf(outingNumber: Long) = ((outingNumber * LEAN_STRIDE).mod(LEAN_STEPS) - LEAN_STEPS / 2).dp
 
-private val WRISTBAND_HEIGHT = 148.dp
+internal val WRISTBAND_HEIGHT = 148.dp
 private const val LEAN_STRIDE = 37
 private const val LEAN_STEPS = 9
 

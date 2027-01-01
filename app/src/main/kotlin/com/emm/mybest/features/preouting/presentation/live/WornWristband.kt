@@ -11,9 +11,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import com.emm.mybest.ui.components.wristband.WRISTBAND_HEIGHT
 import com.emm.mybest.ui.components.wristband.Wristband
 
 private val TILT_ROOM = 20.dp
+internal val WORN_WRISTBAND_HEIGHT = WRISTBAND_HEIGHT + TILT_ROOM * 2
 private const val TILT_DEGREES = -3f
 private const val START_OFFSET_IN_WIDTHS = -1.2f
 private const val DAMPING = 0.66f
