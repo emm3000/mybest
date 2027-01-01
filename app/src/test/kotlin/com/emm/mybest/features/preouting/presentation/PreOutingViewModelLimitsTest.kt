@@ -1,5 +1,6 @@
 package com.emm.mybest.features.preouting.presentation
 
+import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.MainDispatcherRule
 import com.emm.mybest.testing.VirtualTimeClock
@@ -61,7 +62,10 @@ class PreOutingViewModelLimitsTest {
 
     @Test
     fun `limits left on the ticket do not reach the next app day`() = runTest {
-        val viewModel = preOutingViewModel(outings, systemClock = VirtualTimeClock(eveningOf(THURSDAY), this))
+        val viewModel = preOutingViewModel(
+            outings,
+            clock = AppDayClock(VirtualTimeClock(eveningOf(THURSDAY), this), LIMA),
+        )
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         viewModel.onIntent(PreOutingIntent.OnDrinksStep(1))

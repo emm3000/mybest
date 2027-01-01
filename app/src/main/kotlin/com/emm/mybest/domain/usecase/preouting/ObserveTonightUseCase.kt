@@ -29,7 +29,7 @@ class ObserveTonightUseCase(
 
     private fun tonightOf(today: LocalDate, outings: List<Outing>, wonNight: WonNight?) = Tonight(
         appDay = today,
-        decision = decisionOf(outings.find { it.appDay == today }, wonNight),
+        decision = decisionOf(hasOuting = outings.any { it.appDay == today }, wonNight),
         canStayIn = today.isWonNightDay(),
         nextOutingNumber = (outings.maxOfOrNull { it.id } ?: 0) + 1,
         startingLimits = startingLimits(outings),
@@ -40,9 +40,9 @@ class ObserveTonightUseCase(
         return OfferedLimits.nearestTo(latest)
     }
 
-    private fun decisionOf(outing: Outing?, wonNight: WonNight?): NightDecision =
+    private fun decisionOf(hasOuting: Boolean, wonNight: WonNight?): NightDecision =
         when {
-            outing != null -> NightDecision.WentOut(outing)
+            hasOuting -> NightDecision.WentOut
             wonNight != null -> NightDecision.StayedIn(wonNight)
             else -> NightDecision.Undecided
         }

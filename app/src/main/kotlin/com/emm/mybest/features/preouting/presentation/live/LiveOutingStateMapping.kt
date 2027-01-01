@@ -1,0 +1,29 @@
+package com.emm.mybest.features.preouting.presentation.live
+
+import com.emm.mybest.core.datetime.formatEsSpokenDate
+import com.emm.mybest.core.datetime.formatHoursAndMinutes
+import com.emm.mybest.core.datetime.formatTwelveHourClock
+import com.emm.mybest.core.money.Money
+import com.emm.mybest.core.money.formatPenWithoutZeroCents
+import com.emm.mybest.domain.outing.LiveOuting
+import kotlinx.datetime.LocalDate
+
+internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, isAskingPrice: Boolean) = LiveOutingState(
+    outingNumber = id,
+    dayLabel = appDay.formatEsSpokenDate(),
+    isOverMoney = moneyLeft.isNegative,
+    moneyLeftOrOver = if (moneyLeft.isNegative) Money.ZERO - moneyLeft else moneyLeft,
+    moneyLimitLabel = limits.money.formatPenWithoutZeroCents(),
+    drinkLimit = limits.drinks,
+    drinksLeft = drinksLeft.coerceAtLeast(0),
+    returnTimeLabel = limits.returnTime.formatTwelveHourClock(),
+    advice = adviceAt(minutesToReturn),
+    lastDrinkPriceLabel = drinkPrice?.formatPenWithoutZeroCents(),
+    isAskingPrice = isAskingPrice,
+)
+
+private fun LiveOuting.adviceAt(minutesToReturn: Int): ReturnAdvice = when {
+    minutesToReturn <= 0 -> ReturnAdvice.TimeToReturn
+    drinksLeft <= 0 && drinkPrice != null -> ReturnAdvice.NoDrinksLeft
+    else -> ReturnAdvice.TimeLeft(formatHoursAndMinutes(minutesToReturn))
+}

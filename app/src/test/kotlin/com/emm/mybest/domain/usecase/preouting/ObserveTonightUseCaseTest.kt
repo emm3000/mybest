@@ -47,7 +47,7 @@ class ObserveTonightUseCaseTest {
 
         val tonight = useCase(FakeOutingRepository(initialOutings = listOf(outing))).invoke().first()
 
-        assertEquals(NightDecision.WentOut(outing), tonight.decision)
+        assertEquals(NightDecision.WentOut, tonight.decision)
     }
 
     @Test

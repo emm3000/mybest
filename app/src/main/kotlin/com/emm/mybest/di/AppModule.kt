@@ -148,6 +148,7 @@ import com.emm.mybest.features.photo.presentation.ComparePhotosViewModel
 import com.emm.mybest.features.photo.presentation.PhotosViewModel
 import com.emm.mybest.features.photo.presentation.viewer.PhotoViewerViewModel
 import com.emm.mybest.features.preouting.presentation.PreOutingViewModel
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
 import com.emm.mybest.features.settings.presentation.SettingsViewModel
 import com.emm.mybest.features.settings.presentation.backup.BackupFileNames
 import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
@@ -207,6 +208,7 @@ val appModule = module {
     factory { UndoLastOutingExpenseUseCase(get(), get(), get()) }
     factory { ObserveLiveOutingUseCase(get(), get(), get()) }
     factory { ObserveMinutesToReturnUseCase(get()) }
+    factory { LiveOutingLog(get(), get(), get(), get()) }
 
     single { get<AppDatabase>().debtDao() }
     single { get<AppDatabase>().purchaseGoalDao() }
@@ -282,7 +284,7 @@ val appModule = module {
     factory { RecordWonNightUseCase(get(), get(), get(), get()) }
     factory { ObserveTonightUseCase(get(), get()) }
     factory { PreOutingDecisionUseCases(get(), get(), get()) }
-    viewModel { PreOutingViewModel(get(), get()) }
+    viewModel { PreOutingViewModel(get(), get(), get()) }
 
     single<PhotoCaptureFiles> {
         PhotoCaptureFilesImpl(androidContext(), PhotoFileNames(Clock.System, TimeZone.currentSystemDefault()), get())

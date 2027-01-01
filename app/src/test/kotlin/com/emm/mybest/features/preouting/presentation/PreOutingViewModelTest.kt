@@ -74,18 +74,6 @@ class PreOutingViewModelTest {
     }
 
     @Test
-    fun `a planned day shows its outing with the color of its id`() = runTest {
-        outings.recordPlanned(THURSDAY, LAST_LIMITS)
-        outings.recordPlanned(FRIDAY, FIRST_TIME_LIMITS)
-
-        val planned = PreOutingDecisionState.PlannedLimits("S/ 120", drinks = 3, returnTimeLabel = "2:00")
-        assertEquals(
-            PreOutingDecisionState.WentOut(outingNumber = 2, limits = planned),
-            decisionOf(open(preOutingViewModel(gatedOutings))),
-        )
-    }
-
-    @Test
     fun `a won night shows its estimate with the color of the next outing`() = runTest {
         outings.recordPlanned(THURSDAY, LAST_LIMITS)
         outings.recordWonNight(WonNight(FRIDAY, Money(99_50)))

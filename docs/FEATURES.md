@@ -35,9 +35,17 @@ The daily checks view has the four checks, the week against the targets, shortcu
 - Below the ticket, one context line for the money on the dial: the outing goes over the monthly limit, its share of the purchase goal, or its share of the nearest installment. With none of them, a prompt opens the purchase goal.
 - "Ponerme la pulsera" plans the outing with the limits on the ticket.
 - "Hoy me quedo en casa" appears only on Friday and Saturday app days. The won night keeps the estimated outing cost of that moment.
-- One decision per app day. Once it is made, the screen shows it: the money limit and the wristband, or the won night with its estimate.
-- Diario keeps showing the decision made on it until "Ver mis checks de hoy", a restart of the app or the next app day.
-- The color is the one of the next outing, or of the planned one.
+- One decision per app day. Once it is made, the screen shows the live outing, or the won night with its estimate.
+- Diario keeps showing the won night until "Ver mis checks de hoy", a restart of the app or the next app day.
+- The color is the one of the next outing.
+
+## Live outing (`preouting/live`)
+
+- Takes the place of the limits screen from the moment the user puts on the wristband until 05:00. Then the limits screen is back and the check-in asks about the outing.
+- Shows the money left and its limit ("Te quedan"), or the amount over ("Te pasaste"). The wristband has the return time and one tab per drink left. Number and color come from the outing.
+- One line of advice: the time left until the return time, updated every minute; that no drinks are left; or that it is time to return. The last one wins over the others.
+- "Trago" asks the price of the first drink in a panel of fixed amounts. From then on the button carries that price and logs a drink with one tap. Each quick tap counts.
+- The last drink logged is shown with "Deshacer", which removes it. Undoing the only drink asks the price again.
 
 ## Check-in (`checkin`)
 

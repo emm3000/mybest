@@ -6,13 +6,16 @@ import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.core.flow.SUBSCRIPTION_TIMEOUT_MS
 import com.emm.mybest.core.flow.effectFlow
 import com.emm.mybest.domain.models.Limits
+import com.emm.mybest.domain.models.NightDecision
 import com.emm.mybest.domain.models.Tonight
 import com.emm.mybest.domain.usecase.preouting.ObserveContextInputsUseCase
 import com.emm.mybest.domain.usecase.preouting.OfferedLimits
 import com.emm.mybest.domain.usecase.preouting.PlanOutingResult
 import com.emm.mybest.domain.usecase.preouting.PreOutingDecisionUseCases
 import com.emm.mybest.domain.usecase.preouting.RecordWonNightResult
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,13 +23,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 class PreOutingViewModel(
-    observeContextInputs: ObserveContextInputsUseCase,
+    private val observeContextInputs: ObserveContextInputsUseCase,
     private val decisions: PreOutingDecisionUseCases,
+    private val liveOutingLog: LiveOutingLog,
 ) : ViewModel() {
 
     private val _effect = effectFlow<PreOutingEffect>()
@@ -37,13 +44,10 @@ class PreOutingViewModel(
     private val chosenLimits = MutableStateFlow<ChosenLimits?>(null)
     private var decisionJob: Job? = null
 
-    val state: StateFlow<PreOutingState> = combine(
-        tonight.filterNotNull(),
-        observeContextInputs(),
-        chosenLimits,
-    ) { tonight, contextInputs, chosen ->
-        PreOutingState(tonight.toDecisionState(limits = chosen.limitsOn(tonight), contextInputs = contextInputs))
-    }.stateIn(viewModelScope, whileSubscribed, PreOutingState())
+    val state: StateFlow<PreOutingState> = tonight.filterNotNull()
+        .flatMapLatest(::observeDecision)
+        .map(::PreOutingState)
+        .stateIn(viewModelScope, whileSubscribed, PreOutingState())
 
     fun onIntent(intent: PreOutingIntent) {
         when (intent) {
@@ -53,7 +57,16 @@ class PreOutingViewModel(
             PreOutingIntent.OnGoalPromptClick -> _effect.tryEmit(PreOutingEffect.OpenPurchaseGoal)
             PreOutingIntent.OnPutOnWristbandClick -> putOnWristband()
             PreOutingIntent.OnStayInClick -> stayIn()
+            is PreOutingIntent.LiveOutingIntent -> changeLiveOuting(intent)
         }
+    }
+
+    private fun observeDecision(tonight: Tonight): Flow<PreOutingDecisionState> = when (val decision = tonight.decision) {
+        NightDecision.Undecided -> combine(observeContextInputs(), chosenLimits) { contextInputs, chosen ->
+            tonight.toUndecidedState(chosen.limitsOn(tonight), contextInputs)
+        }
+        NightDecision.WentOut -> liveOutingLog.observeOn(tonight.appDay).map(PreOutingDecisionState::Live)
+        is NightDecision.StayedIn -> flowOf(tonight.toStayedInState(decision.wonNight))
     }
 
     private fun chooseLimits(change: (Limits) -> Limits) {
@@ -97,6 +110,10 @@ class PreOutingViewModel(
             RecordWonNightResult.NotWonNightDay -> _effect.tryEmit(PreOutingEffect.NotWonNightDay)
             RecordWonNightResult.DayAlreadyDecided -> _effect.tryEmit(PreOutingEffect.DayAlreadyDecided)
         }
+    }
+
+    private fun changeLiveOuting(intent: PreOutingIntent.LiveOutingIntent) {
+        viewModelScope.launch { liveOutingLog.applyIntent(intent)?.let { _effect.emit(it) } }
     }
 }
 

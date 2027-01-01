@@ -26,8 +26,6 @@ class PreOutingViewModelDecisionTest {
 
         send(viewModel, PreOutingIntent.OnPutOnWristbandClick)
 
-        val planned = PreOutingDecisionState.PlannedLimits("S/ 150", drinks = 4, returnTimeLabel = "1:30")
-        assertEquals(PreOutingDecisionState.WentOut(outingNumber = 1, limits = planned), decisionOf(viewModel))
         assertEquals(CHOSEN_LIMITS, outings.observeAll().first().single().limits)
     }
 
