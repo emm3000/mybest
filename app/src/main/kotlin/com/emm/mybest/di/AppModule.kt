@@ -153,6 +153,7 @@ import com.emm.mybest.features.preouting.presentation.cut.CutAndRequestResult
 import com.emm.mybest.features.preouting.presentation.cut.OutingResultRequest
 import com.emm.mybest.features.preouting.presentation.live.CurrentPrompt
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingPromptRequest
 import com.emm.mybest.features.settings.presentation.SettingsViewModel
 import com.emm.mybest.features.settings.presentation.backup.BackupFileNames
 import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
@@ -215,6 +216,7 @@ val appModule = module {
     factory { ObserveLiveOutingUseCase(get(), get(), get()) }
     factory { ObserveMinutesToReturnUseCase(get()) }
     single { OutingResultRequest() }
+    single { LiveOutingPromptRequest() }
     factory { LiveOutingLog(get(), get(), get(), get(), CutAndRequestResult(get(), get()), CurrentPrompt()) }
 
     single { get<AppDatabase>().debtDao() }

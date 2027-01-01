@@ -14,19 +14,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emm.mybest.R
+import com.emm.mybest.core.flow.ServeWhileResumed
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingContent
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingPromptRequest
 import com.emm.mybest.ui.components.HSnackbarHost
 import kotlinx.coroutines.launch
 
 @Composable
 fun PreOutingScreen(
     viewModel: PreOutingViewModel,
+    promptRequest: LiveOutingPromptRequest,
     onOpenPurchaseGoal: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     PreOutingEffects(viewModel, snackbarHostState, onOpenPurchaseGoal)
+    ServeWhileResumed(promptRequest) { prompt -> viewModel.onIntent(PreOutingIntent.OnPromptRequested(prompt)) }
     Box(modifier.fillMaxSize()) {
         PreOutingContent(state.decision, viewModel::onIntent)
         HSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).systemBarsPadding())

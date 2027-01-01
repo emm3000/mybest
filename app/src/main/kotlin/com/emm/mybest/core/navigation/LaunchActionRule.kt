@@ -1,14 +1,25 @@
 package com.emm.mybest.core.navigation
 
 import com.emm.mybest.domain.usecase.home.HomeDestination
+import com.emm.mybest.features.preouting.presentation.live.AskedAmount
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingPrompt
 
 private val ACTION_SCREENS: Map<String, Screen> = mapOf(
     ACTION_ADD_WEIGHT to Screen.AddWeight,
     ACTION_ADD_PHOTO to Screen.Photos,
     ACTION_PRE_OUTING to Screen.PreOuting,
+    ACTION_DRINK_PRICE to Screen.PreOuting,
+    ACTION_OTHER_EXPENSE to Screen.PreOuting,
+    ACTION_CUT_WRISTBAND to Screen.PreOuting,
     ACTION_DEBTS to Screen.Debts,
     ACTION_CHECK_IN to Screen.CheckIn,
     ACTION_WEEKLY_SUMMARY to Screen.WeeklySummary,
+)
+
+private val ACTION_PROMPTS: Map<String, LiveOutingPrompt> = mapOf(
+    ACTION_DRINK_PRICE to AskedAmount.DRINK_PRICE,
+    ACTION_OTHER_EXPENSE to AskedAmount.OTHER_EXPENSE,
+    ACTION_CUT_WRISTBAND to LiveOutingPrompt.Cut,
 )
 
 private val EMBEDDED_SCREENS: Map<HomeDestination, Screen> = mapOf(
@@ -49,4 +60,6 @@ object LaunchActionRule {
         val isEmbeddedOnScreen = isHomeVisible && EMBEDDED_SCREENS[homeDestination] == screen
         return if (isEmbeddedOnScreen) Screen.Home else screen
     }
+
+    fun promptFor(action: String): LiveOutingPrompt? = ACTION_PROMPTS[action]
 }

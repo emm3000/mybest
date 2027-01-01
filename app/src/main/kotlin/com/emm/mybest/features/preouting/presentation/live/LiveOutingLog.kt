@@ -53,18 +53,21 @@ class LiveOutingLog(
         is PreOutingIntent.CutIntent -> applyCutIntent(intent)
     }
 
+    suspend fun openRequested(requested: LiveOutingPrompt): PreOutingEffect? = change {
+        open(requested)
+        null
+    }
+
     private suspend fun applyCutIntent(intent: PreOutingIntent.CutIntent): PreOutingEffect? = when (intent) {
         PreOutingIntent.OnArrivedClick -> changeWithPromptClosed { open(LiveOutingPrompt.Cut) }
         PreOutingIntent.OnCutDismiss -> {
             if (!prompt.hasJustOpened()) prompt.close()
             null
         }
-        PreOutingIntent.OnWristbandCut -> change { cut() }
-    }
-
-    private suspend fun cut(): PreOutingEffect? {
-        attempt { cutAndRequestResult() }.onFailure { prompt.close() }.getOrThrow()
-        return null
+        PreOutingIntent.OnWristbandCut -> change {
+            attempt { cutAndRequestResult() }.onFailure { prompt.close() }.getOrThrow()
+            null
+        }
     }
 
     private suspend fun changeWithPromptClosed(block: suspend () -> PreOutingEffect?): PreOutingEffect? {

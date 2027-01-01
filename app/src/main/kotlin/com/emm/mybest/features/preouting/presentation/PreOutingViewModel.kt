@@ -58,7 +58,8 @@ class PreOutingViewModel(
             PreOutingIntent.OnPutOnWristbandClick -> putOnWristband()
             PreOutingIntent.OnStayInClick -> stayIn()
             PreOutingIntent.OnSeeResultClick -> openResult()
-            is PreOutingIntent.LiveOutingIntent -> changeLiveOuting(intent)
+            is PreOutingIntent.OnPromptRequested -> changeLiveOuting { openRequested(intent.prompt) }
+            is PreOutingIntent.LiveOutingIntent -> changeLiveOuting { applyIntent(intent) }
         }
     }
 
@@ -119,8 +120,8 @@ class PreOutingViewModel(
         resultRequest.make(closed.outingId)
     }
 
-    private fun changeLiveOuting(intent: PreOutingIntent.LiveOutingIntent) {
-        viewModelScope.launch { liveOutingLog.applyIntent(intent)?.let { _effect.emit(it) } }
+    private fun changeLiveOuting(change: suspend LiveOutingLog.() -> PreOutingEffect?) {
+        viewModelScope.launch { liveOutingLog.change()?.let { _effect.emit(it) } }
     }
 }
 
