@@ -11,6 +11,10 @@ open class PendingRequest<T : Any> {
         pending.value = request
     }
 
+    fun drop() {
+        pending.value = null
+    }
+
     suspend fun serveEach(serve: (T) -> Unit) {
         pending.filterNotNull().collect { request ->
             serve(request)

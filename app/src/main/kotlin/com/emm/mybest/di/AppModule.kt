@@ -354,7 +354,7 @@ val appModule = module {
     }
     viewModel { (initialPhotoId: String) -> PhotoViewerViewModel(initialPhotoId, get(), get()) }
     factory { BackupFileNames(Clock.System, TimeZone.currentSystemDefault()) }
-    factory { BackupTransfer(get(), get(), get()) }
+    single { BackupTransfer(get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get()) }
 
     factory { ObserveDebtListUseCase(get(), get()) }

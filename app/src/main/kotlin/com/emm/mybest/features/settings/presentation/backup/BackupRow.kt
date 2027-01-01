@@ -14,6 +14,7 @@ private const val ANY_MIME_TYPE = "*/*"
 
 @Composable
 internal fun BackupRow(
+    isBackupInProgress: Boolean,
     newExportName: () -> String,
     onIntent: (SettingsIntent.BackupIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -25,12 +26,15 @@ internal fun BackupRow(
     val importFilePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onIntent(SettingsIntent.OnImportBackup(uri.toString()))
     }
+    val startUnlessInProgress = { start: () -> Unit ->
+        if (isBackupInProgress) onIntent(SettingsIntent.OnBackupTapWhileInProgress) else start()
+    }
     SettingsRow(
         label = stringResource(R.string.settings_backup_label),
         value = stringResource(R.string.settings_backup_export_value),
-        onClick = { exportFilePicker.launch(newExportName()) },
+        onClick = { startUnlessInProgress { exportFilePicker.launch(newExportName()) } },
         modifier = modifier,
         secondActionLabel = stringResource(R.string.settings_backup_import_extra),
-        onSecondActionClick = { importFilePicker.launch(arrayOf(ANY_MIME_TYPE)) },
+        onSecondActionClick = { startUnlessInProgress { importFilePicker.launch(arrayOf(ANY_MIME_TYPE)) } },
     )
 }

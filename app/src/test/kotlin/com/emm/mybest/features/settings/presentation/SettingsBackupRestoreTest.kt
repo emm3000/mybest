@@ -15,8 +15,8 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -53,13 +53,23 @@ class SettingsBackupRestoreTest {
         )
     }
 
+    private fun TestScope.outcomesOf(viewModel: SettingsViewModel): List<SettingsEffect> {
+        val outcomes = mutableListOf<SettingsEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.backupOutcome.serveEach(outcomes::add)
+        }
+        return outcomes
+    }
+
     @Test
     fun `importing a backup that needs a restart announces it was restored`() = runTest {
         val viewModel = buildViewModel(Result.success(RestoreResult.RequiresRestart))
+        val told = outcomesOf(viewModel)
 
         viewModel.onIntent(SettingsIntent.OnImportBackup("content://backup"))
+        advanceUntilIdle()
 
-        assertEquals(SettingsEffect.BackupRestored, viewModel.effect.first())
+        assertEquals(listOf(SettingsEffect.BackupRestored), told)
     }
 
     @Test
@@ -78,7 +88,7 @@ class SettingsBackupRestoreTest {
         every { appRestarter.restart() } answers { events += RESTART }
         val viewModel = buildViewModel(Result.success(RestoreResult.RequiresRestart))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.effect.collect { events += it }
+            viewModel.backupOutcome.serveEach { events += it }
         }
 
         viewModel.onIntent(SettingsIntent.OnImportBackup("content://backup"))
@@ -90,10 +100,12 @@ class SettingsBackupRestoreTest {
     @Test
     fun `importing a backup from another schema version announces it cannot be restored`() = runTest {
         val viewModel = buildViewModel(Result.success(RestoreResult.OtherSchemaVersion))
+        val told = outcomesOf(viewModel)
 
         viewModel.onIntent(SettingsIntent.OnImportBackup("content://backup"))
+        advanceUntilIdle()
 
-        assertEquals(SettingsEffect.BackupFromOtherVersion, viewModel.effect.first())
+        assertEquals(listOf(SettingsEffect.BackupFromOtherVersion), told)
     }
 
     @Test
@@ -109,11 +121,12 @@ class SettingsBackupRestoreTest {
     @Test
     fun `a failed import announces the import failed and does not relaunch the app`() = runTest {
         val viewModel = buildViewModel(Result.failure(IllegalStateException("Invalid SQLite backup file")))
+        val told = outcomesOf(viewModel)
 
         viewModel.onIntent(SettingsIntent.OnImportBackup("content://backup"))
-
-        assertEquals(SettingsEffect.BackupImportFailed, viewModel.effect.first())
         advanceUntilIdle()
+
+        assertEquals(listOf(SettingsEffect.BackupImportFailed), told)
         verify(exactly = 0) { appRestarter.restart() }
     }
 
@@ -124,7 +137,7 @@ class SettingsBackupRestoreTest {
             every { appRestarter.restart() } answers { events += RESTART }
             val viewModel = buildViewModel(Result.success(RestoreResult.NotRestoredRequiresRestart))
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-                viewModel.effect.collect { events += it }
+                viewModel.backupOutcome.serveEach { events += it }
             }
 
             viewModel.onIntent(SettingsIntent.OnImportBackup("content://backup"))
@@ -137,20 +150,23 @@ class SettingsBackupRestoreTest {
     @Test
     fun `a failed import without a message announces the import failed`() = runTest {
         val viewModel = buildViewModel(Result.failure(IllegalStateException()))
+        val told = outcomesOf(viewModel)
 
         viewModel.onIntent(SettingsIntent.OnImportBackup("content://backup"))
+        advanceUntilIdle()
 
-        assertEquals(SettingsEffect.BackupImportFailed, viewModel.effect.first())
+        assertEquals(listOf(SettingsEffect.BackupImportFailed), told)
     }
 
     @Test
     fun `importing an unreadable file asks for a MyBest backup without relaunching`() = runTest {
         val viewModel = buildViewModel(Result.success(RestoreResult.UnreadableFile))
+        val told = outcomesOf(viewModel)
 
         viewModel.onIntent(SettingsIntent.OnImportBackup("content://backup"))
-
-        assertEquals(SettingsEffect.BackupFileUnreadable, viewModel.effect.first())
         advanceUntilIdle()
+
+        assertEquals(listOf(SettingsEffect.BackupFileUnreadable), told)
         verify(exactly = 0) { appRestarter.restart() }
     }
 
@@ -158,11 +174,12 @@ class SettingsBackupRestoreTest {
     fun `an import that fails for a reason other than the file announces the import failed without relaunching`() =
         runTest {
             val viewModel = buildViewModel(Result.failure(IOException("No space left on device")))
+            val told = outcomesOf(viewModel)
 
             viewModel.onIntent(SettingsIntent.OnImportBackup("content://backup"))
-
-            assertEquals(SettingsEffect.BackupImportFailed, viewModel.effect.first())
             advanceUntilIdle()
+
+            assertEquals(listOf(SettingsEffect.BackupImportFailed), told)
             verify(exactly = 0) { appRestarter.restart() }
         }
 

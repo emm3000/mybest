@@ -60,4 +60,14 @@ class PendingRequestTest {
 
         assertEquals(listOf("cut"), served)
     }
+
+    @Test
+    fun `a request dropped before anyone serves is never served`() = runTest {
+        request.make("result")
+        request.drop()
+
+        startServing()
+
+        assertEquals(emptyList<String>(), served)
+    }
 }
