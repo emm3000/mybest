@@ -9,7 +9,6 @@ import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.domain.repository.AppRestarter
 import com.emm.mybest.domain.repository.BackupRepository.ExportResult
 import com.emm.mybest.domain.repository.RestoreResult
-import com.emm.mybest.domain.repository.UserPreferencesRepository
 import com.emm.mybest.domain.usecase.ExportDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.ObserveSetupUseCase
 import com.emm.mybest.domain.usecase.RestoreDatabaseBackupUseCase
@@ -30,7 +29,6 @@ import com.emm.mybest.testing.FakeDebtRepository
 import com.emm.mybest.testing.FakeNotificationCaptureRepository
 import com.emm.mybest.testing.FakePurchaseGoalRepository
 import com.emm.mybest.testing.FakeSetupRepository
-import com.emm.mybest.testing.FakeUserPreferencesRepository
 import com.emm.mybest.testing.MainDispatcherRule
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -49,7 +47,6 @@ class SettingsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val preferencesRepository = mockk<UserPreferencesRepository>()
     private val exportUseCase = mockk<ExportDatabaseBackupUseCase>()
     private val restoreUseCase = mockk<RestoreDatabaseBackupUseCase>()
 
@@ -59,7 +56,6 @@ class SettingsViewModelTest {
         setupRepository: FakeSetupRepository = FakeSetupRepository(),
         debtRepository: FakeDebtRepository = FakeDebtRepository(),
         purchaseGoalRepository: FakePurchaseGoalRepository = FakePurchaseGoalRepository(),
-        userPreferencesRepository: UserPreferencesRepository = preferencesRepository,
     ): SettingsViewModel = SettingsViewModel(
         goalEditor = GoalEditor(
             ObserveSetupUseCase(setupRepository),
@@ -74,7 +70,6 @@ class SettingsViewModelTest {
             restoreDatabaseBackupUseCase = restoreUseCase,
             appRestarter = mockk<AppRestarter>(relaxUnitFun = true),
         ),
-        userPreferencesRepository = userPreferencesRepository,
         linkRowsSource = LinkRowsSource(
             ObserveDebtSummaryUseCase(debtRepository),
             purchaseGoalRepository,
@@ -370,17 +365,5 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf(Setup(isPhotoReminderEnabled = true), Setup()), repository.saved)
-    }
-
-    @Test
-    fun `replaying the intro clears the onboarding flag`() = runTest {
-        stubDefaults()
-        val onboardingRepository = FakeUserPreferencesRepository(isOnboardingCompleted = true)
-        val viewModel = buildViewModel(userPreferencesRepository = onboardingRepository)
-
-        viewModel.onIntent(SettingsIntent.OnReplayOnboarding)
-        advanceUntilIdle()
-
-        assertEquals(false, onboardingRepository.onboardingCompleted.first())
     }
 }

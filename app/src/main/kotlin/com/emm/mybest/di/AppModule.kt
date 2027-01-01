@@ -21,7 +21,6 @@ import com.emm.mybest.data.OutingRepositoryImpl
 import com.emm.mybest.data.PhotoRepositoryImpl
 import com.emm.mybest.data.PurchaseGoalRepositoryImpl
 import com.emm.mybest.data.SetupRepositoryImpl
-import com.emm.mybest.data.UserPreferencesRepositoryImpl
 import com.emm.mybest.data.WeightRepositoryImpl
 import com.emm.mybest.data.capture.InstalledAppsRepositoryImpl
 import com.emm.mybest.data.capture.NotificationAccessCheckerImpl
@@ -55,7 +54,6 @@ import com.emm.mybest.domain.repository.OutingRepository
 import com.emm.mybest.domain.repository.PhotoRepository
 import com.emm.mybest.domain.repository.PurchaseGoalRepository
 import com.emm.mybest.domain.repository.SetupRepository
-import com.emm.mybest.domain.repository.UserPreferencesRepository
 import com.emm.mybest.domain.repository.WeightRepository
 import com.emm.mybest.domain.usecase.ExportDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.ObserveSetupUseCase
@@ -91,8 +89,6 @@ import com.emm.mybest.domain.usecase.home.ResolveHomeDestinationUseCase
 import com.emm.mybest.domain.usecase.note.AddNoteUseCase
 import com.emm.mybest.domain.usecase.note.DeleteNoteUseCase
 import com.emm.mybest.domain.usecase.note.UpdateNoteUseCase
-import com.emm.mybest.domain.usecase.onboarding.ObserveOnboardingCompletedUseCase
-import com.emm.mybest.domain.usecase.onboarding.SetOnboardingCompletedUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveMinutesToReturnUseCase
@@ -144,7 +140,6 @@ import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
 import com.emm.mybest.features.history.presentation.notes.NoteEditor
 import com.emm.mybest.features.home.presentation.HomeUseCases
 import com.emm.mybest.features.home.presentation.HomeViewModel
-import com.emm.mybest.features.onboarding.presentation.OnboardingViewModel
 import com.emm.mybest.features.photo.presentation.ComparePhotosViewModel
 import com.emm.mybest.features.photo.presentation.PhotosViewModel
 import com.emm.mybest.features.photo.presentation.viewer.PhotoViewerViewModel
@@ -291,7 +286,6 @@ val appModule = module {
     single<PhotoCaptureFiles> {
         PhotoCaptureFilesImpl(androidContext(), PhotoFileNames(Clock.System, TimeZone.currentSystemDefault()), get())
     }
-    single<UserPreferencesRepository> { UserPreferencesRepositoryImpl(androidContext()) }
 
     single { HomeVisibleDestination() }
     viewModel { HomeViewModel(get(), get(), get()) }
@@ -315,7 +309,7 @@ val appModule = module {
     viewModel { (initialPhotoId: String) -> PhotoViewerViewModel(initialPhotoId, get(), get()) }
     factory { BackupFileNames(Clock.System, TimeZone.currentSystemDefault()) }
     factory { BackupTransfer(get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get()) }
 
     factory { ObserveDebtListUseCase(get(), get()) }
     factory { ObserveDebtSummaryUseCase(get()) }
@@ -367,8 +361,4 @@ val appModule = module {
     factory { IsCheckInReminderDueUseCase(get(), get()) }
     single<DebtReminderScheduler> { DebtReminderSchedulerImpl(get(), get()) }
     factory { GetInstallmentRemindersUseCase(get(), get()) }
-
-    factory { ObserveOnboardingCompletedUseCase(get()) }
-    factory { SetOnboardingCompletedUseCase(get()) }
-    viewModel { OnboardingViewModel(get(), get()) }
 }

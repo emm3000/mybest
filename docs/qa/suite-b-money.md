@@ -1,19 +1,12 @@
 # Suite B: money and setup
 
-Covers onboarding, setup, debts, payments, the purchase goal and backup. Base seed: S-B0. Clock K13 unless the case says otherwise. How to read a case: [README](README.md).
+Covers setup, debts, payments, the purchase goal and backup. Base seed: S-B0. Clock K13 unless the case says otherwise. How to read a case: [README](README.md).
 
 | ID | Title | P | Type | Pre | Steps | Expected | Ev |
 |---|---|---|---|---|---|---|---|
-| B-001 | First run | P0 | F | fresh, POST_NOTIFICATIONS not granted | Launch | Permission dialog; onboarding "1 / 5" "Gana el fin de semana" with three lines; "Omitir" and "Siguiente" | B-001 |
+| B-001 | First run | P0 | F | fresh, POST_NOTIFICATIONS not granted | Launch | Permission dialog over Diario | B-001 |
 | B-002 | Deny notifications | P2 | N | B-001 | Deny; rotate | App continues; the dialog does not come back after the rotation | — |
-| B-003 | Step through onboarding | P1 | F | B-001 | "Siguiente" x4, back once, "Siguiente", "Empezar" | Titles "Checks de la semana", "Topes de salida", "Deudas y meta de compra", "Peso y recordatorios"; back returns one step; "Empezar" opens Home; relaunch skips onboarding | B-003 |
-| B-004 | Skip onboarding | P1 | F | fresh | "Omitir" on step 1; relaunch | Home; no onboarding after relaunch | — |
-| B-005 | Set values inside onboarding | P1 | F | fresh | Step 2: GYM 4; step 3: typical cost 100; finish | Ajustes shows GYM "4 días por semana", cost "S/ 100.00" (§1) | — |
-| B-006 | Debts from the money step | P2 | F | fresh, step 4 | Tap DEUDAS row; add a debt; back | Deudas opens inside onboarding; back returns to step 4, not out of the app | — |
-| B-007 | Editor sheet survives rotation | P2 | X | fresh, step 2 | Open GYM, type 5, rotate; repeat on the Ajustes screen | Sheet stays open with 5 in both places | B-007 |
-| B-008 | Process death in onboarding | P3 | X | fresh, step 3, a value saved | [process death](emulator.md#other-device-controls) | No crash; onboarding still shown (any step); saved value kept | — |
-| B-009 | Replay the intro | P2 | F | S-B0 with values | Ajustes "INTRODUCCIÓN" "Volver a ver la introducción"; walk to the end | Onboarding from "1 / 5"; steps show existing values; "Empezar" back to Home; data intact | — |
-| B-010 | Deep link during onboarding | P3 | E | fresh, onboarding shown | W4 `ACTION_DEBTS`; then "Omitir" | Onboarding stays; after finishing, no crash (opening Deudas or Home both acceptable; note which) | — |
+| B-007 | Editor sheet survives rotation | P2 | X | S-B0 | Ajustes: open GYM, type 5, rotate | Sheet stays open with 5 | B-007 |
 | B-011 | Nothing set by default | P1 | F | S-B0 | Open Ajustes | Every METAS Y LÍMITES row and every RECORDATORIOS row "Sin definir"; photo switch off; DEUDAS and META rows show their empty values; CAPTURA "Desactivada" (§1, principles) | B-011 |
 | B-012 | Empty fields never crash | P0 | F | S-B0, K3 | Visit Diario, limits screen, Resumen, Historia, Pesaje, Deudas, Meta de compra, Captura | Each opens; each missing input shows its call to set (texts as in A-009, A-051, C-011, "Agrega tu primera deuda", "Define tu meta de compra") (§1 acceptance) | — |
 | B-013 | Target weight input | P1 | N | S-B0 | PESO OBJETIVO: `72,5`; then `0`, `-3`, `abc`, empty; "Borrar" | "72.5 kg"; "Peso fuera de rango. Acepta 20–500 kg." for 0; "Escribe un número válido." for -3, abc and empty; Borrar → "Sin definir" | — |
@@ -59,7 +52,7 @@ Covers onboarding, setup, debts, payments, the purchase goal and backup. Base se
 | B-053 | Not spent never feeds the goal | P0 | F | B-046, K3, "Hoy me quedo en casa" with typical cost 100 | Open Meta de compra | "NO GASTADO ESTE MES (ESTIMADO)" S/ 100.00 + "Es un estimado, no dinero real. No suma a tu meta."; Aportado still S/ 100.00, 22% (§6 acceptance) | B-053 |
 | B-054 | Not spent resets by month | P2 | E | won night at K19 | K16 (or any November day) open Meta de compra | Counter S/ 0.00 in November | — |
 | B-055 | Export | P0 | F | S-B0 with debt, goal, setup | BACKUP "Exportar" → Downloads | "Backup exportado correctamente"; pulled file > 0 bytes, header `SQLite format 3` (§11) | — |
-| B-056 | Export, clear, import | P0 | F | B-055 file | `pm clear`; "Omitir"; "+ Importar" pick file; wait for the app to relaunch itself | "Backup restaurado"; the app relaunches itself; setup, debts, payments, goal, contributions all back (§11) | B-056 |
+| B-056 | Export, clear, import | P0 | F | B-055 file | `pm clear`; "+ Importar" pick file; wait for the app to relaunch itself | "Backup restaurado"; the app relaunches itself; setup, debts, payments, goal, contributions all back (§11) | B-056 |
 | B-057 | Use the app right after restore | P1 | E | B-056, during the 1.5 s before the relaunch and right after it | Diario toggle a check, open Deudas | No crash; after the relaunch both screens work on the restored data | — |
 | B-058 | Other-version backup | P1 | N | FX-V9 and FX-HASH ([fixtures](emulator.md#fixtures)) | Import each | "Este backup es de otra versión de la app y no se puede restaurar"; current data unchanged (§11) | — |
 | B-059 | Not a database | P2 | N | a `.txt` file in Downloads | Import it | "No se pudo importar. Elige un backup de MyBest."; data unchanged | — |
@@ -72,4 +65,5 @@ Covers onboarding, setup, debts, payments, the purchase goal and backup. Base se
 | B-066 | Process death with the debt sheet open | P3 | X | form half filled | [process death](emulator.md#other-device-controls) | No crash; no partial debt saved | — |
 | B-067 | Export with the disk almost full | P1 | N | A database of a few MB (insert rows in `captured_notification`); with the picker open, about 100 KB free on `/data` ([fill the disk](emulator.md#other-device-controls)) | BACKUP "Exportar" → Downloads, new name | "No se pudo exportar el backup"; the new file is not in Downloads; the backups already there keep their checksum; the app stays open (§11) | B-067 |
 | B-068 | Export over an existing backup | P0 | N | B-055 file, its `sha256sum` noted | BACKUP "Exportar", pick that file, accept the system's overwrite question | "Ese archivo ya existe y no se cambió. Exporta con otro nombre."; the file has the same `sha256sum` (§11) | B-068 |
-| B-069 | Backup from an older schema | P0 | F | S-A1 on a debug build of an older schema (`e7f961da`, version 12), exported to Downloads | Install the build under test, `pm clear`, "Omitir"; "+ Importar" pick the file; wait for the app to relaunch itself; open Historia | "Backup restaurado"; the app relaunches itself; Historia has the outing of Fri 6 Nov; the exported file keeps its `sha256sum` (§11) | B-069 |
+| B-069 | Backup from an older schema | P0 | F | S-A1 on a debug build of an older schema (`e7f961da`, version 12), exported to Downloads | Install the build under test, `pm clear`, "+ Importar" pick the file; wait for the app to relaunch itself; open Historia | "Backup restaurado"; the app relaunches itself; Historia has the outing of Fri 6 Nov; the exported file keeps its `sha256sum` (§11) | B-069 |
+| B-070 | Launch action on a first launch | P1 | F | fresh | W4 `ACTION_ADD_WEIGHT`; back. Again after `pm clear` with `ACTION_DEBTS` | Pesaje, then Deudas, opens at once; back goes to Diario | B-070 |

@@ -3,10 +3,8 @@ package com.emm.mybest.features.settings.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emm.mybest.BuildConfig
-import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.core.flow.SUBSCRIPTION_TIMEOUT_MS
 import com.emm.mybest.core.flow.effectFlow
-import com.emm.mybest.domain.repository.UserPreferencesRepository
 import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
 import com.emm.mybest.features.settings.presentation.goals.GoalEditor
 import com.emm.mybest.features.settings.presentation.goals.toGoalRows
@@ -24,7 +22,6 @@ class SettingsViewModel(
     private val goalEditor: GoalEditor,
     private val reminderEditor: ReminderEditor,
     private val backupTransfer: BackupTransfer,
-    private val userPreferencesRepository: UserPreferencesRepository,
     linkRowsSource: LinkRowsSource,
     appVersionName: String = BuildConfig.VERSION_NAME,
     appVersionCode: Int = BuildConfig.VERSION_CODE,
@@ -63,20 +60,11 @@ class SettingsViewModel(
                 is SettingsIntent.ReminderIntent -> announce(reminderEditor.applyIntent(intent))
                 is SettingsIntent.OnExportBackup -> announce(backupTransfer.exportTo(intent.targetUri))
                 is SettingsIntent.OnImportBackup -> backupTransfer.restoreFrom(intent.sourceUri, ::announce)
-                SettingsIntent.OnReplayOnboarding -> savePreference {
-                    userPreferencesRepository.updateOnboardingCompleted(false)
-                }
             }
         }
     }
 
     private suspend fun announce(effect: SettingsEffect?) {
         if (effect != null) _effect.emit(effect)
-    }
-
-    private suspend fun savePreference(save: suspend () -> Unit) {
-        attempt { save() }.onFailure {
-            announce(SettingsEffect.PreferenceSaveFailed)
-        }
     }
 }

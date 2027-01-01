@@ -31,7 +31,7 @@ One-shot events, such as a snackbar or opening another screen, are `Effect`s.
 
 ## Navigation
 
-Navigation 3, in `core/navigation/`. `Screen` lists every destination, `AppNavigation` maps each one to its composable, and `AppRoot` shows onboarding until it is completed.
+Navigation 3, in `core/navigation/`. `Screen` lists every destination and `AppNavigation` maps each one to its composable.
 
 Each back stack entry has its own saved state and ViewModel store, so a ViewModel lives as long as its entry.
 
@@ -47,7 +47,6 @@ Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr
 |---|---|
 | All records | Room database `my_best_db`, tables below |
 | Photos | JPEG files in the app's `files/photos/`; `progress_photo` keeps the address of each file |
-| Onboarding finished | DataStore file `user_preferences` |
 
 | Table | Holds |
 |---|---|

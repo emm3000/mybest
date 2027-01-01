@@ -6,8 +6,8 @@ Run this first on a new build. How to read a case: [README](README.md).
 
 | ID | Title | P | Type | Pre | Steps | Expected | Ev |
 |---|---|---|---|---|---|---|---|
-| P0-01 | Install and first launch | P0 | F | emulator booted, TZ Lima | 1) `installDebug` 2) `pm clear` 3) launch | Notification permission dialog, then onboarding "1 / 5" "Gana el fin de semana" | P0-01 |
-| P0-02 | Skip onboarding and tabs | P0 | F | P0-01 | 1) Tap "Omitir" 2) Tap each bottom tab "Diario", "Resumen", "Historia", "Ajustes" | Home "Un día a la vez." then each tab opens without crash | P0-02 |
+| P0-01 | Install and first launch | P0 | F | emulator booted, TZ Lima | 1) `installDebug` 2) `pm clear` 3) launch | Notification permission dialog over Diario | P0-01 |
+| P0-02 | Tabs | P0 | F | P0-01 | 1) Answer the permission dialog 2) Tap each bottom tab "Diario", "Resumen", "Historia", "Ajustes" | Home "Un día a la vez." then each tab opens without crash | P0-02 |
 | P0-03 | uiautomator navigation | P0 | F | S0 | Dump, find "Ajustes" node, tap its bounds center | Settings opens; dump shows "METAS Y LÍMITES" | — |
 | P0-04 | Clock method | P0 | F | S0 | Set K3 with M1, or M3 if it fails ([clock methods](emulator.md#set-the-clock)); `adb shell date`; force-stop; relaunch | `date` shows Fri 6 Nov 2026 20:00 -05; Home shows the limits screen, "¿Hasta dónde hoy?". | P0-04 |
 | P0-05 | Clock back to a weekday | P0 | F | P0-04 | Apply K13 | Home shows the daily checks ("HOY · 0 DE 4") | — |
@@ -33,7 +33,7 @@ A short pass over cases of the other suites, for after a fix or before a release
 
 | ID | Runs | Note |
 |---|---|---|
-| R-01 | P0-01, P0-02 | install, onboarding, tabs |
+| R-01 | P0-01, P0-02 | install, first launch, tabs |
 | R-02 | A-002, A-007 | Home routing |
 | R-03 | A-010, A-017, A-023, A-024, A-061, A-062, A-066, A-071, A-072 | limits screen decisions, drinks and other expenses |
 | R-04 | A-033, A-034, A-038 | check-in and pending |

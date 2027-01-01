@@ -103,11 +103,6 @@ private fun SettingsBody(
         CaptureRow(capture = state.capture, onClick = onCaptureClick)
         RemindersSection(reminders = state.reminders, onIntent = onIntent)
         BackupRow(newExportName = newExportName, onIntent = onIntent)
-        SettingsRow(
-            label = stringResource(R.string.settings_onboarding_label),
-            value = stringResource(R.string.settings_onboarding_value),
-            onClick = { onIntent(SettingsIntent.OnReplayOnboarding) },
-        )
         Hairline()
         SettingsFooter(versionLabel = state.appVersionLabel)
     }
