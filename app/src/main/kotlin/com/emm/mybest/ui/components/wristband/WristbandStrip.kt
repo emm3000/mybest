@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
@@ -51,11 +52,13 @@ internal class WristbandStrip(
         endX = length,
     )
 
-    inline fun draw(scope: DrawScope, print: DrawScope.() -> Unit) = with(scope) {
+    inline fun draw(scope: DrawScope, lightShift: Float = 0f, print: DrawScope.() -> Unit) = with(scope) {
         clipPath(outline) {
             drawRect(color, origin, area)
             drawRect(WristbandFibre.brush, origin, area)
-            drawRect(shade, origin, area)
+            translate(left = -lightShift) {
+                drawRect(shade, origin, area.copy(width = area.width + lightShift.coerceAtLeast(0f)))
+            }
             print()
             if (end == WristbandEnd.TORN) drawPath(tear, tearColor, style = tearStroke)
         }

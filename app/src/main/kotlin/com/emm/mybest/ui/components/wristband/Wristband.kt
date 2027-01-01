@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -20,6 +21,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import com.emm.mybest.R
+import com.emm.mybest.ui.components.wristband.cut.CuttableWristband
+import com.emm.mybest.ui.components.wristband.cut.WristbandCut
 import com.emm.mybest.ui.theme.WristbandColor
 
 @Composable
@@ -30,6 +33,7 @@ fun Wristband(
     drinksLeft: Int,
     end: WristbandEnd,
     modifier: Modifier = Modifier,
+    cut: WristbandCut? = null,
 ) {
     val measurer = rememberTextMeasurer()
     val color = WristbandColor.ofOuting(outingNumber).fill
@@ -50,9 +54,13 @@ fun Wristband(
                 val tabsTorn = drinkLimit - drinksLeft
                 val print = WristbandPrint(this, measurer, labels, color, drinkLimit, drinksLeft)
                 val strip = WristbandStrip(this, color, print.length, end, seed = outingNumber + tabsTorn)
+                val cuttable = CuttableWristband(this, print, strip)
                 onDrawBehind {
-                    strip.draw(this) { print.draw(this) }
-                    fallingTabs.falling.fastForEach { tab -> print.drawFallingTab(this, tab) }
+                    val centering = cut?.centering ?: 0f
+                    translate(left = cuttable.shiftAt(centering)) {
+                        cuttable.draw(this, centering, depth = cut?.depth ?: 0f, apart = cut?.apart ?: 0f)
+                        fallingTabs.falling.fastForEach { tab -> print.drawFallingTab(this, tab) }
+                    }
                 }
             },
     )

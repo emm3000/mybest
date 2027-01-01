@@ -96,12 +96,15 @@ Components, in `ui/components/wristband/`:
 
 | Composable | Purpose |
 |---|---|
-| `Wristband` | The outing as an object: its number, the return time and one tab per drink left. The caller picks its end, `WristbandEnd`: clean, a straight cut, or torn, an uneven edge with a pale border. Each tab that is torn while the wristband is on screen falls once; a tab that comes back does not. It reads the drinks left and the return time aloud. Its text ignores the font scale because its height is fixed |
+| `Wristband` | The outing as an object: its number, the return time and one tab per drink left. The caller picks its end, `WristbandEnd`: clean, a straight cut, or torn, an uneven edge with a pale border. Each tab that is torn while the wristband is on screen falls once; a tab that comes back does not. It reads the drinks left and the return time aloud. With a `WristbandCut` it can be cut in two. Its text ignores the font scale because its height is fixed |
+| `WristbandCut` | The state of a cut: how deep it is, how far apart the halves are and how much of the screen the color covers. The caller sends it the drag and the release, or finishes it at once for TalkBack. It reports the cut once, when the animation ends; `reset` makes the wristband whole again |
 | `FittedNumber` | One amount on one line, as large as the width allows. It ignores the font scale for the same reason. While an amount rolls, `sizedFor` holds the longest text, so the size does not jump |
 | `WristbandButton` | The main actions; the caller picks both colors |
 | `QuietButton` | The secondary action below them, text only |
 | `Modifier.wristbandMaterial` | The woven wristband color as the background of a card or a whole screen |
 | `Modifier.perforatedTop`, `Modifier.perforatedStart` | The dashed line where a ticket tears. Given the color of the ground, `perforatedTop` also punches a half circle at each end |
+
+The cut is the one gesture that closes an outing. The wristband slides until its cutting line is centered, and the scissors follow the finger down. The phone ticks along the way and confirms at the end. Then the halves fall, and the wristband color floods the screen and becomes the ground of the result, which opens with no transition of its own. With animations off in the system, the cut goes straight to the result.
 
 In `ui/components/ticket/`:
 
