@@ -1,6 +1,6 @@
 package com.emm.mybest.features.checkin.presentation
 
-import com.emm.mybest.ui.components.LimitOutcomeState
+import com.emm.mybest.features.checkin.presentation.result.OutingResultState
 
 data class CheckInState(
     val isLoaded: Boolean = false,
@@ -10,5 +10,5 @@ data class CheckInState(
     val form: CheckInForm = CheckInForm(),
     val returnTimeLabel: String? = null,
     val canSave: Boolean = false,
-    val outcomes: List<LimitOutcomeState> = emptyList(),
+    val result: OutingResultState? = null,
 )

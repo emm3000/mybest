@@ -4,5 +4,4 @@ enum class CheckInStep {
     NO_TASK,
     QUESTION,
     FORM,
-    RESULT,
 }

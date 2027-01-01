@@ -307,7 +307,6 @@
     <string name="check_in_question_caption">No registraste ninguna salida esa noche.</string>
     <string name="check_in_question_yes">Sí</string>
     <string name="check_in_question_no">No</string>
-    <string name="check_in_result_headline">Anotado</string>
     <string name="check_in_result_kept">Cumpliste</string>
     <string name="check_in_result_money_exceeded">Te pasaste por %1$s</string>
     <plurals name="check_in_result_drinks_exceeded">
@@ -316,6 +315,25 @@
     </plurals>
     <string name="check_in_result_minutes_exceeded">Te pasaste por %1$d min</string>
     <string name="check_in_result_done">Listo</string>
+    <string name="outing_result_left">Te sobraron</string>
+    <string name="outing_result_exact">Cerraste justo en</string>
+    <string name="outing_result_over">Te pasaste</string>
+    <string name="outing_result_unplanned">Gastaste</string>
+    <plurals name="outing_result_returned">
+        <item quantity="one">Volviste en %1$d día.</item>
+        <item quantity="other">Volviste en %1$d días.</item>
+    </plurals>
+    <string name="outing_result_return_invitation">Ya pasó. Ahora cuenta cuánto tardas en volver.</string>
+    <string name="outing_result_money">Plata</string>
+    <string name="outing_result_drinks">Tragos</string>
+    <string name="outing_result_time">Hora</string>
+    <string name="outing_result_of_limit">%1$s de %2$s</string>
+    <string name="outing_result_time_of_limit">%1$s, límite %2$s</string>
+    <string name="outing_result_not_recorded">Sin marcar</string>
+    <string name="outing_result_mark_kept">Cumplido</string>
+    <string name="outing_result_mark_broken">No cumplido</string>
+    <string name="outing_result_mark_no_data">Sin dato</string>
+    <string name="outing_result_costliest_hour">Tu hora más cara: de %1$s a %2$s, %3$s.</string>
     <string name="check_in_empty_headline">Nada\npendiente</string>
     <string name="check_in_empty_caption">No tienes ningún check-in por hacer.</string>
     <string name="check_in_empty_back">Volver</string>

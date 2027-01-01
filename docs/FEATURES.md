@@ -45,7 +45,10 @@ The daily checks view has the four checks, the week against the targets, shortcu
 - A planned outing asks for spend, drinks and return time. An unplanned one asks for spend. The mood is optional in both; without one, Historia and the Logbook show no mood.
 - Saving a check-in with at least one drink records the alcohol check of the outing's app day as drank, replacing an earlier answer. With no drinks, or on an unplanned outing, the check stays as it was.
 - Answering "Sí" for an evening saved as a won night replaces it with the outing.
-- The result lists each limit as kept or by how much it was exceeded. "Ahora no" leaves the outing pending.
+- Saving opens the result, in the color of the outing. Its headline is the money left ("Te sobraron"), what was spent when it was exactly the limit ("Cerraste justo en") or the excess ("Te pasaste"). Over the money it adds the days it took to return, or a line that invites to return while there is none.
+- The result marks money, drinks and return time as kept, broken or not recorded. An unplanned outing has no limits, so it shows only its spend ("Gastaste").
+- The result names the most expensive hour when expenses were logged in two or more hours and one of them has the highest sum alone.
+- "Listo" closes the result and it is not shown again. "Ahora no" leaves the outing pending.
 
 ## Resumen (`summary`)
 

@@ -73,14 +73,14 @@ Two behaviors in `ReminderTimePickerDialog.kt` are easy to break:
 
 ## Wristband look
 
-The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the limits screen uses it; the others keep Atelier Dark.
+The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the limits screen and the result of an outing use it; the others keep Atelier Dark.
 
 Tokens, in `ui/theme/`:
 
 | Token | Use |
 |---|---|
 | `WristbandColor` | The five colors of an outing. `fill` is the wristband, the material and the main button; `ground` is the screen behind them. `ofOuting` picks one from the outing number, so two outings in a row never share a color |
-| `WristbandInk` | Text and lines printed on a `fill` color. Text on a `ground` is white |
+| `WristbandInk` | Text and lines printed on a `fill` color. Text on a `ground` is white. A screen filled with a `fill` color also needs dark status bar icons |
 | `WristbandType.title` | The question or statement that opens a screen |
 | `WristbandType.lead` | The line above a fitted number, or the one sentence that matters |
 | `WristbandType.body`, `WristbandType.label` | Copy, and short labels or quiet actions |
@@ -100,7 +100,7 @@ Components, in `ui/components/wristband/`:
 | `WristbandButton` | The main actions; the caller picks both colors |
 | `QuietButton` | The secondary action below them, text only |
 | `Modifier.wristbandMaterial` | The woven wristband color as the background of a card or a whole screen |
-| `Modifier.perforatedTop`, `Modifier.perforatedStart` | The dashed line where a ticket tears. `perforatedTop` also punches a half circle at each end, in the color of the ground |
+| `Modifier.perforatedTop`, `Modifier.perforatedStart` | The dashed line where a ticket tears. Given the color of the ground, `perforatedTop` also punches a half circle at each end |
 
 In `ui/components/ticket/`:
 

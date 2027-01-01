@@ -9,12 +9,15 @@ import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.usecase.checkin.CheckInTask
 import com.emm.mybest.domain.usecase.checkin.RecordUnplannedOutingResult
 import com.emm.mybest.domain.usecase.checkin.SaveCheckInResult
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -38,7 +41,7 @@ class CheckInViewModel(
     private val _effect = effectFlow<CheckInEffect>()
     val effect: SharedFlow<CheckInEffect> = _effect.asSharedFlow()
 
-    val state: StateFlow<CheckInState> = combine(task, form, saved, ::toCheckInState)
+    val state: StateFlow<CheckInState> = saved.flatMapLatest(::observeState)
         .onCompletion { releaseAcknowledgedResult() }
         .stateIn(
             scope = viewModelScope,
@@ -55,6 +58,11 @@ class CheckInViewModel(
             CheckInIntent.OnDoneClick -> finish()
             else -> form.update { it.reduce(intent) }
         }
+    }
+
+    private fun observeState(saved: Outing?): Flow<CheckInState> {
+        if (saved == null) return combine(task, form, ::toCheckInState)
+        return useCases.observeResult(saved).map { it.toCheckInState() }
     }
 
     private fun finish() {
