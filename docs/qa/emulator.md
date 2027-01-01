@@ -111,7 +111,7 @@ It is an alarm of `AlarmManager`, not a job. A force-stop drops it, and opening 
 
 ## Notification capture
 
-Grant the listener (proven), or revoke it with `disallow_listener`. By hand: Captura de notificaciones > "Abrir ajustes".
+Grant the listener (proven), or revoke it with `disallow_listener`. By hand: Más > Captura de notificaciones > "Abrir ajustes".
 
 ```sh
 adb -s $S shell cmd notification allow_listener $PKG/com.emm.mybest.data.capture.NotificationCaptureService

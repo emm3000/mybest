@@ -5,8 +5,8 @@ Covers daily checks, weigh-ins, photos, the calendar, notification capture and r
 | ID | Title | P | Type | Pre | Steps | Expected | Ev |
 |---|---|---|---|---|---|---|---|
 | C-001 | Fresh Diario | P1 | F | S0, K13 | Open Diario | One row of three tickets, "Gym", "Dieta" and "No tomo", none punched, with today as a ring in the second place of the week. No "Inglés", no count and no weekly targets (§14) | C-001 |
-| C-002 | One tap toggles | P0 | F | S-C0, K13 | Tap Gym; open Historia Tue 10; back, tap Gym again; open Historia Tue 10 | The ticket turns to paper with today punched, and Historia has Gym "Sí"; then the ring is back, and Historia says "Sin actividad" (§2) | C-002 |
-| C-003 | "No tomo" answers and unanswers | P0 | F | S-C0, K13 | Tap "No tomo"; open Historia Tue 10; back, tap "No tomo" again; open Historia Tue 10 | "¿Tomaste hoy?" reads "No"; then the day says "Sin actividad", never "Sí" (§14) | C-003 |
+| C-002 | One tap toggles | P0 | F | S-C0, K13 | Tap Gym; open Historia Tue 10; go back to Diario, tap Gym again; open Historia Tue 10 | The ticket turns to paper with today punched, and Historia has Gym "Sí"; then the ring is back, and Historia says "Sin actividad" (§2) | C-002 |
+| C-003 | "No tomo" answers and unanswers | P0 | F | S-C0, K13 | Tap "No tomo"; open Historia Tue 10; go back to Diario, tap "No tomo" again; open Historia Tue 10 | "¿Tomaste hoy?" reads "No"; then the day says "Sin actividad", never "Sí" (§14) | C-003 |
 | C-004 | Week of the tickets and weekly targets | P1 | F | S-C0 | 1) Clock K12: tap Gym and "No tomo" 2) Clock K13: tap Gym; open Resumen | Gym has Monday and today punched; "No tomo" has Monday punched and today as a ring. Resumen: Gym "2 de 4", Alcohol "0 · máx. 2" (§2) | C-004 |
 | C-005 | 02:00 counts for the previous day | P0 | E | S-C0, Clock Tue 2026-11-10 02:00 | Tap Dieta; then K13; Historia tap Mon 9 and Tue 10 | Mon 9 detail shows Dieta "Sí"; Tue 10 Dieta unchecked (§2, ADR 0003) | C-005 |
 | C-006 | 04:58 vs 05:00 | P1 | E | S-C0, K5 | "Ver mis checks de hoy", tap Inglés at 04:58; set Sat 05:00; relaunch, "Ver mis checks de hoy" | Inglés belongs to Fri 6; Sat shows no ticket punched today | — |
@@ -44,13 +44,13 @@ Covers daily checks, weigh-ins, photos, the calendar, notification capture and r
 | C-032 | Delete a weight from History | P2 | F | C-013 | Day detail "Eliminar peso" | Mark gone; Diario weight shows the previous value or "—" | — |
 | C-033 | Rotation with day detail open | P2 | X | C-029 | Rotate | Detail stays open on the same day | — |
 | C-034 | Calendar at font scale 2.0 | P2 | X | FX-C, font 2.0 | Open Historia | Day numbers and marks legible; no overlap that hides a mark | C-034 |
-| C-035 | Capture without access | P1 | F | S0, listener not granted | Ajustes "CAPTURA DE NOTIFICACIONES" | Privacy text; "ACCESO A NOTIFICACIONES" + "Abrir ajustes" opens the system list containing MyBest (§10) | C-035 |
+| C-035 | Capture without access | P1 | F | S0, listener not granted | Más > "Captura de notificaciones" | Privacy text; "ACCESO A NOTIFICACIONES" + "Abrir ajustes" opens the system list containing MyBest (§10) | C-035 |
 | C-036 | Grant access and list apps | P1 | F | C-035 | Grant the [listener](emulator.md#notification-capture); back to the app | Access block gone on resume; "APPS A CAPTURAR" alphabetical launcher apps incl. Messages and MyBest | — |
-| C-037 | Capture from a selected app | P0 | F | C-036 | Select Messages; N1 SMS | Ajustes "Activa · 1 app"; entry "MESSAGES" (app label) with title, text and date/time under "NOTIFICACIONES GUARDADAS" (§10) | C-037 |
+| C-037 | Capture from a selected app | P0 | F | C-036 | Select Messages; N1 SMS | Más "Activa · 1 app"; entry "MESSAGES" (app label) with title, text and date/time under "NOTIFICACIONES GUARDADAS" (§10) | C-037 |
 | C-038 | Stored unmodified | P1 | F | C-037 | N1 with `"Yapeaste S/ 12.50 a José — ¡gracias! 😀"` and a 300-char text; read the [database](emulator.md#read-or-replace-the-database) | `title` and `text` columns equal the posted strings byte for byte (ADR 0002) | — |
 | C-039 | Unselected apps ignored | P1 | N | C-037 | N2 shell post; deselect Messages and send SMS | Neither stored | — |
 | C-040 | Delete all | P1 | F | entries exist | "BORRAR TODO": cancel, then "Borrar" | "¿Borrar todo?" "Se borrarán todas las notificaciones guardadas. No se puede deshacer."; cancel keeps; Borrar → "Aún no hay notificaciones guardadas" (§10) | — |
-| C-041 | Turn capture off | P1 | F | entries exist, Messages selected | "DESACTIVAR CAPTURA"; send SMS | All apps unselected; Ajustes "Desactivada"; new SMS not stored; old entries still listed (§10) | — |
+| C-041 | Turn capture off | P1 | F | entries exist, Messages selected | "DESACTIVAR CAPTURA"; send SMS | All apps unselected; Más "Desactivada"; new SMS not stored; old entries still listed (§10) | — |
 | C-042 | Access revoked | P2 | N | C-037 | `disallow_listener`; resume the screen; send SMS | Access block returns; nothing stored; no crash | — |
 | C-043 | Capture after process death | P2 | X | C-037 | `am kill $PKG` (app in background); send SMS | Captured (system rebinds the listener) | — |
 | C-044 | Reminder rows and picker | P1 | F | S0 | Set each RECORDATORIOS time; cancel the picker once; "Borrar" one | Values "HH:MM"; cancel keeps the old value; Borrar → "Sin definir"; "DÍA DE PESAJE" lists Lunes..Domingo | C-044 |
@@ -62,6 +62,6 @@ Covers daily checks, weigh-ins, photos, the calendar, notification capture and r
 | C-050 | Notifications permission revoked | P2 | X | C-046 setup | `pm revoke` POST_NOTIFICATIONS; W2 | No notification; no crash | — |
 | C-051 | Changing a reminder time replaces it | P3 | F | C-046 | Change HORA DE PESAJE to 11:00; W3 | One `weight_reminder` with tag `reminder-time:TUESDAY 11:00@America/Lima` | — |
 | C-052 | Reinstall over existing data | P1 | X | S-C0 with weights and checks | `installDebug` again (no clear) | All data kept | — |
-| C-053 | Edge-to-edge and nav modes | P2 | X | S-C0 | Gesture nav then 3-button nav: Diario, Historia, Pesaje with keyboard | No content under the status or navigation bar; bottom tabs above the system bar; keyboard does not cover the save button | C-053 |
-| C-054 | Process death on a tab | P3 | X | S-C0 on Historia | [process death](emulator.md#other-device-controls) | Relaunch without crash; data shown | — |
+| C-053 | Edge-to-edge and nav modes | P2 | X | S-C0 | Gesture nav then 3-button nav: Diario, Más, Historia, Pesaje with keyboard | No content under the status or navigation bar; the bottom bar of Diario and Más above the system bar; keyboard does not cover the save button | C-053 |
+| C-054 | Process death on a screen of Más | P3 | X | S-C0, Más > Historia | [process death](emulator.md#other-device-controls), then Back | Relaunches on Historia with its data; Back goes to Más | — |
 | C-055 | Restore without photo files | P2 | E | B-style export with photos, then `pm clear`, import | Open Fotos, Historia | No crash; missing images show a placeholder (backup holds only the DB) | — |

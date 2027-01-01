@@ -7,8 +7,8 @@ Covers setup, debts, payments, the purchase goal and backup. Base seed: S-B0. Cl
 | B-001 | First run | P0 | F | fresh, POST_NOTIFICATIONS not granted | Launch | Permission dialog over Diario | B-001 |
 | B-002 | Deny notifications | P2 | N | B-001 | Deny; rotate | App continues; the dialog does not come back after the rotation | — |
 | B-007 | Editor sheet survives rotation | P2 | X | S-B0 | Ajustes: open GYM, type 5, rotate | Sheet stays open with 5 | B-007 |
-| B-011 | Nothing set by default | P1 | F | S-B0 | Open Ajustes | Every METAS Y LÍMITES row and every RECORDATORIOS row "Sin definir"; photo switch off; DEUDAS and META rows show their empty values; CAPTURA "Desactivada" (§1, principles) | B-011 |
-| B-012 | Empty fields never crash | P0 | F | S-B0, K3 | Visit Diario, limits screen, Resumen, Historia, Pesaje, Deudas, Meta de compra, Captura | Each opens; each missing input shows its call to set (texts as in A-009, A-051, C-011, "Agrega tu primera deuda", "Define tu meta de compra") (§1 acceptance) | — |
+| B-011 | Nothing set by default | P1 | F | S-B0 | Open Ajustes, then Más | Ajustes: every METAS Y LÍMITES row and every RECORDATORIOS row "Sin definir"; photo switch off. Más: "Deudas" and "Meta de compra" read "Sin definir"; "Captura de notificaciones" reads "Desactivada" (§1, principles) | B-011 |
+| B-012 | Empty fields never crash | P0 | F | S-B0, K3 | Visit Diario, limits screen, Más, Resumen, Historia, Pesaje, Deudas, Meta de compra, Captura | Each opens; each missing input shows its call to set (texts as in A-009, A-051, C-011, "Agrega tu primera deuda", "Define tu meta de compra") (§1 acceptance) | — |
 | B-013 | Target weight input | P1 | N | S-B0 | PESO OBJETIVO: `72,5`; then `0`, `-3`, `abc`, empty; "Borrar" | "72.5 kg"; "Peso fuera de rango. Acepta 20–500 kg." for 0; "Escribe un número válido." for -3, abc and empty; Borrar → "Sin definir" | — |
 | B-014 | Target weight range | P3 | E | S-B0 | Enter `1e3`, then `9999` | `1e3`: "Escribe un número válido."; `9999`: "Peso fuera de rango. Acepta 20–500 kg."; the row keeps its old value in both cases (weigh-in range 20–500) | — |
 | B-015 | Monthly outing limit input | P2 | N | S-B0 | `0`, `-1`, `2.5`, `99999999999` | 0 saved; "El valor no puede ser negativo."; "Escribe un número válido." twice | — |
@@ -18,10 +18,10 @@ Covers setup, debts, payments, the purchase goal and backup. Base seed: S-B0. Cl
 | B-019 | Double tap Guardar in Ajustes | P3 | X | S-B0 editor open | Double tap "Guardar" | One save; sheet closes; one "Guardado" snackbar | — |
 | B-020 | Font scale 2.0 in Ajustes and Deudas | P2 | X | S-B0 with one debt, font 2.0 | Scroll both screens | Labels and values readable; "Borrar", "EDITAR", "MARCAR CUOTA PAGADA" reachable | B-020 |
 | B-021 | Empty debts | P2 | F | S-B0 | Open Deudas | "Agrega tu primera deuda" and "Agregar deuda" | — |
-| B-022 | Create a debt | P0 | F | S-B0, K13 | "Agregar deuda": Banco, 2000, 400, 15; "Guardar" | Row "Banco" "S/ 400.00 · día 15 · saldo S/ 2,000.00"; Ajustes "1 deuda · S/ 2,000.00"; Diario "PRÓXIMA CUOTA · 15 NOV" (§6) | B-022 |
+| B-022 | Create a debt | P0 | F | S-B0, K13 | "Agregar deuda": Banco, 2000, 400, 15; "Guardar" | Row "Banco" "S/ 400.00 · día 15 · saldo S/ 2,000.00"; Más "1 deuda · S/ 2,000.00"; Diario "PRÓXIMA CUOTA · 15 NOV" (§6) | B-022 |
 | B-023 | Debt validation | P1 | N | Deudas form | Save with: name spaces; balance empty; balance `-5`; cuota `0`; día `0`, `32`, `abc` | "Escribe un nombre"; "Escribe el saldo"; "El saldo no puede ser negativo"; "La cuota debe ser mayor que cero"; "El día de pago va de 1 a 31"; several errors show together; nothing saved. Balance 0 and cuota > saldo are accepted | — |
 | B-024 | Edit a debt | P1 | F | B-022 | "EDITAR": cuota 500 | Title "EDITAR DEUDA", fields prefilled 2000 / 400 / 15; row shows S/ 500.00 | — |
-| B-025 | Delete a debt | P1 | F | B-022 | "ELIMINAR": cancel, then confirm | "¿Eliminar deuda?" "Se borrará Banco con sus pagos registrados."; cancel keeps; "Eliminar" removes; Ajustes row back to empty | — |
+| B-025 | Delete a debt | P1 | F | B-022 | "ELIMINAR": cancel, then confirm | "¿Eliminar deuda?" "Se borrará Banco con sus pagos registrados."; cancel keeps; "Eliminar" removes; the row of Más reads "Sin definir" again | — |
 | B-026 | Double tap Guardar on a new debt | P1 | X | Deudas form filled | Double tap "Guardar" | Exactly one "Banco" row | B-026 |
 | B-027 | Mark the installment paid | P0 | F | B-022, K13 | "MARCAR CUOTA PAGADA" | Saldo S/ 1,600.00; row "CUOTA PAGADA"/"PAGADO", mark button gone; Resumen "Cuotas pagadas este mes" 1 (§6) | B-027 |
 | B-028 | No double payment | P1 | X | B-022 | Double tap "MARCAR CUOTA PAGADA"; relaunch | Saldo S/ 1,600.00 (one deduction) | — |
@@ -40,7 +40,7 @@ Covers setup, debts, payments, the purchase goal and backup. Base seed: S-B0. Cl
 | B-041 | February reminder | P2 | E | debt día 31, K18 | W2 | "…vence el 28" | — |
 | B-042 | No reminder until a time is chosen | P1 | F | S-B0 with one debt | W3 | No `debt_reminder` work enqueued (principles: no forced defaults) | — |
 | B-043 | Goal empty and validation | P1 | N | S-B0 | Meta de compra: save empty; name only; price `0`, `abc` | "Define tu meta de compra"; "Escribe qué quieres comprar"; "El precio debe ser mayor que cero" | — |
-| B-044 | Save a goal | P0 | F | S-B0 | "Zapatillas", 450, "Guardar meta" | "META · ZAPATILLAS", 0%, "Precio S/ 450.00", "Aportado S/ 0.00", "Te falta S/ 450.00", "Aún no hay aportes"; Ajustes "Zapatillas · S/ 450.00" (§6) | B-044 |
+| B-044 | Save a goal | P0 | F | S-B0 | "Zapatillas", 450, "Guardar meta" | "META · ZAPATILLAS", 0%, "Precio S/ 450.00", "Aportado S/ 0.00", "Te falta S/ 450.00", "Aún no hay aportes"; Más "Zapatillas · S/ 450.00" (§6) | B-044 |
 | B-045 | Double tap "Guardar meta" | P2 | X | form filled | Double tap | One goal; no error snackbar | — |
 | B-046 | Add a contribution | P0 | F | B-044, K13 | "Agregar aporte" 100, "Guardar" | 22%, "Aportado S/ 100.00", "Te falta S/ 350.00"; row date "Martes 10 noviembre", S/ 100.00 (§6) | B-046 |
 | B-047 | Contribution validation | P2 | N | B-044 | Amounts `0`, `-5`, `abc`, empty | "El aporte debe ser mayor que cero"; nothing added | — |
