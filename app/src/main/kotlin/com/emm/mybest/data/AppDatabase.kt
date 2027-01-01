@@ -71,7 +71,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         const val DB_NAME = "my_best_db"
-        const val SCHEMA_VERSION = 13
+        const val SCHEMA_VERSION = 14
         const val V1_SCHEMA_VERSION = 10
     }
 }

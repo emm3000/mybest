@@ -18,9 +18,12 @@ private const val V10_SCHEMA_VERSION = 10
 private const val V11_SCHEMA_VERSION = 11
 private const val V12_SCHEMA_VERSION = 12
 private const val V13_SCHEMA_VERSION = 13
+private const val V14_SCHEMA_VERSION = 14
 private const val CAPTURED_NOTIFICATION = "captured_notification"
+private const val GOAL_CONTRIBUTION = "goal_contribution"
 private const val NOTE = "note"
 private const val OUTING_EXPENSE = "outing_expense"
+private val TABLES_WITH_A_COLUMN_ADDED_SINCE_V1 = setOf(CAPTURED_NOTIFICATION, GOAL_CONTRIBUTION)
 private const val PRE_V1_WEIGHT_ROW =
     "INSERT INTO daily_weight VALUES ('w1', '2026-01-01', 70.0, NULL, NULL, 1000, 1000)"
 private const val V10_CAPTURED_ROW =
@@ -56,8 +59,9 @@ class AppDatabaseMigrationsTest {
 
         assertEquals(V1_TABLES, seeded.keys)
         assertTrue(seeded.values.all { it.size == 1 })
-        assertEquals(seeded, reopened.minus(setOf(NOTE, OUTING_EXPENSE)).withoutKeyColumn())
+        assertEquals(seeded, reopened.minus(setOf(NOTE, OUTING_EXPENSE)).withoutLastColumnOf(TABLES_WITH_A_COLUMN_ADDED_SINCE_V1))
         assertTrue(reopened.getValue(CAPTURED_NOTIFICATION).all { it.last() == null })
+        assertTrue(reopened.getValue(GOAL_CONTRIBUTION).all { it.last() == null })
         assertTrue(reopened.getValue(NOTE).isEmpty())
         assertTrue(reopened.getValue(OUTING_EXPENSE).isEmpty())
     }
@@ -112,6 +116,23 @@ class AppDatabaseMigrationsTest {
     }
 
     @Test
+    fun v13_database_keeps_one_row_of_every_table_and_gets_a_null_outing_in_goal_contribution() {
+        val seeded = helper.createDatabase(TEST_DB, V13_SCHEMA_VERSION).use { db ->
+            ONE_ROW_PER_V13_TABLE.forEach { db.execSQL(it) }
+            snapshotOf(db)
+        }
+
+        val migrated = helper.runMigrationsAndValidate(TEST_DB, V14_SCHEMA_VERSION, true, MIGRATION_13_14).use { db ->
+            snapshotOf(db)
+        }
+
+        assertEquals(V13_TABLES, seeded.keys)
+        assertTrue(seeded.values.all { it.size == 1 })
+        assertEquals(seeded, migrated.withoutLastColumnOf(setOf(GOAL_CONTRIBUTION)))
+        assertTrue(migrated.getValue(GOAL_CONTRIBUTION).all { it.last() == null })
+    }
+
+    @Test
     fun pre_v1_database_is_recreated_empty_when_opened_by_the_app() {
         helper.createDatabase(TEST_DB, PRE_V1_SCHEMA_VERSION).use { db -> db.execSQL(PRE_V1_WEIGHT_ROW) }
 
@@ -131,5 +152,5 @@ class AppDatabaseMigrationsTest {
             .build()
 }
 
-private fun Map<String, List<List<String?>>>.withoutKeyColumn(): Map<String, List<List<String?>>> =
-    mapValues { (table, rows) -> if (table == CAPTURED_NOTIFICATION) rows.map { it.dropLast(1) } else rows }
+private fun Map<String, List<List<String?>>>.withoutLastColumnOf(tables: Set<String>): Map<String, List<List<String?>>> =
+    mapValues { (table, rows) -> if (table in tables) rows.map { it.dropLast(1) } else rows }

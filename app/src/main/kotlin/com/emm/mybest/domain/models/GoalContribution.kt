@@ -10,4 +10,5 @@ data class GoalContribution(
     val id: Long,
     val appDay: LocalDate,
     val amount: Money,
+    val outingId: Long? = null,
 )

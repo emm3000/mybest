@@ -18,7 +18,8 @@ class PurchaseGoalMappersTest {
 
     @Test
     fun `a goal contribution round-trips through the entity`() {
-        val contribution = GoalContribution(id = 7, appDay = LocalDate(2026, 10, 23), amount = Money(5_050))
+        val contribution =
+            GoalContribution(id = 7, appDay = LocalDate(2026, 10, 23), amount = Money(5_050), outingId = 3)
 
         assertEquals(contribution, contribution.toEntity().toDomain())
     }

@@ -35,6 +35,8 @@ interface PurchaseGoalRepository {
      */
     suspend fun addContribution(appDay: LocalDate, amount: Money)
 
+    suspend fun addOutingLeftoverOnce(outingId: Long, appDay: LocalDate, amount: Money): Boolean
+
     /**
      * Removes the contribution with [id], if any.
      */

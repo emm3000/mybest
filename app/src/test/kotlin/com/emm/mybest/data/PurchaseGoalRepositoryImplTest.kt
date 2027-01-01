@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PurchaseGoalRepositoryImplTest {
@@ -44,6 +46,21 @@ class PurchaseGoalRepositoryImplTest {
         repository.addContribution(friday, Money(5_000))
 
         coVerify { purchaseGoalDao.insertContribution(GoalContributionEntity(appDay = friday, amountCents = 5_000)) }
+    }
+
+    @Test
+    fun `addOutingLeftoverOnce inserts a contribution that names its outing`() = runTest {
+        val leftover = GoalContributionEntity(appDay = LocalDate(2026, 10, 24), amountCents = 4_000, outingId = 7)
+        coEvery { purchaseGoalDao.insertContributionOrIgnore(leftover) } returns 1
+
+        assertTrue(repository.addOutingLeftoverOnce(outingId = 7, LocalDate(2026, 10, 24), Money(4_000)))
+    }
+
+    @Test
+    fun `addOutingLeftoverOnce reports that the outing already gave its leftover`() = runTest {
+        coEvery { purchaseGoalDao.insertContributionOrIgnore(any()) } returns PurchaseGoalDao.IGNORED_INSERT_ID
+
+        assertFalse(repository.addOutingLeftoverOnce(outingId = 7, LocalDate(2026, 10, 24), Money(4_000)))
     }
 
     @Test

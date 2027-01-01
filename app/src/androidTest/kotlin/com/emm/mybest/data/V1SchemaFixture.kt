@@ -16,7 +16,7 @@ internal val ONE_ROW_PER_V1_TABLE = listOf(
     "INSERT INTO debt VALUES (1, 'Tarjeta', 320000, 42000, 15)",
     "INSERT INTO debt_payment VALUES (1, '2026-03', 42000)",
     "INSERT INTO purchase_goal VALUES (1, 'Bicicleta', 150000)",
-    "INSERT INTO goal_contribution VALUES (1, '2026-03-15', 5000)",
+    "INSERT INTO goal_contribution (id, app_day, amount_cents) VALUES (1, '2026-03-15', 5000)",
     "INSERT INTO capture_app VALUES ('com.bcp.innovacxion.yapeapp')",
     "INSERT INTO captured_notification (id, package_name, title, text, posted_at_epoch_ms) " +
         "VALUES (1, 'com.bcp.innovacxion.yapeapp', 'Yape', 'Te yapearon S/ 20', 1773600000000)",
@@ -29,10 +29,14 @@ internal val V12_TABLES = V1_TABLES + "note"
 internal val ONE_ROW_PER_V12_TABLE = ONE_ROW_PER_V1_TABLE +
     "INSERT INTO note (id, app_day, created_at_epoch_ms, text) VALUES (1, '2026-03-14', 1773546600000, 'Volví a las 2')"
 
-internal val CURRENT_TABLES = V12_TABLES + "outing_expense"
+internal val V13_TABLES = V12_TABLES + "outing_expense"
 
-internal val ONE_ROW_PER_CURRENT_TABLE = ONE_ROW_PER_V12_TABLE +
+internal val ONE_ROW_PER_V13_TABLE = ONE_ROW_PER_V12_TABLE +
     "INSERT INTO outing_expense VALUES (1, 1, 1773543600000, 2500, 1)"
+
+internal val CURRENT_TABLES = V13_TABLES
+
+internal val ONE_ROW_PER_CURRENT_TABLE = ONE_ROW_PER_V13_TABLE
 
 internal fun snapshotOf(database: SupportSQLiteDatabase): Map<String, List<List<String?>>> =
     userTablesOf(database).associateWith { table -> rowsOf(database, table) }
