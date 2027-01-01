@@ -79,7 +79,9 @@ Version 10 is the v1 schema. Only older databases are recreated; every later cha
 2. When a time changes it calls a scheduler: the contract is in `domain/reminder/`, the WorkManager version in `data/reminder/`.
 3. When the work runs, the worker posts the notification. The check-in, debt and photo reminders first ask a use case in `domain/usecase/reminder/` whether they still apply.
 
-`MyBestApp` gives WorkManager its `Configuration`, and the manifest removes the default initializer. WorkManager then starts when `SyncRemindersUseCase` or a system job first asks for it, always after Koin. If its start-up check finds the disk full, the failure is logged and the process goes on. `DiskFailureReportingExecutor` does the same for a system job that starts with the disk full, which that check does not cover. The reminders can stay unscheduled from then until a new process starts with free space: opening the app while the old process is alive is not enough.
+`MyBestApp` gives WorkManager its `Configuration`, and the manifest removes the default initializer. WorkManager then starts when `SyncRemindersUseCase` or a system job first asks for it, always after Koin. If its start-up check finds the disk full, the failure is logged and the process goes on. `DiskFailureReportingExecutor` does the same for a system job that starts with the disk full, which that check does not cover. Either one can leave reminders without a system job while the database of WorkManager still says that they are scheduled.
+
+So both failures, and an enqueue that fails, request a `ReminderRecovery`. It starts when `MainActivity` comes to the front with space to write, and `SyncRemindersUseCase` then starts over: a reminder that is still in the database gets its system job back with the same date, one that is not there is scheduled from now, and one that is off is cancelled. Without a request, coming to the front does nothing.
 
 The return reminder is the exception: it happens once, at an exact moment of an outing, so it uses `AlarmManager` and not WorkManager.
 
