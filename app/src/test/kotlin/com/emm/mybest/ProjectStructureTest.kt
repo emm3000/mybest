@@ -30,7 +30,7 @@ class ProjectStructureTest {
 
     private val commentsLeft = mapOf(
         "core/coroutines" to 1,
-        "core/datetime" to 11,
+        "core/datetime" to 10,
         "core/money" to 5,
         "core/navigation" to 24,
         "core/permission" to 2,

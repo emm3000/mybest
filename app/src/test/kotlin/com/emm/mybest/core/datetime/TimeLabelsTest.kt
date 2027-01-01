@@ -13,6 +13,13 @@ class TimeLabelsTest {
     }
 
     @Test
+    fun `formats a length of time without the part that is zero`() {
+        assertEquals("4\u00A0h 17\u00A0min", formatHoursAndMinutes(257))
+        assertEquals("2\u00A0h", formatHoursAndMinutes(120))
+        assertEquals("59\u00A0min", formatHoursAndMinutes(59))
+    }
+
+    @Test
     fun `formats the time as read on a twelve hour clock`() {
         assertEquals("2:00", LocalTime(2, 0).formatTwelveHourClock())
         assertEquals("6:30", LocalTime(18, 30).formatTwelveHourClock())

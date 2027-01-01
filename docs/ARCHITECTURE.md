@@ -39,7 +39,7 @@ A notification or launcher shortcut starts `MainActivity` with an action from `N
 
 ## Time
 
-Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr/0003-app-day-ends-at-5am.md)). `AppDayClock` gives the current app day and emits again when it changes. Its wait for 05:00 does not count the time the phone sleeps, so `MainActivity` and Diario tell it when the app is back in the foreground. The other cutoffs are next to it in `core/datetime/`: morning ends at 12:00 and evening starts at 18:00.
+Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr/0003-app-day-ends-at-5am.md)). `AppDayClock` gives the current app day and emits again when it changes. It also gives the current minute for the countdown of the live outing. Its waits do not count the time the phone sleeps, so `MainActivity` and Diario tell it when the app is back in the foreground. The other cutoffs are next to it in `core/datetime/`: morning ends at 12:00 and evening starts at 18:00.
 
 ## Persistence
 

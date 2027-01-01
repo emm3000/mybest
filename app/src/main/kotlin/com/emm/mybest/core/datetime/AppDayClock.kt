@@ -1,10 +1,12 @@
 package com.emm.mybest.core.datetime
 
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
@@ -50,50 +52,46 @@ class AppDayClock(
 
     fun localDateTimeOf(instant: Instant): LocalDateTime = instant.toLocalDateTime(timeZone)
 
-    fun startOf(appDay: LocalDate): Instant = LocalDateTime(appDay, APP_DAY_START).toInstant(timeZone)
+    fun startOf(appDay: LocalDate): Instant = instantOf(appDay, APP_DAY_START)
 
-    fun observeToday(): Flow<LocalDate> = flow {
-        var seenReturns = returns.value
-        var current = today()
+    fun instantOf(appDay: LocalDate, time: LocalTime): Instant {
+        val date = if (time < APP_DAY_START) appDay.plus(1, DateTimeUnit.DAY) else appDay
+        return LocalDateTime(date, time).toInstant(timeZone)
+    }
+
+    fun observeToday(): Flow<LocalDate> {
+        val startOfNextDay = { now: Instant -> startOf(appDayOf(now).plus(1, DateTimeUnit.DAY)) }
+        return clock.observe(returns, startOfNextDay).map(::appDayOf).distinctUntilChanged()
+    }
+
+    fun observeMinutes(): Flow<Instant> = clock.observe(returns) { now ->
+        Instant.fromEpochSeconds((now.epochSeconds / SECONDS_PER_MINUTE + 1) * SECONDS_PER_MINUTE)
+    }
+
+    fun observeLocalDateTime(at: List<LocalTime>): Flow<LocalDateTime> =
+        clock.observe(returns) { now -> at.nextAfter(now, timeZone) }.map(::localDateTimeOf)
+}
+
+private fun Clock.observe(returns: StateFlow<Int>, nextAfter: (Instant) -> Instant): Flow<Instant> = flow {
+    var seenReturns = returns.value
+    var current = now()
+    emit(current)
+    while (true) {
+        val isReturned = returns.isChangedWithin(nextAfter(current) - now(), seenReturns)
+        if (!isReturned && now() == current) break
+        seenReturns = returns.value
+        current = now()
         emit(current)
-        while (true) {
-            val beforeDelay = clock.now()
-            val untilNextDay = startOf(current.plus(1, DateTimeUnit.DAY)) - beforeDelay
-            val isReturned = returns.isChangedWithin(untilNextDay, seenReturns)
-            if (!isReturned && clock.now() == beforeDelay) break
-            seenReturns = returns.value
-            val next = today()
-            if (next != current) {
-                current = next
-                emit(current)
-            }
-        }
-    }
-
-    /**
-     * Emits the local date and time now and again each time the clock reaches one of the local times in [at].
-     */
-    fun observeLocalDateTime(at: List<LocalTime>): Flow<LocalDateTime> = flow {
-        emit(localDateTimeOf(clock.now()))
-        while (awaitNextOccurrence(at)) emit(localDateTimeOf(clock.now()))
-    }
-
-    private suspend fun awaitNextOccurrence(times: List<LocalTime>): Boolean {
-        val beforeDelay = clock.now()
-        val next = nextOccurrence(times, beforeDelay) ?: return false
-        delay((next - beforeDelay).coerceAtLeast(Duration.ZERO))
-        return clock.now() != beforeDelay
-    }
-
-    private fun nextOccurrence(times: List<LocalTime>, after: Instant): Instant? {
-        val date = localDateTimeOf(after).date
-        return times
-            .flatMap { time -> listOf(date, date.plus(1, DateTimeUnit.DAY)).map { LocalDateTime(it, time) } }
-            .map { it.toInstant(timeZone) }
-            .filter { it > after }
-            .minOrNull()
     }
 }
 
 private suspend fun Flow<Int>.isChangedWithin(timeout: Duration, seen: Int): Boolean =
     withTimeoutOrNull(timeout.coerceAtLeast(Duration.ZERO)) { first { it != seen } } != null
+
+private fun List<LocalTime>.nextAfter(instant: Instant, timeZone: TimeZone): Instant {
+    val date = instant.toLocalDateTime(timeZone).date
+    return listOf(date, date.plus(1, DateTimeUnit.DAY))
+        .flatMap { day -> map { time -> LocalDateTime(day, time).toInstant(timeZone) } }
+        .filter { it > instant }
+        .min()
+}
