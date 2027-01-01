@@ -2,7 +2,8 @@ package com.emm.mybest.features.preouting.presentation.live
 
 import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.core.money.Money
-import com.emm.mybest.domain.outing.LiveOuting
+import com.emm.mybest.domain.usecase.outing.CutWristbandResult
+import com.emm.mybest.domain.usecase.outing.CutWristbandUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseResult
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
@@ -24,22 +25,23 @@ class LiveOutingLog(
     private val observeMinutesToReturn: ObserveMinutesToReturnUseCase,
     private val logExpense: LogOutingExpenseUseCase,
     private val undoLastExpense: UndoLastOutingExpenseUseCase,
-    private val prompt: AmountPrompt,
+    private val cutWristband: CutWristbandUseCase,
+    private val prompt: CurrentPrompt,
 ) {
     private val changesInTapOrder = Mutex()
 
     fun observeOn(appDay: LocalDate): Flow<LiveOutingState> =
-        observeLiveOuting().filterNotNull().flatMapLatest { outing -> observeState(appDay, outing) }
-
-    private fun observeState(appDay: LocalDate, outing: LiveOuting): Flow<LiveOutingState> = combine(
-        observeMinutesToReturn(appDay, outing.limits.returnTime),
-        prompt.observeFor(outing.id),
-    ) { minutes, askedAmount -> outing.toState(appDay, minutes, askedAmount) }
+        observeLiveOuting().filterNotNull().flatMapLatest { outing ->
+            combine(
+                observeMinutesToReturn(appDay, outing.limits.returnTime),
+                prompt.observeFor(outing.id),
+            ) { minutes, prompt -> outing.toState(appDay, minutes, prompt) }
+        }
 
     suspend fun applyIntent(intent: PreOutingIntent.LiveOutingIntent): PreOutingEffect? = when (intent) {
         PreOutingIntent.OnDrinkClick -> changeWithPromptClosed { logDrinkAtLastPrice() }
-        PreOutingIntent.OnDrinkLongClick -> changeWithPromptClosed { ask(AskedAmount.DRINK_PRICE) }
-        PreOutingIntent.OnOtherExpenseClick -> changeWithPromptClosed { ask(AskedAmount.OTHER_EXPENSE) }
+        PreOutingIntent.OnDrinkLongClick -> changeWithPromptClosed { open(AskedAmount.DRINK_PRICE) }
+        PreOutingIntent.OnOtherExpenseClick -> changeWithPromptClosed { open(AskedAmount.OTHER_EXPENSE) }
         PreOutingIntent.OnUndoClick -> changeWithPromptClosed {
             undoLastExpense()
             null
@@ -49,16 +51,32 @@ class LiveOutingLog(
             prompt.close()
             null
         }
+        is PreOutingIntent.CutIntent -> applyCutIntent(intent)
+    }
+
+    private suspend fun applyCutIntent(intent: PreOutingIntent.CutIntent): PreOutingEffect? = when (intent) {
+        PreOutingIntent.OnArrivedClick -> changeWithPromptClosed { open(LiveOutingPrompt.Cut) }
+        PreOutingIntent.OnCutDismiss -> {
+            if (!prompt.hasJustOpened()) prompt.close()
+            null
+        }
+        PreOutingIntent.OnWristbandCut -> change { cut() }
+    }
+
+    private suspend fun cut(): PreOutingEffect? {
+        val result = attempt { cutWristband() }.onFailure { prompt.close() }.getOrThrow()
+        return when (result) {
+            is CutWristbandResult.Cut -> PreOutingEffect.OpenOutingResult(result.outingId)
+            CutWristbandResult.NoLiveOuting -> null
+        }
     }
 
     private suspend fun changeWithPromptClosed(block: suspend () -> PreOutingEffect?): PreOutingEffect? {
         if (prompt.hasJustClosed()) return null
-        return change { if (isPromptOpen()) null else block() }
-    }
-
-    private suspend fun isPromptOpen(): Boolean {
-        val outing = observeLiveOuting().first() ?: return false
-        return prompt.isOpenFor(outing.id)
+        return change {
+            val outing = observeLiveOuting().first()
+            if (outing != null && prompt.isOpenFor(outing.id)) null else block()
+        }
     }
 
     private suspend fun change(block: suspend () -> PreOutingEffect?): PreOutingEffect? = changesInTapOrder.withLock {
@@ -66,18 +84,19 @@ class LiveOutingLog(
     }
 
     private suspend fun logDrinkAtLastPrice(): PreOutingEffect? {
-        val price = observeLiveOuting().first()?.drinkPrice ?: return ask(AskedAmount.DRINK_PRICE)
+        val price = observeLiveOuting().first()?.drinkPrice ?: return open(AskedAmount.DRINK_PRICE)
         return log(price, isDrink = true)
     }
 
-    private suspend fun ask(amount: AskedAmount): PreOutingEffect? {
+    private suspend fun open(opened: LiveOutingPrompt): PreOutingEffect? {
         val outing = observeLiveOuting().first() ?: return PreOutingEffect.ActionFailed
-        prompt.open(outing.id, amount)
+        prompt.open(outing.id, opened)
         return null
     }
 
     private suspend fun logAskedAmount(amount: Money): PreOutingEffect? {
-        val askedAmount = prompt.close() ?: return null
+        val askedAmount = prompt.askedAmount ?: return null
+        prompt.close()
         return change { log(amount, isDrink = askedAmount == AskedAmount.DRINK_PRICE) }
     }
 

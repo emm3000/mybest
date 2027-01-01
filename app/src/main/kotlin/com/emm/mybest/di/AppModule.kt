@@ -146,7 +146,7 @@ import com.emm.mybest.features.photo.presentation.ComparePhotosViewModel
 import com.emm.mybest.features.photo.presentation.PhotosViewModel
 import com.emm.mybest.features.photo.presentation.viewer.PhotoViewerViewModel
 import com.emm.mybest.features.preouting.presentation.PreOutingViewModel
-import com.emm.mybest.features.preouting.presentation.live.AmountPrompt
+import com.emm.mybest.features.preouting.presentation.live.CurrentPrompt
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
 import com.emm.mybest.features.settings.presentation.SettingsViewModel
 import com.emm.mybest.features.settings.presentation.backup.BackupFileNames
@@ -208,7 +208,7 @@ val appModule = module {
     factory { CutWristbandUseCase(get(), get(), get()) }
     factory { ObserveLiveOutingUseCase(get(), get(), get()) }
     factory { ObserveMinutesToReturnUseCase(get()) }
-    factory { LiveOutingLog(get(), get(), get(), get(), AmountPrompt()) }
+    factory { LiveOutingLog(get(), get(), get(), get(), get(), CurrentPrompt()) }
 
     single { get<AppDatabase>().debtDao() }
     single { get<AppDatabase>().purchaseGoalDao() }

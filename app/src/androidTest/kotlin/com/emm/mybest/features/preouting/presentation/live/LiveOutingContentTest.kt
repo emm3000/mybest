@@ -42,6 +42,7 @@ class LiveOutingContentTest {
         drinkPriceLabel = null,
         lastExpense = null,
         askedAmount = null,
+        isCutting = false,
     )
     private val oneDrinkLogged = nothingLogged.copy(
         moneyLeftOrOver = Money(95_00),

@@ -1,39 +1,29 @@
 package com.emm.mybest.features.preouting.presentation.live
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
-import com.emm.mybest.R
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.features.preouting.presentation.GROUND_GUTTER
 import com.emm.mybest.features.preouting.presentation.PreOutingIntent
+import com.emm.mybest.features.preouting.presentation.cut.CutSwap
+import com.emm.mybest.features.preouting.presentation.cut.Flood
+import com.emm.mybest.features.preouting.presentation.cut.NotYetButton
 import com.emm.mybest.ui.components.wristband.WristbandEnd
 import com.emm.mybest.ui.theme.WristbandColor
-import com.emm.mybest.ui.theme.WristbandType
 
-private val DAY_TOP_PADDING = 16.dp
-private val ADVICE_TOP_PADDING = 6.dp
-private val ADVICE_BOTTOM_PADDING = 12.dp
-private const val DAY_ALPHA = 0.72f
-private const val SPACE_ABOVE_MONEY = 1f
-private const val SPACE_BELOW_MONEY = 0.6f
 private const val SHARE_ABOVE_WRISTBAND = 1.12f / 2.12f
 private val ROOM_FOR_ADVICE_AND_CONTROLS = 262.dp
 
@@ -44,17 +34,28 @@ internal fun LiveOutingContent(
     modifier: Modifier = Modifier,
 ) {
     val color = WristbandColor.ofOuting(outing.outingNumber)
+    val cut = rememberWristbandCut(outing.isCutting) { onIntent(PreOutingIntent.OnWristbandCut) }
+    val onNotYet = { if (!cut.isFinished) onIntent(PreOutingIntent.OnCutDismiss) }
+    BackHandler(enabled = outing.isCutting, onBack = onNotYet)
     Box(modifier.fillMaxSize().background(color.ground)) {
         BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding()) {
             val heightAboveWristband = heightAboveWristbandIn(maxHeight)
             Column {
-                WhatIsLeft(outing, heightAboveWristband, Modifier.weight(1f).verticalScroll(rememberScrollState()))
-                ExpenseControls(
-                    drinkPriceLabel = outing.drinkPriceLabel,
-                    lastExpense = outing.lastExpense,
-                    drinkColor = color.fill,
-                    onIntent = onIntent,
-                )
+                WhatIsLeft(outing, cut, heightAboveWristband, Modifier.weight(1f))
+                CutSwap(outing.isCutting, contentAlignment = Alignment.BottomCenter) { isCutting ->
+                    if (isCutting) {
+                        NotYetButton(
+                            onClick = onNotYet,
+                            modifier = Modifier.padding(
+                                start = GROUND_GUTTER,
+                                end = GROUND_GUTTER,
+                                bottom = CONTROLS_BOTTOM_PADDING,
+                            ),
+                        )
+                    } else {
+                        ExpenseControls(outing.drinkPriceLabel, outing.lastExpense, color.fill, onIntent)
+                    }
+                }
             }
         }
         AmountPanel(
@@ -63,49 +64,13 @@ internal fun LiveOutingContent(
             onAmountClick = { onIntent(PreOutingIntent.OnAmountClick(it)) },
             onDismiss = { onIntent(PreOutingIntent.OnAmountDismiss) },
         )
+        Flood(color.fill, share = { cut.flood })
     }
 }
 
 private fun heightAboveWristbandIn(screenHeight: Dp): Dp {
     val freeHeight = screenHeight - WORN_WRISTBAND_HEIGHT
     return minOf(freeHeight * SHARE_ABOVE_WRISTBAND, freeHeight - ROOM_FOR_ADVICE_AND_CONTROLS).coerceAtLeast(0.dp)
-}
-
-@Composable
-private fun WhatIsLeft(outing: LiveOutingState, heightAboveWristband: Dp, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        Column(Modifier.heightIn(min = heightAboveWristband).padding(horizontal = GROUND_GUTTER)) {
-            BasicText(
-                text = outing.dayLabel,
-                modifier = Modifier.padding(top = DAY_TOP_PADDING),
-                style = WristbandType.label.copy(color = Color.White.copy(alpha = DAY_ALPHA)),
-            )
-            Spacer(Modifier.weight(SPACE_ABOVE_MONEY))
-            MoneyLeft(money = outing.moneyLeftOrOver, isOver = outing.isOverMoney, limitLabel = outing.moneyLimitLabel)
-            Spacer(Modifier.weight(SPACE_BELOW_MONEY))
-        }
-        WornWristband(
-            outingNumber = outing.outingNumber,
-            returnTimeLabel = outing.returnTimeLabel,
-            drinkLimit = outing.drinkLimit,
-            drinksLeft = outing.drinksLeft,
-            end = outing.wristbandEnd,
-        )
-        BasicText(
-            text = outing.advice.inWords(),
-            modifier = Modifier
-                .padding(horizontal = GROUND_GUTTER)
-                .padding(top = ADVICE_TOP_PADDING, bottom = ADVICE_BOTTOM_PADDING),
-            style = WristbandType.lead.copy(color = Color.White),
-        )
-    }
-}
-
-@Composable
-private fun ReturnAdvice.inWords(): String = when (this) {
-    is ReturnAdvice.TimeLeft -> stringResource(R.string.live_outing_time_left, label)
-    ReturnAdvice.NoDrinksLeft -> stringResource(R.string.live_outing_no_drinks_left)
-    ReturnAdvice.TimeToReturn -> stringResource(R.string.live_outing_time_to_return)
 }
 
 private val nothingLogged = LiveOutingState(
@@ -122,6 +87,7 @@ private val nothingLogged = LiveOutingState(
     drinkPriceLabel = null,
     lastExpense = null,
     askedAmount = null,
+    isCutting = false,
 )
 
 private val overTheMoney = nothingLogged.copy(
@@ -163,4 +129,10 @@ private fun LiveOutingAskingExpensePreview() {
 @Composable
 private fun LiveOutingLargeFontPreview() {
     LiveOutingContent(overTheMoney.copy(advice = ReturnAdvice.TimeToReturn), onIntent = {})
+}
+
+@Preview
+@Composable
+private fun LiveOutingCuttingPreview() {
+    LiveOutingContent(overTheMoney.copy(isCutting = true), onIntent = {})
 }

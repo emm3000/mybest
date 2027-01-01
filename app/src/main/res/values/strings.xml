@@ -297,6 +297,11 @@
     <string name="live_outing_price_title">¿Cuánto cuesta el trago aquí?</string>
     <string name="live_outing_other_expense_title">¿Cuánto gastaste?</string>
     <string name="live_outing_amount_close">Cerrar</string>
+    <string name="live_outing_arrived">Ya llegué a casa</string>
+    <string name="cut_title">Corta tu pulsera</string>
+    <string name="cut_body">Desliza hacia abajo sobre la línea.</string>
+    <string name="cut_action">Cortar</string>
+    <string name="cut_not_yet">Todavía no</string>
     <string name="pre_outing_closed">Hoy ya saliste</string>
     <string name="pre_outing_closed_note">Tu pulsera ya está cortada.</string>
     <string name="pre_outing_closed_see_result">Ver cómo te fue</string>

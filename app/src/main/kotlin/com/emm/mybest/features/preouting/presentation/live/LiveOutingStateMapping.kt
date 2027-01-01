@@ -9,7 +9,7 @@ import com.emm.mybest.domain.outing.LiveOuting
 import com.emm.mybest.ui.components.wristband.WristbandEnd
 import kotlinx.datetime.LocalDate
 
-internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, askedAmount: AskedAmount?) = LiveOutingState(
+internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, prompt: LiveOutingPrompt?) = LiveOutingState(
     outingNumber = id,
     dayLabel = appDay.formatEsSpokenDate(),
     isOverMoney = moneyLeft.isNegative,
@@ -22,7 +22,8 @@ internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, askedAm
     advice = adviceAt(minutesToReturn),
     drinkPriceLabel = drinkPrice?.formatPenWithoutZeroCents(),
     lastExpense = expenses.lastOrNull()?.let { LastExpense(it.amount.formatPenWithoutZeroCents(), it.isDrink) },
-    askedAmount = askedAmount,
+    askedAmount = prompt as? AskedAmount,
+    isCutting = prompt == LiveOutingPrompt.Cut,
 )
 
 private fun LiveOuting.adviceAt(minutesToReturn: Int): ReturnAdvice = when {
