@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.notes
 
 import androidx.compose.runtime.Immutable
 import com.emm.mybest.domain.validation.NOTE_MAX_LENGTH

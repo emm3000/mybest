@@ -137,9 +137,9 @@ import com.emm.mybest.features.debts.presentation.DebtsUseCases
 import com.emm.mybest.features.debts.presentation.DebtsViewModel
 import com.emm.mybest.features.goal.presentation.PurchaseGoalUseCases
 import com.emm.mybest.features.goal.presentation.PurchaseGoalViewModel
-import com.emm.mybest.features.history.presentation.HistoryNoteUseCases
 import com.emm.mybest.features.history.presentation.HistoryViewModel
 import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
+import com.emm.mybest.features.history.presentation.notes.NoteEditor
 import com.emm.mybest.features.home.presentation.HomeUseCases
 import com.emm.mybest.features.home.presentation.HomeViewModel
 import com.emm.mybest.features.onboarding.presentation.OnboardingViewModel
@@ -292,13 +292,14 @@ val appModule = module {
     viewModel { AddWeightViewModel(get(), get(), get()) }
     viewModel { PhotosViewModel(get(), get(), get(), get()) }
     factory { PhotoEditor(get(), get()) }
+    factory { NoteEditor(get(), get(), get()) }
     viewModel {
         HistoryViewModel(
             get(),
             get(),
             get(),
             get(),
-            HistoryNoteUseCases(get(), get(), get()),
+            get(),
             get(),
         )
     }

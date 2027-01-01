@@ -1,4 +1,4 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.notes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
 import com.emm.mybest.domain.validation.NoteValidationError
+import com.emm.mybest.features.history.presentation.HistoryIntent
 import com.emm.mybest.ui.components.ButtonVariant
 import com.emm.mybest.ui.components.HBottomSheet
 import com.emm.mybest.ui.components.HButton
@@ -31,7 +32,7 @@ private const val NOTE_MAX_LINES = 8
 @Composable
 internal fun NoteEditorSheet(
     editor: NoteEditorState,
-    onIntent: (HistoryIntent) -> Unit,
+    onIntent: (HistoryIntent.NoteIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     HBottomSheet(
@@ -47,7 +48,7 @@ internal fun NoteEditorSheet(
 @Composable
 private fun NoteEditorContent(
     editor: NoteEditorState,
-    onIntent: (HistoryIntent) -> Unit,
+    onIntent: (HistoryIntent.NoteIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -74,7 +75,11 @@ private fun NoteEditorContent(
 }
 
 @Composable
-private fun NoteEditorButtons(isEditing: Boolean, onIntent: (HistoryIntent) -> Unit, modifier: Modifier = Modifier) {
+private fun NoteEditorButtons(
+    isEditing: Boolean,
+    onIntent: (HistoryIntent.NoteIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(SHEET_GAP)) {
         Row(horizontalArrangement = Arrangement.spacedBy(SHEET_GAP)) {
             HButton(

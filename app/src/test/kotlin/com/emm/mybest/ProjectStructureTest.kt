@@ -23,7 +23,6 @@ class ProjectStructureTest {
         "domain/models" to 53,
         "features/checkin/presentation" to 16,
         "features/goal/presentation" to 20,
-        "features/history/presentation" to 17,
         "features/home/presentation" to 30,
         "features/summary/presentation" to 21,
         "ui/components" to 25,

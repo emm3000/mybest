@@ -1,13 +1,14 @@
-package com.emm.mybest.features.history.presentation
+package com.emm.mybest.features.history.presentation.notes
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.emm.mybest.R
+import com.emm.mybest.features.history.presentation.HistoryIntent
 import com.emm.mybest.ui.components.HAlertDialog
 
 @Composable
-internal fun NoteDeleteDialog(onIntent: (HistoryIntent) -> Unit, modifier: Modifier = Modifier) {
+internal fun NoteDeleteDialog(onIntent: (HistoryIntent.NoteIntent) -> Unit, modifier: Modifier = Modifier) {
     HAlertDialog(
         modifier = modifier,
         title = stringResource(R.string.logbook_note_delete_title),
