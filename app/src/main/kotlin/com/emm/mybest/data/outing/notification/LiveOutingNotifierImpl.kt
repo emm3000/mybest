@@ -53,7 +53,7 @@ class LiveOutingNotifierImpl(
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openApp(ACTION_PRE_OUTING))
-            .setDeleteIntent(broadcast(LiveNotificationReceiver.dismissIntent(context, outing.appDay)))
+            .setDeleteIntent(broadcast(OutingNotificationReceiver.dismissIntent(context, outing.appDay)))
             .addAction(0, content.drinkLabelIn(context), drinkIntentOf(content))
             .addAction(0, context.getString(R.string.live_outing_other_expense), openApp(ACTION_OTHER_EXPENSE))
             .addAction(0, context.getString(R.string.live_notification_arrived), openApp(ACTION_CUT_WRISTBAND))
@@ -74,7 +74,7 @@ class LiveOutingNotifierImpl(
 
     private fun drinkIntentOf(content: LiveNotificationContent): PendingIntent {
         if (content.drinkPriceLabel == null) return openApp(ACTION_DRINK_PRICE)
-        return broadcast(LiveNotificationReceiver.logDrinkIntent(context))
+        return broadcast(OutingNotificationReceiver.logDrinkIntent(context))
     }
 
     private fun openApp(action: String): PendingIntent {
