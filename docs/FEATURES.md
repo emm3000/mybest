@@ -47,6 +47,7 @@ The daily checks view has the four checks, the week against the targets, shortcu
 - "Otro gasto" opens a panel with amounts of its own. It lowers the money left, and changes neither the drinks nor their price.
 - The last drink or other expense logged is shown with "Deshacer", which removes it. Undoing the only drink asks the price again.
 - For a moment after a panel closes, the buttons under it ignore taps, so a slow double tap does nothing more.
+- The buttons stay in sight below the rest, which scrolls when it does not fit.
 
 ## Check-in (`checkin`)
 
