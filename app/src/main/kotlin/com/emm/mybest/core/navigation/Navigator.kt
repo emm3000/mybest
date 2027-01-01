@@ -15,6 +15,19 @@ class Navigator(val state: NavigationState) {
         }
     }
 
+    fun openFromHome(route: NavKey) {
+        state.lastTransitionKind = NavTransitionKind.Instant
+        returnToRoot(state.topLevelRoute)
+        returnToRoot(state.startRoute)
+        state.topLevelRoute = state.startRoute
+        state.backStacks[state.startRoute]?.add(route)
+    }
+
+    private fun returnToRoot(topLevelRoute: NavKey) {
+        val stack = state.backStacks[topLevelRoute] ?: return
+        while (stack.size > 1) stack.removeLastOrNull()
+    }
+
     fun goBack() {
         val currentStack = state.backStacks[state.topLevelRoute]
             ?: error("Stack for ${state.topLevelRoute} not found")

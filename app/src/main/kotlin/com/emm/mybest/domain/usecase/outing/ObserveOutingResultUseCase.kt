@@ -3,38 +3,45 @@ package com.emm.mybest.domain.usecase.outing
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.Outing
+import com.emm.mybest.domain.models.ReturnTime
 import com.emm.mybest.domain.outing.CostliestHour
 import com.emm.mybest.domain.outing.OutingExpense
 import com.emm.mybest.domain.outing.OutingExpenseRepository
 import com.emm.mybest.domain.outing.OutingResult
+import com.emm.mybest.domain.repository.OutingRepository
 import com.emm.mybest.domain.usecase.relapse.ObserveReturnTimesUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.datetime.LocalTime
 
 private const val HOURS_PER_DAY = 24
 
 class ObserveOutingResultUseCase(
+    private val outingRepository: OutingRepository,
     private val expenseRepository: OutingExpenseRepository,
     private val observeReturnTimes: ObserveReturnTimesUseCase,
     private val appDayClock: AppDayClock,
 ) {
 
-    operator fun invoke(outing: Outing): Flow<OutingResult> {
-        val checkIn = requireNotNull(outing.checkIn) { "Outing ${outing.id} has no check-in, so it has no result" }
-        return combine(
-            expenseRepository.observeInLoggedOrder(outing.id),
-            observeReturnTimes(),
-        ) { expenses, returnTimes ->
-            OutingResult(
-                outingId = outing.id,
-                appDay = outing.appDay,
-                limits = outing.limits,
-                checkIn = checkIn,
-                costliestHour = costliestHourOf(expenses),
-                daysToReturn = returnTimes.find { it.relapseAppDay == outing.appDay }?.days,
-            )
-        }
+    operator fun invoke(outingId: Long): Flow<OutingResult> = combine(
+        outingRepository.observeAll(),
+        expenseRepository.observeInLoggedOrder(outingId),
+        observeReturnTimes(),
+    ) { outings, expenses, returnTimes ->
+        outings.find { it.id == outingId }?.toResult(expenses, returnTimes)
+    }.filterNotNull()
+
+    private fun Outing.toResult(expenses: List<OutingExpense>, returnTimes: List<ReturnTime>): OutingResult? {
+        val checkIn = checkIn ?: return null
+        return OutingResult(
+            outingId = id,
+            appDay = appDay,
+            limits = limits,
+            checkIn = checkIn,
+            costliestHour = costliestHourOf(expenses),
+            daysToReturn = returnTimes.find { it.relapseAppDay == appDay }?.days,
+        )
     }
 
     private fun costliestHourOf(expenses: List<OutingExpense>): CostliestHour? {

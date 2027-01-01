@@ -50,6 +50,7 @@ internal fun checkInViewModel(
         recordUnplannedOuting = RecordUnplannedOutingUseCase(repository),
         recordNoOuting = RecordNoOutingUseCase(repository),
         observeResult = ObserveOutingResultUseCase(
+            repository,
             expenses,
             ObserveReturnTimesUseCase(
                 ObserveRelapsesUseCase(repository, FakeSetupRepository()),

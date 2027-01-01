@@ -1,5 +1,8 @@
 package com.emm.mybest.core.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -75,6 +78,7 @@ private fun NavigationState.currentTransition() = when (lastTransitionKind) {
     NavTransitionKind.TabSwitch -> tabSwitchTransition()
     NavTransitionKind.Pop -> popTransition()
     NavTransitionKind.Push -> pushTransition()
+    NavTransitionKind.Instant -> EnterTransition.None togetherWith ExitTransition.None
 }
 
 @Composable
@@ -147,6 +151,7 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
     purchaseGoalEntry(navigator)
     notificationCaptureEntry(navigator)
     checkInEntry(navigator)
+    outingResultEntry(navigator)
     weeklySummaryEntry(navigator)
 }
 

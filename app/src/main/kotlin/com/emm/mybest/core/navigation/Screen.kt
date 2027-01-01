@@ -42,5 +42,8 @@ sealed interface Screen : NavKey {
     data object CheckIn : Screen
 
     @Serializable
+    data class OutingResult(val outingId: Long) : Screen
+
+    @Serializable
     data object WeeklySummary : Screen
 }
