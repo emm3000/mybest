@@ -1,12 +1,10 @@
 package com.emm.mybest.data.reminder
 
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.emm.mybest.MainActivity
 import com.emm.mybest.R
+import com.emm.mybest.data.openAppIntent
 
 class ReminderNotifier(private val context: Context) {
 
@@ -17,22 +15,9 @@ class ReminderNotifier(private val context: Context) {
             .setContentTitle(context.getString(content.titleRes))
             .setContentText(content.text.resolve(context))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setContentIntent(openAppIntent(notification))
+            .setContentIntent(context.openAppIntent(content.action, notification.notificationId))
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(notification.notificationId, built)
-    }
-
-    private fun openAppIntent(notification: ReminderNotification): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java).apply {
-            action = notification.content.action
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        return PendingIntent.getActivity(
-            context,
-            notification.notificationId,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
     }
 }
