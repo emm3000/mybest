@@ -111,7 +111,7 @@ A planned outing with no check-in yet is live during its own app day ([ADR 0006]
 ### 14. Home
 
 - The home does not change into the pre-outing screen on Friday and Saturday evenings. Sections [4](#4-next-day-check-in) and [8](#8-weekly-summary) say when the app opens on something else.
-- Past outings are bands: the length is the spend, a clean end means the limits were kept and a torn end means one was broken.
+- Past outings are bands: the length is the spend, a torn end means a relapse and a clean end means there was none.
 - Below them, one-tap daily checks: gym, diet and "No tomo" (the alcohol check answered no). English shows only when it has a weekly target.
 - "Más" holds debts, weigh-in, progress photos, weekly summary, calendar, Logbook, notification capture, backup and settings.
 - Acceptance: "No tomo" is not needed to return; the rule of section 5 stands.
@@ -131,5 +131,5 @@ Target weight reached or trending toward it; debts lower; outings within the mon
 
 ## Open questions
 
-- Should the weekly summary have a Sunday notification? Today only Home opens it.
+- Should the weekly summary have a Sunday notification? Today only the app opens on it.
 - Should a backup include photos? Today it holds only the database, so a restore on a new phone loses the pictures.

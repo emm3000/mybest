@@ -43,16 +43,16 @@ Code paths start at `app/src/main/kotlin/com/emm/mybest/`.
 
 ## One tap, from the screen to the database
 
-Marking "Gym" as done on the Diario tab:
+Marking "Gym" as done on the home:
 
 1. `features/home/presentation/checks/CheckTickets.kt`: the ticket is tapped.
-2. `features/home/presentation/HomeLazyItems.kt`: the tap becomes `HomeIntent.ToggleDailyCheck`.
+2. `features/home/presentation/HomeScreen.kt`: the tap becomes `HomeIntent.ToggleDailyCheck`.
 3. `features/home/presentation/HomeViewModel.kt`: `onIntent` calls the use case with the current app day.
 4. `domain/usecase/dailycheck/ToggleDailyCheckUseCase.kt`: refuses "No tomo" once an outing of the day was closed with a drink, and otherwise toggles the mark.
 5. `domain/repository/DailyCheckRepository.kt`: the contract, implemented by `data/DailyCheckRepositoryImpl.kt`.
 6. `data/entities/DailyCheckDao.kt`: stores the mark in the `daily_check` table, or deletes it if it was already there.
 
-The way back needs no extra call. The same DAO emits the changed rows, `ObserveCheckWeeksUseCase` passes them on, `HomeViewModel` builds a new `HomeState`, and `HomeScreen.kt` redraws.
+The way back needs no extra call. The same DAO emits the changed rows, `ObserveCheckWeeksUseCase` passes them on, `HomeViewModel` puts them in a new `HomeState`, and `HomeScreen.kt` redraws.
 
 Every screen works this way.
 

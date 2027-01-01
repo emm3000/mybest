@@ -10,7 +10,7 @@ Paths are relative to `app/src/main/kotlin/com/emm/mybest/`.
 
 | Package | Holds |
 |---|---|
-| `features/<name>/presentation/` | One folder per screen or tab: composables, ViewModel, `State`, `Intent`, `Effect`, and the mapping from domain models to state |
+| `features/<name>/presentation/` | One folder per screen: composables, ViewModel, `State`, `Intent`, `Effect`, and the mapping from domain models to state |
 | `domain/models/` | Plain Kotlin models with their own small rules (`Debt`, `Outing`, `Setup`) |
 | `domain/outing/` | The live outing with its expenses, how it is found, and the contracts that store them and show its notification |
 | `domain/usecase/<name>/` | One class per rule or action. Setup and backup use cases sit directly in `domain/usecase/` |
@@ -33,15 +33,17 @@ One-shot events, such as a snackbar or opening another screen, are `Effect`s.
 
 Navigation 3, in `core/navigation/`. `Screen` lists every destination and `AppNavigation` maps each one to its composable.
 
+There is one back stack, and the home is always its first entry. `Navigator` is the only code that changes it. A tap names the screen it was made on, so two quick taps never open two screens. `ScreenStack` ignores touches for as long as a double tap takes after a screen opens, or after the home changes what it shows, so the second tap never acts on the new screen and no screen needs a guard of its own.
+
 Each back stack entry has its own saved state and ViewModel store, so a ViewModel lives as long as its entry.
 
-A notification or launcher shortcut starts `MainActivity` with an action from `NavigationActions.kt`. `LaunchActionRule` picks the screen and makes sure an action runs once. It also picks the panel or the cut that an action of the live notification opens.
+A notification or launcher shortcut starts `MainActivity` with an action from `NavigationActions.kt`. `LaunchActionRule` picks the screen and makes sure an action runs once. It opens nothing when the home already shows that screen. It also picks the panel or the cut that an action of the live notification opens.
 
-An effect is lost when its screen is gone. Three one-shot events cross that gap as a `PendingRequest`, which waits until a screen serves it: the result after a cut, which the root of the app opens because the saved check-in takes the live outing off Diario; the result after a check-in, which its ViewModel holds so that a rotation during the save does not lose it; and the prompt of a launch action, which the live outing opens once it is on screen.
+An effect is lost when its screen is gone. Three one-shot events cross that gap as a `PendingRequest`, which waits until a screen serves it: the result after a cut, which the root of the app opens because the saved check-in takes the live outing off the home; the result after a check-in, which its ViewModel holds so that a rotation during the save does not lose it, and drops if the form was closed before the save ended; and the prompt of a launch action, which the live outing opens once it is on screen.
 
 ## Time
 
-Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr/0003-app-day-ends-at-5am.md)). `AppDayClock` gives the current app day and emits again when it changes. It also gives the current minute for the countdown of the live outing. Its waits do not count the time the phone sleeps, so `MainActivity` and Diario tell it when the app is back in the foreground. The other cutoffs are next to it in `core/datetime/`: morning ends at 12:00 and evening starts at 18:00.
+Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr/0003-app-day-ends-at-5am.md)). `AppDayClock` gives the current app day and emits again when it changes. It also gives the current minute for the countdown of the live outing. Its waits do not count the time the phone sleeps, so `MainActivity` and the home tell it when the app is back in the foreground. The other cutoffs are next to it in `core/datetime/`: morning ends at 12:00 and evening starts at 18:00.
 
 ## Persistence
 
