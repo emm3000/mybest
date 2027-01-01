@@ -51,7 +51,7 @@ fun HistoryScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val today = state.today
     val snackbarHostState = remember { SnackbarHostState() }
-    HistoryEffectsHandler(effects = viewModel.effect, snackbarHostState = snackbarHostState)
+    HistorySnackbars(effects = viewModel.effect, snackbarHostState = snackbarHostState)
     val onReplacePhoto = rememberPhotoReplacement(viewModel = viewModel, snackbarHostState = snackbarHostState)
     state.noteEditor?.let { NoteEditorOverlay(editor = it, onIntent = viewModel::onIntent) }
 
@@ -120,7 +120,7 @@ private fun rememberPhotoReplacement(
 }
 
 @Composable
-private fun HistoryEffectsHandler(effects: Flow<HistoryEffect>, snackbarHostState: SnackbarHostState) {
+private fun HistorySnackbars(effects: Flow<HistoryEffect>, snackbarHostState: SnackbarHostState) {
     val failedMessage = stringResource(R.string.logbook_note_action_failed)
     val replacedMessage = stringResource(R.string.history_photo_replaced)
     val missingMessage = stringResource(R.string.history_photo_missing)
