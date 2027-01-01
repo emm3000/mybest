@@ -15,8 +15,10 @@ private const val PRE_V1_SCHEMA_VERSION = 5
 private const val V10_SCHEMA_VERSION = 10
 private const val V11_SCHEMA_VERSION = 11
 private const val V12_SCHEMA_VERSION = 12
+private const val V13_SCHEMA_VERSION = 13
 private const val CAPTURED_NOTIFICATION = "captured_notification"
 private const val NOTE = "note"
+private const val OUTING_EXPENSE = "outing_expense"
 private const val PRE_V1_WEIGHT_ROW =
     "INSERT INTO daily_weight VALUES ('w1', '2026-01-01', 70.0, NULL, NULL, 1000, 1000)"
 private const val V10_CAPTURED_ROW =
@@ -51,9 +53,10 @@ class AppDatabaseMigrationsTest {
 
         assertEquals(V1_TABLES, seeded.keys)
         assertTrue(seeded.values.all { it.size == 1 })
-        assertEquals(seeded, reopened.minus(NOTE).withoutKeyColumn())
+        assertEquals(seeded, reopened.minus(setOf(NOTE, OUTING_EXPENSE)).withoutKeyColumn())
         assertTrue(reopened.getValue(CAPTURED_NOTIFICATION).all { it.last() == null })
         assertTrue(reopened.getValue(NOTE).isEmpty())
+        assertTrue(reopened.getValue(OUTING_EXPENSE).isEmpty())
     }
 
     @Test
@@ -86,6 +89,23 @@ class AppDatabaseMigrationsTest {
         assertTrue(seeded.values.all { it.size == 1 })
         assertEquals(seeded, migrated.minus(NOTE))
         assertEquals(emptyList<List<String?>>(), migrated.getValue(NOTE))
+    }
+
+    @Test
+    fun v12_database_keeps_one_row_of_every_table_and_gets_an_empty_outing_expense_table() {
+        val seeded = helper.createDatabase(TEST_DB, V12_SCHEMA_VERSION).use { db ->
+            ONE_ROW_PER_V12_TABLE.forEach { db.execSQL(it) }
+            snapshotOf(db)
+        }
+
+        val migrated = helper.runMigrationsAndValidate(TEST_DB, V13_SCHEMA_VERSION, true, MIGRATION_12_13).use { db ->
+            snapshotOf(db)
+        }
+
+        assertEquals(V12_TABLES, seeded.keys)
+        assertTrue(seeded.values.all { it.size == 1 })
+        assertEquals(seeded, migrated.minus(OUTING_EXPENSE))
+        assertEquals(emptyList<List<String?>>(), migrated.getValue(OUTING_EXPENSE))
     }
 
     @Test

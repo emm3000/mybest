@@ -12,6 +12,7 @@ Paths are relative to `app/src/main/kotlin/com/emm/mybest/`.
 |---|---|
 | `features/<name>/presentation/` | One folder per screen or tab: composables, ViewModel, `State`, `Intent`, `Effect`, and the mapping from domain models to state |
 | `domain/models/` | Plain Kotlin models with their own small rules (`Debt`, `Outing`, `Setup`) |
+| `domain/outing/` | The live outing with its expenses, how it is found, and the contract that stores them |
 | `domain/usecase/<name>/` | One class per rule or action. Setup and backup use cases sit directly in `domain/usecase/` |
 | `domain/repository/` | The contracts that `data/` implements |
 | `data/` | Repository implementations, the Room database, backup, WorkManager reminders and the notification listener |
@@ -53,6 +54,7 @@ Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr
 | `user_setup` | One row with goals, limits, targets and reminder times |
 | `daily_check` | One mark per app day and check |
 | `outing` | Outings with their limits and check-in; one per app day |
+| `outing_expense` | What was spent during a live outing, one row per amount, marked as a drink or not |
 | `won_night` | Nights the user stayed in, with the estimate of that moment |
 | `no_outing_answer` | "I stayed in" answers from the check-in |
 | `debt`, `debt_payment` | Debts, and the installments marked paid per month |

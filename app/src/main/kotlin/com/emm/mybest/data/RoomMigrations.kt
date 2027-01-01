@@ -26,8 +26,20 @@ internal val MIGRATION_11_12 = object : Migration(11, 12) {
     }
 }
 
+internal val MIGRATION_12_13 = object : Migration(12, 13) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `outing_expense` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`outing_id` INTEGER NOT NULL, `logged_at_epoch_ms` INTEGER NOT NULL, " +
+                "`amount_cents` INTEGER NOT NULL, `is_drink` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`outing_id`) REFERENCES `outing`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_outing_expense_outing_id` ON `outing_expense` (`outing_id`)")
+    }
+}
+
 /** Every migration from [AppDatabase.V1_SCHEMA_VERSION] up to [AppDatabase.SCHEMA_VERSION], in order. */
-val ALL_MIGRATIONS: List<Migration> = listOf(MIGRATION_10_11, MIGRATION_11_12)
+val ALL_MIGRATIONS: List<Migration> = listOf(MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
 
 private val PRE_V1_SCHEMA_VERSIONS = FIRST_SCHEMA_VERSION until AppDatabase.V1_SCHEMA_VERSION
 

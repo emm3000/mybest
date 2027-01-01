@@ -27,6 +27,7 @@ import com.emm.mybest.data.capture.InstalledAppsRepositoryImpl
 import com.emm.mybest.data.capture.NotificationAccessCheckerImpl
 import com.emm.mybest.data.media.PhotoCaptureFilesImpl
 import com.emm.mybest.data.media.PhotoFileNames
+import com.emm.mybest.data.outing.OutingExpenseRepositoryImpl
 import com.emm.mybest.data.reminder.CheckInReminderSchedulerImpl
 import com.emm.mybest.data.reminder.DebtReminderSchedulerImpl
 import com.emm.mybest.data.reminder.PreOutingReminderSchedulerImpl
@@ -34,6 +35,7 @@ import com.emm.mybest.data.reminder.ReminderNotifier
 import com.emm.mybest.data.reminder.WeightReminderSchedulerImpl
 import com.emm.mybest.data.withAppMigrations
 import com.emm.mybest.domain.media.PhotoCaptureFiles
+import com.emm.mybest.domain.outing.OutingExpenseRepository
 import com.emm.mybest.domain.reminder.CheckInReminderScheduler
 import com.emm.mybest.domain.reminder.DebtReminderScheduler
 import com.emm.mybest.domain.reminder.PreOutingReminderScheduler
@@ -90,6 +92,9 @@ import com.emm.mybest.domain.usecase.note.DeleteNoteUseCase
 import com.emm.mybest.domain.usecase.note.UpdateNoteUseCase
 import com.emm.mybest.domain.usecase.onboarding.ObserveOnboardingCompletedUseCase
 import com.emm.mybest.domain.usecase.onboarding.SetOnboardingCompletedUseCase
+import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
+import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
+import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.photo.DeletePhotoUseCase
 import com.emm.mybest.domain.usecase.photo.GetPhotosOverviewUseCase
 import com.emm.mybest.domain.usecase.photo.ObservePhotosUseCase
@@ -195,6 +200,12 @@ val appModule = module {
     single { get<AppDatabase>().wonNightDao() }
     single { get<AppDatabase>().noOutingAnswerDao() }
     single<OutingRepository> { OutingRepositoryImpl(get(), get(), get()) }
+
+    single { get<AppDatabase>().outingExpenseDao() }
+    single<OutingExpenseRepository> { OutingExpenseRepositoryImpl(get()) }
+    factory { LogOutingExpenseUseCase(get(), get(), get()) }
+    factory { UndoLastOutingExpenseUseCase(get(), get(), get()) }
+    factory { ObserveLiveOutingUseCase(get(), get(), get()) }
 
     single { get<AppDatabase>().debtDao() }
     single { get<AppDatabase>().purchaseGoalDao() }
