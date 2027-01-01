@@ -315,6 +315,9 @@
     <string name="live_outing_price_title">¿Cuánto cuesta el trago aquí?</string>
     <string name="live_outing_other_expense_title">¿Cuánto gastaste?</string>
     <string name="live_outing_amount_close">Cerrar</string>
+    <string name="live_outing_other_amount">Otro monto</string>
+    <string name="live_outing_other_amount_label">Monto en soles</string>
+    <string name="live_outing_other_amount_log">Anotar</string>
     <string name="live_outing_arrived">Ya llegué a casa</string>
     <string name="live_notification_channel_name">Tu noche</string>
     <string name="live_notification_channel_description">Lo que te queda durante la salida, con botones para anotar sin abrir la app</string>

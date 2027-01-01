@@ -54,8 +54,9 @@ Check tickets:
 - "Trago" asks the price of the first drink in a panel of fixed amounts. From then on the button carries that price and logs a drink with one tap. Each quick tap counts.
 - A long click on the drink button opens that panel again. The amount chosen logs a drink and is the price of the next ones.
 - "Otro gasto" opens a panel with amounts of its own. It lowers the money left, and changes neither the drinks nor their price.
+- After the fixed amounts, both panels offer "Otro monto": a field in the same panel, with the decimal keyboard, for soles with up to two decimals, with a dot or a comma. "Anotar" stays off while the field is empty, zero or not an amount. The amount counts like a fixed one of that panel. Closing the panel forgets what was typed; if the amount cannot be saved, the field comes back with it.
 - The last drink or other expense logged is shown with "Deshacer", which removes it. Undoing the only drink asks the price again.
-- For a moment after a panel closes, the buttons under it ignore taps, so a slow double tap does nothing more. For a moment after it opens, "Cerrar" and a tap outside are ignored too, so that tap does not close it. Back always closes it.
+- For a moment after a panel closes, the buttons under it ignore taps, so a slow double tap does nothing more. For a moment after it opens, "Cerrar", a tap outside and "Otro monto" are ignored too, so that tap does not close it or open the field. Back always closes it.
 - The buttons stay in sight below the rest, which scrolls when it does not fit.
 - "Ya llegué a casa" opens the cut: the user drags down the line across the wristband. Letting go past the middle finishes the cut; before it, the wristband goes back. TalkBack offers it as one action, "Cortar". "Todavía no" and Back leave the outing live. Back does it at once; "Todavía no" is ignored for a moment after the cut opens, so a double tap does not close it.
 - The cut saves the check-in and opens the result. The spend is the sum of the logged expenses, the drinks are counted, and the return time is that moment. There is no mood. With nothing logged, it saves no spend and no drinks.

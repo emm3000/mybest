@@ -57,6 +57,7 @@ class CutWristbandTest {
         drinkPriceLabel = "S/ 25",
         lastExpense = LastExpense("S/ 25", isDrink = true),
         askedAmount = null,
+        otherAmount = null,
         isCutting = false,
     )
     private val intents = mutableListOf<PreOutingIntent>()

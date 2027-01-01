@@ -40,6 +40,7 @@ fun WristbandButton(
     contentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isEnabled: Boolean = true,
     onLongClickLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -56,12 +57,14 @@ fun WristbandButton(
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
+                alpha = if (isEnabled) 1f else DISABLED_ALPHA
             }
             .heightIn(min = 64.dp)
             .background(containerColor, RoundedCornerShape(6.dp))
             .combinedClickable(
                 interactionSource = interactions,
                 indication = null,
+                enabled = isEnabled,
                 role = Role.Button,
                 onLongClickLabel = onLongClickLabel,
                 onLongClick = onLongClick,
@@ -77,6 +80,7 @@ fun WristbandButton(
 }
 
 private const val PRESSED_SCALE = 0.965f
+private const val DISABLED_ALPHA = 0.4f
 
 @Preview
 @Composable

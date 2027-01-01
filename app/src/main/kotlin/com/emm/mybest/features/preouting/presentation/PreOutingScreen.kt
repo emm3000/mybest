@@ -33,7 +33,10 @@ fun PreOutingScreen(
     ServeWhileResumed(promptRequest) { prompt -> viewModel.onIntent(PreOutingIntent.OnPromptRequested(prompt)) }
     Box(modifier.fillMaxSize()) {
         PreOutingContent(state.decision, viewModel::onIntent)
-        HSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).systemBarsPadding())
+        HSnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter).liftedAboveKeyboard().systemBarsPadding(),
+        )
     }
 }
 
