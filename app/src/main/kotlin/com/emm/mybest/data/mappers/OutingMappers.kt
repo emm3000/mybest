@@ -37,7 +37,7 @@ private fun OutingEntity.limitsOrNull(): Limits? {
 }
 
 private fun OutingEntity.checkInOrNull(): CheckIn? {
-    if (spentCents == null || mood == null) return null
+    if (spentCents == null) return null
     return CheckIn(
         totalSpent = Money(spentCents),
         drinks = drinks,

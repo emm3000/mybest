@@ -11,5 +11,5 @@ data class CheckIn(
     val totalSpent: Money,
     val drinks: Int?,
     val returnTime: LocalTime?,
-    val mood: Int,
+    val mood: Int?,
 )

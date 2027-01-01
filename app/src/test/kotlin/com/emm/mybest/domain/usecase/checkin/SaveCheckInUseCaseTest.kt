@@ -35,6 +35,13 @@ class SaveCheckInUseCaseTest {
     }
 
     @Test
+    fun `saves a check-in without a mood and leaves the outing not pending`() = runTest {
+        useCase(PLANNED, COMPLETE.copy(mood = null))
+
+        assertEquals(emptyList<Outing>(), repository.observePending().first())
+    }
+
+    @Test
     fun `rejects a mood outside 1 to 5`() = runTest {
         assertEquals(SaveCheckInResult.InvalidMood, useCase(PLANNED, COMPLETE.copy(mood = 0)))
         assertEquals(SaveCheckInResult.InvalidMood, useCase(PLANNED, COMPLETE.copy(mood = 6)))

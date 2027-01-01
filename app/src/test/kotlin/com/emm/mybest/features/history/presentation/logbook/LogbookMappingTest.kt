@@ -27,7 +27,7 @@ private val LIMITS = Limits(money = Money(10_000), drinks = 3, returnTime = Loca
 
 private fun res(resId: Int, vararg args: Any) = LogbookTextPart.Res(resId, args.toList())
 
-private fun checkIn(spent: Long, mood: Int) = CheckIn(Money(spent), drinks = 2, returnTime = null, mood = mood)
+private fun checkIn(spent: Long, mood: Int?) = CheckIn(Money(spent), drinks = 2, returnTime = null, mood = mood)
 
 private fun planned(checkIn: CheckIn?) = Outing(1, FRIDAY, OutingKind.PLANNED, LIMITS, checkIn)
 
@@ -50,6 +50,20 @@ class LogbookMappingTest {
                 res(R.string.logbook_spent, "S/ 90.00"),
                 res(R.string.logbook_limits_kept),
                 res(R.string.logbook_mood, 4),
+            ),
+            row.parts,
+        )
+    }
+
+    @Test
+    fun `an outing saved without a mood has no mood part`() {
+        val row = rowOf(LogbookEntry.OutingEntry(planned(checkIn(9_000, mood = null)), emptySet()))
+
+        assertEquals(
+            listOf(
+                res(R.string.history_detail_outing_planned),
+                res(R.string.logbook_spent, "S/ 90.00"),
+                res(R.string.logbook_limits_kept),
             ),
             row.parts,
         )

@@ -25,7 +25,7 @@ data class CheckInForm(
 
     fun isCompleteFor(kind: OutingKind): Boolean {
         val draft = toDraft()
-        val hasCommonAnswers = draft.totalSpent != null && draft.mood != null
-        return hasCommonAnswers && (kind == OutingKind.UNPLANNED || (draft.drinks != null && draft.returnTime != null))
+        val hasSpend = draft.totalSpent != null
+        return hasSpend && (kind == OutingKind.UNPLANNED || (draft.drinks != null && draft.returnTime != null))
     }
 }

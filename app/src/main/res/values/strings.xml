@@ -320,7 +320,7 @@
     <string name="check_in_field_return_time">HORA DE REGRESO</string>
     <string name="check_in_field_return_time_unset">--:--</string>
     <string name="check_in_limit_hint">tope %1$s</string>
-    <string name="check_in_mood_label">ÁNIMO</string>
+    <string name="check_in_mood_label">ÁNIMO (OPCIONAL)</string>
     <string name="check_in_mood_low">mal</string>
     <string name="check_in_mood_high">bien</string>
     <string name="check_in_mood_option">Ánimo %1$d de 5</string>

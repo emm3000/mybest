@@ -32,4 +32,4 @@ private fun LogbookEntry.OutingEntry.reasonParts(): List<LogbookTextPart> = rela
     .map { textRes(it.labelRes()) }
 
 private fun LogbookEntry.OutingEntry.moodParts(): List<LogbookTextPart> =
-    outing.checkIn?.let { listOf(textRes(R.string.logbook_mood, it.mood)) }.orEmpty()
+    outing.checkIn?.mood?.let { listOf(textRes(R.string.logbook_mood, it)) }.orEmpty()
