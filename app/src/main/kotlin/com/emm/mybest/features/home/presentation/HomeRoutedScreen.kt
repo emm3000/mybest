@@ -21,25 +21,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.emm.mybest.R
-import com.emm.mybest.domain.usecase.home.HomeDestination
 import com.emm.mybest.ui.components.atelier.Hairline
 import com.emm.mybest.ui.theme.AtelierWarm
 
 @Composable
 internal fun HomeRoutedScreen(
-    destination: HomeDestination,
     onShowDailyChecks: () -> Unit,
-    slots: HomeSlots,
+    bottomBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = slots.bottomBar,
+        bottomBar = bottomBar,
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues)) {
-            Box(modifier = Modifier.weight(1f)) { slots.routedContent(destination, onShowDailyChecks) }
+            Box(modifier = Modifier.weight(1f)) { content() }
             Hairline()
             ShowDailyChecksLink(onClick = onShowDailyChecks)
         }

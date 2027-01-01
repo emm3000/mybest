@@ -5,9 +5,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.emm.mybest.core.flow.ServeWhileResumed
 import com.emm.mybest.domain.usecase.home.HomeDestination
+import com.emm.mybest.features.checkin.presentation.CheckInIntent
 import com.emm.mybest.features.checkin.presentation.CheckInScreen
+import com.emm.mybest.features.checkin.presentation.CheckInViewModel
 import com.emm.mybest.features.home.presentation.HomeCallbacks
+import com.emm.mybest.features.home.presentation.HomeRoutedScreen
 import com.emm.mybest.features.home.presentation.HomeScreen
 import com.emm.mybest.features.home.presentation.HomeShortcut
 import com.emm.mybest.features.home.presentation.HomeSlots
@@ -18,11 +22,22 @@ import org.koin.compose.koinInject
 
 internal fun EntryProviderScope<NavKey>.homeEntry(navigator: Navigator) {
     entry<Screen.Home> {
+        val checkInViewModel: CheckInViewModel = koinViewModel()
+        val bottomBar = rememberBottomBar(Screen.Home, navigator)
+        ServeWhileResumed(checkInViewModel.resultToOpen) { navigator.openFromHome(Screen.OutingResult(it)) }
         HomeScreen(
             callbacks = rememberHomeCallbacks(navigator),
             slots = HomeSlots(
-                routedContent = { destination, onClose -> HomeRoutedContent(destination, onClose, navigator) },
-                bottomBar = rememberBottomBar(Screen.Home, navigator),
+                routedContent = { destination, onShowDailyChecks ->
+                    val onLeave = {
+                        checkInViewModel.onIntent(CheckInIntent.OnFormClosed)
+                        onShowDailyChecks()
+                    }
+                    HomeRoutedScreen(onLeave, bottomBar) {
+                        HomeRoutedContent(destination, checkInViewModel, onLeave, navigator)
+                    }
+                },
+                bottomBar = bottomBar,
             ),
             modifier = Modifier,
         )
@@ -46,7 +61,12 @@ private fun HomeShortcut.screen(): Screen = when (this) {
 }
 
 @Composable
-private fun HomeRoutedContent(destination: HomeDestination, onClose: () -> Unit, navigator: Navigator) {
+private fun HomeRoutedContent(
+    destination: HomeDestination,
+    checkInViewModel: CheckInViewModel,
+    onLeave: () -> Unit,
+    navigator: Navigator,
+) {
     when (destination) {
         HomeDestination.LIVE_OUTING, HomeDestination.PRE_OUTING -> PreOutingScreen(
             viewModel = koinViewModel(),
@@ -55,12 +75,8 @@ private fun HomeRoutedContent(destination: HomeDestination, onClose: () -> Unit,
             modifier = Modifier,
         )
         HomeDestination.CHECK_IN -> CheckInScreen(
-            viewModel = koinViewModel(),
-            onClose = onClose,
-            onOpenResult = { outingId ->
-                onClose()
-                navigator.openFromHome(Screen.OutingResult(outingId))
-            },
+            viewModel = checkInViewModel,
+            onClose = onLeave,
             modifier = Modifier,
         )
         HomeDestination.WEEKLY_SUMMARY -> SummaryScreen(

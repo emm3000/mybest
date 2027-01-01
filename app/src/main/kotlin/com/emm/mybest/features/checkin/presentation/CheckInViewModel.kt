@@ -26,6 +26,7 @@ class CheckInViewModel(
     val resultToOpen = PendingRequest<Long>()
 
     private var isSubmitting = false
+    private var isResultAwaited = false
     private val editedForms = MutableStateFlow(emptyMap<Long, CheckInForm>())
     private val whileObserved = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS, replayExpirationMillis = 0)
     private val task: StateFlow<CheckInTask?> = useCases.observeTask().stateIn(
@@ -51,6 +52,8 @@ class CheckInViewModel(
             CheckInIntent.OnNotNowClick,
             CheckInIntent.OnDoneClick,
             -> _effect.tryEmit(CheckInEffect.Close)
+
+            CheckInIntent.OnFormClosed -> isResultAwaited = false
             else -> editedForms.update { it.afterEdit(task.value, intent) }
         }
     }
@@ -72,6 +75,7 @@ class CheckInViewModel(
         val form = pending.shownForm(editedForms.value)
         if (!form.isCompleteFor(pending.outing.kind)) return
         submit {
+            isResultAwaited = true
             attempt { useCases.saveCheckIn(pending.outing, form.toDraft()) }
                 .onSuccess(::onSaveResult)
                 .onFailure { _effect.emit(CheckInEffect.ActionFailed) }
@@ -82,7 +86,7 @@ class CheckInViewModel(
         when (result) {
             is SaveCheckInResult.Saved -> {
                 editedForms.value = emptyMap()
-                resultToOpen.make(result.outing.id)
+                if (isResultAwaited) resultToOpen.make(result.outing.id)
             }
             SaveCheckInResult.InvalidMood,
             SaveCheckInResult.MissingSpend,
