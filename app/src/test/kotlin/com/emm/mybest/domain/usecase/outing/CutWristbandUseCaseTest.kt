@@ -9,6 +9,7 @@ import com.emm.mybest.domain.outing.OutingExpense
 import com.emm.mybest.testing.FakeDailyCheckRepository
 import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
+import com.emm.mybest.testing.FakeOutingTransaction
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MutableClock
 import kotlinx.coroutines.flow.first
@@ -35,6 +36,7 @@ class CutWristbandUseCaseTest {
     ) = CutWristbandUseCase(
         outings,
         FakeOutingExpenseRepository(mapOf(LIVE.id to logged)),
+        FakeOutingTransaction(),
         AppDayClock(clock, LIMA),
     )
 
@@ -45,7 +47,7 @@ class CutWristbandUseCaseTest {
     private suspend fun returnTimeSavedAt(date: LocalDate, hour: Int, minute: Int): LocalTime? {
         val uncut = FakeOutingRepository(initialOutings = listOf(LIVE))
         val clock = FixedClock(LocalDateTime(date, LocalTime(hour, minute)).toInstant(LIMA))
-        CutWristbandUseCase(uncut, FakeOutingExpenseRepository(), AppDayClock(clock, LIMA))()
+        CutWristbandUseCase(uncut, FakeOutingExpenseRepository(), FakeOutingTransaction(), AppDayClock(clock, LIMA))()
         return checkNotNull(uncut.observeAll().first().single().checkIn).returnTime
     }
 
@@ -113,7 +115,8 @@ class CutWristbandUseCaseTest {
         val expenses = FakeOutingExpenseRepository()
         val clock = AppDayClock(FixedClock(SATURDAY_AT_02_00), LIMA)
 
-        val result = LogOutingExpenseUseCase(outings, expenses, clock)(Money(25_00), isDrink = true)
+        val logExpense = LogOutingExpenseUseCase(outings, expenses, FakeOutingTransaction(), clock)
+        val result = logExpense(Money(25_00), isDrink = true)
 
         assertEquals(LogOutingExpenseResult.NoLiveOuting, result)
         assertEquals(emptyMap<Long, List<OutingExpense>>(), expenses.stored)
