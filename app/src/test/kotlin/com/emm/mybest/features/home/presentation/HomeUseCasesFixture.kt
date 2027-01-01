@@ -9,15 +9,21 @@ import com.emm.mybest.domain.usecase.checkin.ObserveCheckInTaskUseCase
 import com.emm.mybest.domain.usecase.checkin.ObserveHasPendingCheckInUseCase
 import com.emm.mybest.domain.usecase.dailycheck.ObserveCheckWeeksUseCase
 import com.emm.mybest.domain.usecase.dailycheck.ToggleDailyCheckUseCase
+import com.emm.mybest.domain.usecase.goal.ObserveGoalProgressUseCase
+import com.emm.mybest.domain.usecase.home.ObservePastEveningsUseCase
 import com.emm.mybest.domain.usecase.home.ResolveHomeDestinationUseCase
 import com.emm.mybest.domain.usecase.preouting.GetEstimatedOutingCostUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveInstallmentInputsUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveNearestInstallmentUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveTonightUseCase
+import com.emm.mybest.domain.usecase.relapse.ObserveRelapsesUseCase
+import com.emm.mybest.domain.usecase.relapse.ObserveReturnTimesUseCase
+import com.emm.mybest.features.home.presentation.pastoutings.PastOutingsUseCases
 import com.emm.mybest.testing.FakeDailyCheckRepository
 import com.emm.mybest.testing.FakeDebtRepository
 import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
+import com.emm.mybest.testing.FakePurchaseGoalRepository
 import com.emm.mybest.testing.FakeSetupRepository
 import io.mockk.every
 import io.mockk.mockk
@@ -29,6 +35,7 @@ internal data class HomeUseCasesFixture(
     val dailyChecks: DailyCheckRepository = FakeDailyCheckRepository(),
     val outings: FakeOutingRepository = FakeOutingRepository(),
     val debts: FakeDebtRepository = FakeDebtRepository(),
+    val goals: FakePurchaseGoalRepository = FakePurchaseGoalRepository(),
     val setup: Setup = Setup(),
 ) {
     private val setupRepository = FakeSetupRepository(setup)
@@ -42,6 +49,17 @@ internal data class HomeUseCasesFixture(
             ObserveCheckInTaskUseCase(outings, FakeOutingExpenseRepository(), appDayClock),
             ObserveTonightUseCase(outings, appDayClock),
             appDayClock,
+        ),
+        pastOutings = PastOutingsUseCases(
+            observePastEvenings = ObservePastEveningsUseCase(outings, setupRepository),
+            observeGoalProgress = ObserveGoalProgressUseCase(goals),
+            observeTonight = ObserveTonightUseCase(outings, appDayClock),
+            observeCheckInTask = ObserveCheckInTaskUseCase(outings, FakeOutingExpenseRepository(), appDayClock),
+            observeReturnTimes = ObserveReturnTimesUseCase(
+                ObserveRelapsesUseCase(outings, setupRepository),
+                dailyChecks,
+                appDayClock,
+            ),
         ),
         observeHasPendingCheckIn = ObserveHasPendingCheckInUseCase(outings, appDayClock),
         observeNextInstallment = ObserveNearestInstallmentUseCase(

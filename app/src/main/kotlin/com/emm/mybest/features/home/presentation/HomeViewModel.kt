@@ -8,6 +8,7 @@ import com.emm.mybest.core.flow.effectFlow
 import com.emm.mybest.core.navigation.HomeVisibleDestination
 import com.emm.mybest.domain.models.DailyCheckType
 import com.emm.mybest.domain.usecase.home.HomeDestination
+import com.emm.mybest.features.home.presentation.pastoutings.observeWith
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -38,6 +39,7 @@ private fun buildHomeState(inputs: HomeInputs, destination: HomeDestination): Ho
         destination = destination,
         shortcuts = computeShortcuts(inputs.agenda.hasPendingCheckIn),
         nextInstallment = computeNextInstallment(inputs.agenda.nextInstallment),
+        pastOutings = inputs.pastOutings,
     )
 
 class HomeViewModel(
@@ -122,8 +124,9 @@ class HomeViewModel(
         useCases.observePhotos(),
         useCases.observeCheckWeeks(today),
         observeAgenda(),
-    ) { weights, photos, checkWeeks, agenda ->
-        HomeInputs(today, weights, photos, checkWeeks, agenda)
+        useCases.pastOutings.observeWith(useCases.observeCheckWeeks(today)),
+    ) { weights, photos, checkWeeks, agenda, pastOutings ->
+        HomeInputs(today, weights, photos, checkWeeks, agenda, pastOutings)
     }
 
     private fun observeAgenda(): Flow<HomeAgenda> = combine(

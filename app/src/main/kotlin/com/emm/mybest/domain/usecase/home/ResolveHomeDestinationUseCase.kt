@@ -31,7 +31,7 @@ class ResolveHomeDestinationUseCase(
     ) { now, task, tonight -> destinationOf(now.time, task, tonight) }.distinctUntilChanged()
 
     private fun destinationOf(time: LocalTime, task: CheckInTask, tonight: Tonight): HomeDestination = when {
-        tonight.decision == NightDecision.WentOut -> HomeDestination.LIVE_OUTING
+        tonight.decision is NightDecision.WentOut -> HomeDestination.LIVE_OUTING
         isMorning(time) && task != CheckInTask.NoTask -> HomeDestination.CHECK_IN
         time.isInEvening() -> eveningDestinationOf(tonight)
         else -> HomeDestination.DAILY_CHECKS

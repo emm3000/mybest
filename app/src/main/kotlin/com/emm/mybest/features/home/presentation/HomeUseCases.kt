@@ -7,6 +7,7 @@ import com.emm.mybest.domain.usecase.home.ResolveHomeDestinationUseCase
 import com.emm.mybest.domain.usecase.photo.ObservePhotosUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveNearestInstallmentUseCase
 import com.emm.mybest.domain.usecase.weight.ObserveWeightProgressUseCase
+import com.emm.mybest.features.home.presentation.pastoutings.PastOutingsUseCases
 
 data class HomeUseCases(
     val observeWeightProgress: ObserveWeightProgressUseCase,
@@ -16,4 +17,5 @@ data class HomeUseCases(
     val resolveDestination: ResolveHomeDestinationUseCase,
     val observeHasPendingCheckIn: ObserveHasPendingCheckInUseCase,
     val observeNextInstallment: ObserveNearestInstallmentUseCase,
+    val pastOutings: PastOutingsUseCases,
 )

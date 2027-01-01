@@ -67,7 +67,7 @@ class PreOutingViewModel(
         NightDecision.Undecided -> combine(observeContextInputs(), chosenLimits) { contextInputs, chosen ->
             tonight.toUndecidedState(chosen.limitsOn(tonight), contextInputs)
         }
-        NightDecision.WentOut -> liveOutingLog.observeOn(tonight.appDay).map(PreOutingDecisionState::Live)
+        is NightDecision.WentOut -> liveOutingLog.observeOn(tonight.appDay).map(PreOutingDecisionState::Live)
         is NightDecision.OutingClosed -> flowOf(PreOutingDecisionState.OutingClosed(decision.outingId))
         is NightDecision.StayedIn -> flowOf(tonight.toStayedInState(decision.wonNight))
     }

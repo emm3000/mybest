@@ -5,7 +5,7 @@ package com.emm.mybest.domain.models
  */
 sealed interface NightDecision {
     data object Undecided : NightDecision
-    data object WentOut : NightDecision
+    data class WentOut(val outingId: Long) : NightDecision
     data class OutingClosed(val outingId: Long) : NightDecision
     data class StayedIn(val wonNight: WonNight) : NightDecision
 }

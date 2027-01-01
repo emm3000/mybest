@@ -75,10 +75,9 @@ fun LocalDate.formatEsWeekdayDayMonth(): String {
 
 fun LocalDate.formatEsSpokenDate(): String = "${dayOfWeek.longEs()} $day de ${monthNameEs(month.ordinal + 1)}"
 
-fun YearMonthValue.formatEsMonthYear(): String {
-    val value = "${monthNameEs(month)} $year"
-    return value.replaceFirstChar { it.uppercase() }
-}
+fun YearMonthValue.formatEsMonth(): String = monthNameEs(month).replaceFirstChar { it.uppercase() }
+
+fun YearMonthValue.formatEsMonthYear(): String = "${formatEsMonth()} $year"
 
 private fun monthNameEs(month: Int): String = when (month) {
     in FIRST_MONTH..MONTHS_PER_YEAR -> SPANISH_MONTHS[month - FIRST_MONTH]
