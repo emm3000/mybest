@@ -90,7 +90,7 @@ Shown during a live outing, on the lock screen and in the shade, without sound. 
 - "Otro gasto" opens its panel in the app and "Ya llegué" opens the cut. A tap on the rest opens the live outing. With the phone locked, these ask to unlock it first.
 - From Android 16 it asks to be a Live Update, with the money left in the status bar. On older versions it is a normal notification with a progress bar.
 - It goes away at the cut and at 05:00. After a reboot or an app update it comes back by itself.
-- Once dismissed, it is not shown again for that outing. Before Android 14 the system does not let the user dismiss it.
+- Once dismissed, it is not shown again for that outing. After a restore it starts over: an outing planned then, or one that came live with the backup, has its own. Before Android 14 the system does not let the user dismiss it.
 - Without the notification permission it is not shown, and logging in the app works the same.
 
 ## Return reminder
@@ -175,7 +175,7 @@ Exports and restores the database file from Ajustes. Photo files are not in it.
 
 An export never overwrites: the name it proposes carries the date and time, and a file that already has content is refused and stays as it was. If an export fails, the file it started is deleted, or the user is asked to delete it when the app cannot.
 
-After a restore the app relaunches itself. A backup made since the v1 release is brought up to date and restored with all its rows. A backup made before it or by a newer app, and an unreadable file, are refused and the data stays as it was. If a restore fails after the database was closed, the data stays as it was and the app relaunches too.
+After a restore the app relaunches itself, also when the user left Ajustes in the meantime. Until an import or export ends, another one is refused. If Ajustes is closed when it ends, the result is told once the next time Ajustes is open, unless the app closed first. A backup made since the v1 release is brought up to date and restored with all its rows. A backup made before it or by a newer app, and an unreadable file, are refused and the data stays as it was. If a restore fails after the database was closed, the data stays as it was and the app relaunches too.
 
 ## Reminders
 

@@ -208,6 +208,7 @@ INSERT OR REPLACE INTO purchase_goal (id, name, price_cents) VALUES (1, 'Zapatil
 | FX-AW | The week Nov 2–8 |
 | FX-C | FX-AW plus an unplanned outing on Mon 9 Nov |
 | FX-A60 | 60 checked-in outings, one every three days back from 9 Nov, the spend growing with the age |
+| FX-BIG | 4,500,000 captured notifications, so a restore takes seconds (about 480 MB: it needs 1.5 GB free on `/data`) |
 | FX-V9 | `base.db`, then `PRAGMA user_version = 9;` |
 | FX-HASH | `base.db`, then `UPDATE room_master_table SET identity_hash = 'qa-other-hash' WHERE id = 42;` |
 
@@ -247,6 +248,13 @@ INSERT INTO goal_contribution (app_day, amount_cents) VALUES ('2026-11-05', 1000
 WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 59)
 INSERT INTO outing (app_day, kind, limit_money_cents, limit_drinks, limit_return_minutes, spent_cents, drinks, return_minutes, mood)
   SELECT date('2026-11-09', (-3 * i) || ' days'), 'PLANNED', 10000, 3, 120, 4000 + 200 * i, 2, 90, NULL FROM n;
+```
+
+```sql
+-- FX-BIG
+WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 4500000)
+INSERT INTO captured_notification (package_name, title, text, posted_at_epoch_ms, notification_key)
+  SELECT 'com.example.bank', 'Aviso ' || i, 'Pagaste S/ ' || i || ' en la tienda', 1793900000000 + i, 'key' || i FROM n;
 ```
 
 ```sql
