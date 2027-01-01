@@ -11,15 +11,18 @@ import com.emm.mybest.testing.MainDispatcherRule
 import com.emm.mybest.testing.MutableClock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.testTimeSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 
 private const val OUTING_ID = 1L
 
@@ -39,7 +42,7 @@ class PreOutingViewModelDrinksTest {
     private suspend fun TestScope.openLiveOuting(vararg soles: Long): PreOutingViewModel {
         outings.recordPlanned(FRIDAY, FIRST_TIME_LIMITS)
         soles.forEach { stored.add(OUTING_ID, OutingExpense(Money(it * 100), isDrink = true, systemClock.now())) }
-        return open(preOutingViewModel(outings, expenses = expenses, clock = clock))
+        return open(preOutingViewModel(outings, expenses = expenses, clock = clock, timeSource = testTimeSource))
     }
 
     private fun PreOutingViewModel.tap(vararg intents: PreOutingIntent) = intents.forEach(::onIntent)
@@ -106,7 +109,10 @@ class PreOutingViewModelDrinksTest {
         val viewModel = openLiveOuting()
         send(viewModel, PreOutingIntent.OnDrinkClick)
 
-        viewModel.tap(PreOutingIntent.OnAmountClick(Money(25_00)), PreOutingIntent.OnDrinkClick)
+        expenses.writeTime = 2.seconds
+        viewModel.tap(PreOutingIntent.OnAmountClick(Money(25_00)))
+        advanceTimeBy(1.seconds)
+        viewModel.tap(PreOutingIntent.OnDrinkClick)
 
         assertNull(liveOuting(viewModel).askedAmount)
         assertEquals(listOf(Money(25_00), Money(25_00)), loggedPrices)

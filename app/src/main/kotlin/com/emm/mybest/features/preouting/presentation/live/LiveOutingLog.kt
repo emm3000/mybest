@@ -11,7 +11,6 @@ import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
 import com.emm.mybest.features.preouting.presentation.PreOutingEffect
 import com.emm.mybest.features.preouting.presentation.PreOutingIntent
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -25,8 +24,8 @@ class LiveOutingLog(
     private val observeMinutesToReturn: ObserveMinutesToReturnUseCase,
     private val logExpense: LogOutingExpenseUseCase,
     private val undoLastExpense: UndoLastOutingExpenseUseCase,
+    private val prompt: AmountPrompt,
 ) {
-    private val openPanel = MutableStateFlow<OpenPanel?>(null)
     private val changesInTapOrder = Mutex()
 
     fun observeOn(appDay: LocalDate): Flow<LiveOutingState> =
@@ -34,30 +33,32 @@ class LiveOutingLog(
 
     private fun observeState(appDay: LocalDate, outing: LiveOuting): Flow<LiveOutingState> = combine(
         observeMinutesToReturn(appDay, outing.limits.returnTime),
-        openPanel,
-    ) { minutes, panel -> outing.toState(appDay, minutes, panel?.takeIf { it.outingId == outing.id }?.askedAmount) }
+        prompt.observeFor(outing.id),
+    ) { minutes, askedAmount -> outing.toState(appDay, minutes, askedAmount) }
 
     suspend fun applyIntent(intent: PreOutingIntent.LiveOutingIntent): PreOutingEffect? = when (intent) {
-        PreOutingIntent.OnDrinkClick -> changeWithPanelClosed { logDrinkAtLastPrice() }
-        PreOutingIntent.OnDrinkLongClick -> changeWithPanelClosed { ask(AskedAmount.DRINK_PRICE) }
-        PreOutingIntent.OnOtherExpenseClick -> changeWithPanelClosed { ask(AskedAmount.OTHER_EXPENSE) }
-        PreOutingIntent.OnUndoClick -> changeWithPanelClosed {
+        PreOutingIntent.OnDrinkClick -> changeWithPromptClosed { logDrinkAtLastPrice() }
+        PreOutingIntent.OnDrinkLongClick -> changeWithPromptClosed { ask(AskedAmount.DRINK_PRICE) }
+        PreOutingIntent.OnOtherExpenseClick -> changeWithPromptClosed { ask(AskedAmount.OTHER_EXPENSE) }
+        PreOutingIntent.OnUndoClick -> changeWithPromptClosed {
             undoLastExpense()
             null
         }
         is PreOutingIntent.OnAmountClick -> logAskedAmount(intent.amount)
         PreOutingIntent.OnAmountDismiss -> {
-            openPanel.value = null
+            prompt.close()
             null
         }
     }
 
-    private suspend fun changeWithPanelClosed(block: suspend () -> PreOutingEffect?): PreOutingEffect? =
-        change { if (isPanelOpen()) null else block() }
+    private suspend fun changeWithPromptClosed(block: suspend () -> PreOutingEffect?): PreOutingEffect? {
+        if (prompt.hasJustClosed()) return null
+        return change { if (isPromptOpen()) null else block() }
+    }
 
-    private suspend fun isPanelOpen(): Boolean {
-        val panel = openPanel.value ?: return false
-        return panel.outingId == observeLiveOuting().first()?.id
+    private suspend fun isPromptOpen(): Boolean {
+        val outing = observeLiveOuting().first() ?: return false
+        return prompt.isOpenFor(outing.id)
     }
 
     private suspend fun change(block: suspend () -> PreOutingEffect?): PreOutingEffect? = changesInTapOrder.withLock {
@@ -71,13 +72,12 @@ class LiveOutingLog(
 
     private suspend fun ask(amount: AskedAmount): PreOutingEffect? {
         val outing = observeLiveOuting().first() ?: return PreOutingEffect.ActionFailed
-        openPanel.value = OpenPanel(outing.id, amount)
+        prompt.open(outing.id, amount)
         return null
     }
 
     private suspend fun logAskedAmount(amount: Money): PreOutingEffect? {
-        val askedAmount = openPanel.value?.askedAmount ?: return null
-        openPanel.value = null
+        val askedAmount = prompt.close() ?: return null
         return change { log(amount, isDrink = askedAmount == AskedAmount.DRINK_PRICE) }
     }
 
@@ -88,5 +88,3 @@ class LiveOutingLog(
         -> PreOutingEffect.ActionFailed
     }
 }
-
-private data class OpenPanel(val outingId: Long, val askedAmount: AskedAmount)
