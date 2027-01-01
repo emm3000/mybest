@@ -81,6 +81,7 @@ Tokens, in `ui/theme/`:
 |---|---|
 | `WristbandColor` | The five colors of an outing. `fill` is the wristband, the material and the main button; `ground` is the screen behind them. `ofOuting` picks one from the outing number, so two outings in a row never share a color |
 | `WristbandInk` | Text and lines printed on a `fill` color. Text on a `ground` is white. A screen filled with a `fill` color also needs dark status bar icons |
+| `WristbandWhite` | The band of a won night, which has no wristband and so no color of its own |
 | `WristbandType.title` | The question or statement that opens a screen |
 | `WristbandType.lead` | The line above a fitted number, or the one sentence that matters |
 | `WristbandType.body`, `WristbandType.label` | Copy, and short labels or quiet actions |
@@ -109,6 +110,13 @@ In `ui/components/ticket/`:
 | `LimitsTicket` | The ticket where the user sets money, drinks and return time. The caller owns the drinks and the return time and answers each step down or up. The ticket owns the money: it starts at `initialMoney`, moved to the nearest step, and `onMoneyChange` reports that first amount and every later one |
 | `MoneyCell` | The money dial: the amount under the needle of a ruler, in fixed steps between two ends, both set in `MoneyDial`. The user drags the ruler; TalkBack sets it as a progress bar |
 | `LimitStepper` | One limit with its two buttons. Its value follows the font scale and shrinks only when it does not fit |
+
+In `ui/components/pastouting/`, for the list of past outings:
+
+| Composable | Purpose |
+|---|---|
+| `PastOutingBand` | One past outing as a strip that opens it. The caller passes the highest spend shown, which sets the length, and the end: torn when the outing is a relapse. Color, tilt and edge come from the outing number, so they never change. Bands stack without spacing and overlap a little. The text ignores the font scale, as in `Wristband` |
+| `WonNightBand` | A won night in the same list: white, short, with a clean end, and not a button |
 
 ## Splash and system bars
 
