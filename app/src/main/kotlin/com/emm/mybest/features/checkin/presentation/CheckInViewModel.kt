@@ -3,6 +3,7 @@ package com.emm.mybest.features.checkin.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emm.mybest.core.coroutines.attempt
+import com.emm.mybest.core.flow.PendingRequest
 import com.emm.mybest.core.flow.SUBSCRIPTION_TIMEOUT_MS
 import com.emm.mybest.core.flow.effectFlow
 import com.emm.mybest.domain.usecase.checkin.CheckInTask
@@ -21,6 +22,8 @@ import kotlinx.coroutines.launch
 class CheckInViewModel(
     private val useCases: CheckInUseCases,
 ) : ViewModel() {
+
+    val resultToOpen = PendingRequest<Long>()
 
     private var isSubmitting = false
     private val editedForms = MutableStateFlow(emptyMap<Long, CheckInForm>())
@@ -79,7 +82,7 @@ class CheckInViewModel(
         when (result) {
             is SaveCheckInResult.Saved -> {
                 editedForms.value = emptyMap()
-                _effect.tryEmit(CheckInEffect.OpenResult(result.outing.id))
+                resultToOpen.make(result.outing.id)
             }
             SaveCheckInResult.InvalidMood,
             SaveCheckInResult.MissingSpend,

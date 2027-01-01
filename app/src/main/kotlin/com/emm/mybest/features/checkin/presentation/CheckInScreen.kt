@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emm.mybest.R
+import com.emm.mybest.core.flow.ServeWhileResumed
 import com.emm.mybest.ui.components.HSnackbarHost
 import com.emm.mybest.ui.components.ReminderTimePickerDialog
 import kotlinx.coroutines.launch
@@ -25,7 +26,8 @@ fun CheckInScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    CheckInEffects(viewModel, snackbarHostState, onClose, onOpenResult)
+    CheckInEffects(viewModel, snackbarHostState, onClose)
+    ServeWhileResumed(viewModel.resultToOpen, onOpenResult)
     Scaffold(
         modifier = modifier,
         snackbarHost = { HSnackbarHost(hostState = snackbarHostState) },
@@ -39,10 +41,8 @@ private fun CheckInEffects(
     viewModel: CheckInViewModel,
     snackbarHostState: SnackbarHostState,
     onClose: () -> Unit,
-    onOpenResult: (Long) -> Unit,
 ) {
     val currentOnClose by rememberUpdatedState(onClose)
-    val currentOnOpenResult by rememberUpdatedState(onOpenResult)
     val eveningAlreadyRecordedMessage = stringResource(R.string.check_in_evening_already_recorded)
     val invalidInputMessage = stringResource(R.string.check_in_invalid_input)
     val actionFailedMessage = stringResource(R.string.check_in_action_failed)
@@ -50,7 +50,6 @@ private fun CheckInEffects(
         viewModel.effect.collect { effect ->
             when (effect) {
                 CheckInEffect.Close -> currentOnClose()
-                is CheckInEffect.OpenResult -> currentOnOpenResult(effect.outingId)
                 CheckInEffect.EveningAlreadyRecorded -> launch {
                     snackbarHostState.showSnackbar(eveningAlreadyRecordedMessage)
                 }
