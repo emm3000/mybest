@@ -525,4 +525,12 @@
     <string name="onboarding_outings_note">Los topes de plata, tragos y hora los pones cada noche, antes de salir.</string>
     <string name="settings_onboarding_label">INTRODUCCIÓN</string>
     <string name="settings_onboarding_value">Volver a ver la introducción</string>
+    <string name="wristband_number">MYBEST Nº %1$03d</string>
+    <string name="wristband_return_caption">HORA DE VOLVER</string>
+    <string name="wristband_drink_caption">TRAGO</string>
+    <plurals name="wristband_description">
+        <item quantity="one">Te queda %1$d trago. Hora de volver: %2$s.</item>
+        <item quantity="other">Te quedan %1$d tragos. Hora de volver: %2$s.</item>
+    </plurals>
+    <string name="wristband_description_no_drinks">No te quedan tragos. Hora de volver: %1$s.</string>
 </resources>
