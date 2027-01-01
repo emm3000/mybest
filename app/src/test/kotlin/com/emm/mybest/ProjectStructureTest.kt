@@ -43,7 +43,7 @@ class ProjectStructureTest {
         "domain/models" to 56,
         "domain/reminder" to 14,
         "domain/repository" to 46,
-        "domain/usecase" to 61,
+        "domain/usecase" to 59,
         "domain/validation" to 10,
         "features/home" to 4,
         "features/summary" to 1,

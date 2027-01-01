@@ -29,7 +29,7 @@ class CheckInViewModel(
 
     private var isSubmitting = false
     private var isResultAcknowledged = false
-    private val form = MutableStateFlow(CheckInForm())
+    private val editedForms = MutableStateFlow(emptyMap<Long, CheckInForm>())
     private val saved = MutableStateFlow<Outing?>(null)
     private val whileObserved = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS, replayExpirationMillis = 0)
     private val task: StateFlow<CheckInTask?> = useCases.observeTask().stateIn(
@@ -56,12 +56,12 @@ class CheckInViewModel(
             CheckInIntent.OnWentOutNoClick -> answerNo()
             CheckInIntent.OnNotNowClick -> _effect.tryEmit(CheckInEffect.Close)
             CheckInIntent.OnDoneClick -> finish()
-            else -> form.update { it.reduce(intent) }
+            else -> editedForms.update { it.afterEdit(task.value, intent) }
         }
     }
 
     private fun observeState(saved: Outing?): Flow<CheckInState> {
-        if (saved == null) return combine(task, form, ::toCheckInState)
+        if (saved == null) return combine(task, editedForms, ::toCheckInState)
         return useCases.observeResult(saved).map { it.toCheckInState() }
     }
 
@@ -89,10 +89,11 @@ class CheckInViewModel(
     }
 
     private fun save() {
-        val outing = (task.value as? CheckInTask.PendingOuting)?.outing ?: return
-        val draft = form.value.takeIf { saved.value == null && it.isCompleteFor(outing.kind) }?.toDraft() ?: return
+        val pending = task.value as? CheckInTask.PendingOuting ?: return
+        val form = pending.shownForm(editedForms.value)
+        if (saved.value != null || !form.isCompleteFor(pending.outing.kind)) return
         submit {
-            attempt { useCases.saveCheckIn(outing, draft) }
+            attempt { useCases.saveCheckIn(pending.outing, form.toDraft()) }
                 .onSuccess(::onSaveResult)
                 .onFailure { _effect.emit(CheckInEffect.ActionFailed) }
         }
@@ -102,7 +103,7 @@ class CheckInViewModel(
         when (result) {
             is SaveCheckInResult.Saved -> {
                 saved.value = result.outing
-                form.value = CheckInForm()
+                editedForms.value = emptyMap()
             }
             SaveCheckInResult.InvalidMood,
             SaveCheckInResult.MissingSpend,

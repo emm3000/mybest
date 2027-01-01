@@ -8,6 +8,7 @@ import com.emm.mybest.domain.models.OutingKind
 import com.emm.mybest.domain.models.WonNight
 import com.emm.mybest.domain.usecase.checkin.ObserveCheckInTaskUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveTonightUseCase
+import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.FixedClock
 import kotlinx.coroutines.flow.first
@@ -37,7 +38,7 @@ class ResolveHomeDestinationUseCaseTest {
     ): HomeDestination {
         val clock = AppDayClock(FixedClock(LocalDateTime(date, LocalTime(hour, 0)).toInstant(LIMA)), LIMA)
         val useCase = ResolveHomeDestinationUseCase(
-            observeCheckInTask = ObserveCheckInTaskUseCase(repository, clock),
+            observeCheckInTask = ObserveCheckInTaskUseCase(repository, FakeOutingExpenseRepository(), clock),
             observeTonight = ObserveTonightUseCase(repository, clock),
             appDayClock = clock,
         )

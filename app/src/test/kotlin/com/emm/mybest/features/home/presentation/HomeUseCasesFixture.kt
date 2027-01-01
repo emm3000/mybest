@@ -17,6 +17,7 @@ import com.emm.mybest.domain.usecase.preouting.ObserveNearestInstallmentUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveTonightUseCase
 import com.emm.mybest.testing.FakeDailyCheckRepository
 import com.emm.mybest.testing.FakeDebtRepository
+import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.FakeSetupRepository
 import io.mockk.every
@@ -41,7 +42,7 @@ internal data class HomeUseCasesFixture(
         toggleDailyCheck = ToggleDailyCheckUseCase(dailyChecks),
         recordDailyCheck = RecordDailyCheckUseCase(dailyChecks),
         resolveDestination = ResolveHomeDestinationUseCase(
-            ObserveCheckInTaskUseCase(outings, appDayClock),
+            ObserveCheckInTaskUseCase(outings, FakeOutingExpenseRepository(), appDayClock),
             ObserveTonightUseCase(outings, appDayClock),
             appDayClock,
         ),
