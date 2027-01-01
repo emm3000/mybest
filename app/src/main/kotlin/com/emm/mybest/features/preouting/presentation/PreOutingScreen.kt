@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emm.mybest.R
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingContent
 import com.emm.mybest.ui.components.HSnackbarHost
 import kotlinx.coroutines.launch
 
@@ -37,7 +38,7 @@ internal fun PreOutingContent(
     when (decision) {
         PreOutingDecisionState.Loading -> Unit
         is PreOutingDecisionState.Undecided -> LimitsContent(decision, onIntent, modifier)
-        is PreOutingDecisionState.WentOut -> WentOutContent(decision.outingNumber, decision.limits, modifier)
+        is PreOutingDecisionState.Live -> LiveOutingContent(decision.outing, onIntent, modifier)
         is PreOutingDecisionState.StayedIn -> StayedInContent(
             nextOutingNumber = decision.nextOutingNumber,
             estimateLabel = decision.estimateLabel,

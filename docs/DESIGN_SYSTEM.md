@@ -73,7 +73,7 @@ Two behaviors in `ReminderTimePickerDialog.kt` are easy to break:
 
 ## Wristband look
 
-The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the limits screen and the result of an outing use it; the others keep Atelier Dark.
+The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the limits screen, the live outing and the result of an outing use it; the others keep Atelier Dark.
 
 Tokens, in `ui/theme/`:
 
@@ -96,7 +96,7 @@ Components, in `ui/components/wristband/`:
 | Composable | Purpose |
 |---|---|
 | `Wristband` | The outing as an object: its number, the return time and one tab per drink left. It reads the drinks left and the return time aloud. Its text ignores the font scale because its height is fixed |
-| `FittedNumber` | One amount on one line, as large as the width allows. It ignores the font scale for the same reason |
+| `FittedNumber` | One amount on one line, as large as the width allows. It ignores the font scale for the same reason. While an amount rolls, `sizedFor` holds the longest text, so the size does not jump |
 | `WristbandButton` | The main actions; the caller picks both colors |
 | `QuietButton` | The secondary action below them, text only |
 | `Modifier.wristbandMaterial` | The woven wristband color as the background of a card or a whole screen |

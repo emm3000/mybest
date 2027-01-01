@@ -7,7 +7,12 @@ import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.PurchaseGoal
 import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.domain.models.WonNight
+import com.emm.mybest.domain.outing.OutingExpenseRepository
 import com.emm.mybest.domain.repository.OutingRepository
+import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
+import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
+import com.emm.mybest.domain.usecase.outing.ObserveMinutesToReturnUseCase
+import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.preouting.GetEstimatedOutingCostUseCase
 import com.emm.mybest.domain.usecase.preouting.HasDecisionOnUseCase
 import com.emm.mybest.domain.usecase.preouting.ObserveContextInputsUseCase
@@ -17,7 +22,10 @@ import com.emm.mybest.domain.usecase.preouting.ObserveTonightUseCase
 import com.emm.mybest.domain.usecase.preouting.PlanOutingUseCase
 import com.emm.mybest.domain.usecase.preouting.PreOutingDecisionUseCases
 import com.emm.mybest.domain.usecase.preouting.RecordWonNightUseCase
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingState
 import com.emm.mybest.testing.FakeDebtRepository
+import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakePurchaseGoalRepository
 import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.FixedClock
@@ -33,11 +41,11 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import kotlin.time.Clock
 import kotlin.time.Instant
 
-private val LIMA = TimeZone.of("America/Lima")
+internal val LIMA = TimeZone.of("America/Lima")
 internal val FRIDAY = LocalDate(2026, 10, 23)
+internal val SATURDAY = LocalDate(2026, 10, 24)
 internal val THURSDAY = LocalDate(2026, 10, 22)
 internal val FIRST_TIME_LIMITS = Limits(Money(120_00), drinks = 3, returnTime = LocalTime(2, 0))
 internal val LAST_LIMITS = Limits(Money(250_00), drinks = 5, returnTime = LocalTime(1, 30))
@@ -85,9 +93,9 @@ internal fun eveningOf(appDay: LocalDate): Instant = LocalDateTime(appDay, Local
 internal fun preOutingViewModel(
     outings: OutingRepository,
     scenario: Scenario = Scenario(),
-    systemClock: Clock = FixedClock(eveningOf(scenario.today)),
+    expenses: OutingExpenseRepository = FakeOutingExpenseRepository(),
+    clock: AppDayClock = AppDayClock(FixedClock(eveningOf(scenario.today)), LIMA),
 ): PreOutingViewModel {
-    val clock = AppDayClock(systemClock, LIMA)
     val setup = FakeSetupRepository(scenario.setup)
     val hasDecisionOn = HasDecisionOnUseCase(outings)
     return PreOutingViewModel(
@@ -106,6 +114,12 @@ internal fun preOutingViewModel(
                 clock,
             ),
         ),
+        liveOutingLog = LiveOutingLog(
+            ObserveLiveOutingUseCase(outings, expenses, clock),
+            ObserveMinutesToReturnUseCase(clock),
+            LogOutingExpenseUseCase(outings, expenses, clock),
+            UndoLastOutingExpenseUseCase(outings, expenses, clock),
+        ),
     )
 }
 
@@ -122,6 +136,14 @@ internal fun TestScope.decisionOf(viewModel: PreOutingViewModel): PreOutingDecis
 
 internal fun TestScope.undecided(viewModel: PreOutingViewModel): PreOutingDecisionState.Undecided? =
     decisionOf(viewModel) as? PreOutingDecisionState.Undecided
+
+internal fun TestScope.liveOuting(viewModel: PreOutingViewModel): LiveOutingState {
+    advanceUntilIdle()
+    return liveOutingNow(viewModel)
+}
+
+internal fun liveOutingNow(viewModel: PreOutingViewModel): LiveOutingState =
+    (viewModel.state.value.decision as PreOutingDecisionState.Live).outing
 
 internal fun TestScope.send(viewModel: PreOutingViewModel, intent: PreOutingIntent) {
     viewModel.onIntent(intent)
