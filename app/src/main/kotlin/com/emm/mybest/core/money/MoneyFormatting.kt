@@ -14,3 +14,5 @@ fun Money.formatPen(): String {
     val sign = if (isNegative) "-" else ""
     return String.format(Locale.ROOT, "%s%s %,d.%02d", sign, PEN_SYMBOL, soles, remainderCents)
 }
+
+fun Money.formatPenWithoutZeroCents(): String = formatPen().removeSuffix(".00")
