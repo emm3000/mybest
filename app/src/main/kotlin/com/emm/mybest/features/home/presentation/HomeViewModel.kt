@@ -2,6 +2,7 @@ package com.emm.mybest.features.home.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.flow.effectFlow
 import com.emm.mybest.core.navigation.HomeVisibleDestination
@@ -23,9 +24,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
-private fun buildHomeState(inputs: HomeInputs, destination: HomeDestination): HomeState {
-    val checks = computeDailyCheckItems(inputs)
-    return HomeState(
+private fun buildHomeState(inputs: HomeInputs, destination: HomeDestination): HomeState =
+    HomeState(
         isLoading = false,
         today = inputs.today,
         dayOfWeek = inputs.today.dayOfWeek,
@@ -34,14 +34,11 @@ private fun buildHomeState(inputs: HomeInputs, destination: HomeDestination): Ho
         photoCount = inputs.photos.size,
         lastPhotoType = computeLastPhotoType(inputs.photos),
         lastPhotoDaysAgo = computeLastPhotoDaysAgo(inputs.photos, inputs.today),
-        checks = checks,
-        keptChecks = computeKeptChecks(inputs.recordedChecks),
-        totalChecks = DailyCheckType.entries.size,
+        checkWeeks = inputs.checkWeeks,
         destination = destination,
         shortcuts = computeShortcuts(inputs.agenda.hasPendingCheckIn),
         nextInstallment = computeNextInstallment(inputs.agenda.nextInstallment),
     )
-}
 
 class HomeViewModel(
     private val useCases: HomeUseCases,
@@ -84,8 +81,6 @@ class HomeViewModel(
     fun onIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.ToggleDailyCheck -> toggle(intent.type)
-            is HomeIntent.AnswerAlcohol -> answerAlcohol(intent.hasDrunk)
-            HomeIntent.DefineWeeklyTarget -> _effect.tryEmit(HomeEffect.NavigateToSettings)
             HomeIntent.ShowDailyChecks -> showDailyChecks()
             HomeIntent.Resume -> {
                 appDayClock.noticeReturn()
@@ -119,21 +114,20 @@ class HomeViewModel(
             _state.value.today == appDayClock.today()
 
     private fun toggle(type: DailyCheckType) {
-        viewModelScope.launch { useCases.toggleDailyCheck(appDayClock.today(), type) }
-    }
-
-    private fun answerAlcohol(hasDrunk: Boolean) {
-        viewModelScope.launch { useCases.recordDailyCheck(appDayClock.today(), DailyCheckType.ALCOHOL, hasDrunk) }
+        val today = appDayClock.today()
+        viewModelScope.launch {
+            attempt { useCases.toggleDailyCheck(today, type) }
+                .onFailure { _effect.emit(HomeEffect.CheckNotSaved) }
+        }
     }
 
     private fun observeInputs(today: LocalDate): Flow<HomeInputs> = combine(
         useCases.observeWeightProgress(),
         useCases.observePhotos(),
-        useCases.observeDailyChecks(today),
-        useCases.observeWeekProgress(today),
+        useCases.observeCheckWeeks(today),
         observeAgenda(),
-    ) { weights, photos, recordedChecks, weekProgress, agenda ->
-        HomeInputs(today, weights, photos, recordedChecks, weekProgress, agenda)
+    ) { weights, photos, checkWeeks, agenda ->
+        HomeInputs(today, weights, photos, checkWeeks, agenda)
     }
 
     private fun observeAgenda(): Flow<HomeAgenda> = combine(

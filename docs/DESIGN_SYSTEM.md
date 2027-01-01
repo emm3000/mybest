@@ -61,7 +61,6 @@ In `ui/components/atelier/`:
 | `MicroLabel` | Mono label. Pass text that is already uppercase; `MicroLabelTone` picks the color |
 | `DisplayNumber` | Serif number with tabular digits |
 | `Hairline` | 1 dp divider |
-| `CompletionCheck` | Done or not-done box |
 | `AtelierCaret` | Decorative chevron |
 
 ### Time picker
@@ -73,7 +72,7 @@ Two behaviors in `ReminderTimePickerDialog.kt` are easy to break:
 
 ## Wristband look
 
-The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the limits screen, the live outing and the result of an outing use it; the others keep Atelier Dark.
+The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the limits screen, the live outing, the result of an outing and the check tickets of Diario use it; the others keep Atelier Dark.
 
 Tokens, in `ui/theme/`:
 
@@ -112,6 +111,7 @@ In `ui/components/ticket/`:
 |---|---|
 | `LimitsTicket` | The ticket where the user sets money, drinks and return time. The caller owns the drinks and the return time and answers each step down or up. The ticket owns the money: it starts at `initialMoney`, moved to the nearest step, and `onMoneyChange` reports that first amount and every later one |
 | `MoneyCell` | The money dial: the amount under the needle of a ruler, in fixed steps between two ends, both set in `MoneyDial`. The user drags the ruler; TalkBack sets it as a progress bar |
+| `CheckTicket` | One daily check as a small ticket: a tap punches today, and the week shows as seven marks from Monday to Sunday, with today as a ring until it is done. The caller passes the color behind it, which shows through the holes, and one name size for all the tickets of a row. With an `offReason` it is dimmed and cannot be tapped. TalkBack reads the name, that reason, the days done this week and the state |
 | `LimitStepper` | One limit with its two buttons. Its value follows the font scale and shrinks only when it does not fit |
 
 In `ui/components/pastouting/`, for the list of past outings:

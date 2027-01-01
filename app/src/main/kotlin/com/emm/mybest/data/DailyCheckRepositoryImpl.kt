@@ -4,7 +4,6 @@ import com.emm.mybest.data.entities.DailyCheckDao
 import com.emm.mybest.data.mappers.toDomain
 import com.emm.mybest.data.mappers.toEntity
 import com.emm.mybest.domain.models.DailyCheck
-import com.emm.mybest.domain.models.DailyCheckType
 import com.emm.mybest.domain.repository.DailyCheckRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -17,7 +16,7 @@ class DailyCheckRepositoryImpl(
     override fun observeRange(from: LocalDate, to: LocalDate): Flow<List<DailyCheck>> =
         dao.observeRange(from, to).map { list -> list.map { it.toDomain() } }
 
-    override suspend fun setDone(appDay: LocalDate, type: DailyCheckType, isDone: Boolean) {
-        dao.upsert(DailyCheck(appDay = appDay, type = type, isDone = isDone).toEntity())
+    override suspend fun toggle(mark: DailyCheck) {
+        dao.toggle(mark.toEntity())
     }
 }

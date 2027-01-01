@@ -1,52 +1,102 @@
 package com.emm.mybest.domain.usecase.dailycheck
 
+import com.emm.mybest.core.money.Money
+import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.models.DailyCheck
 import com.emm.mybest.domain.models.DailyCheckType
+import com.emm.mybest.domain.models.Limits
+import com.emm.mybest.domain.models.Outing
+import com.emm.mybest.domain.models.OutingKind
 import com.emm.mybest.testing.FakeDailyCheckRepository
+import com.emm.mybest.testing.FakeOutingRepository
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+private val THURSDAY = LocalDate(2026, 10, 22)
 private val FRIDAY = LocalDate(2026, 10, 23)
+private val LIVE = Outing(1, FRIDAY, OutingKind.PLANNED, Limits(Money(100_00), 3, LocalTime(2, 0)), checkIn = null)
+private val NOT_DRANK = DailyCheck(FRIDAY, DailyCheckType.ALCOHOL, isDone = false)
+private val DRANK = DailyCheck(FRIDAY, DailyCheckType.ALCOHOL, isDone = true)
 
 class ToggleDailyCheckUseCaseTest {
 
+    private fun closedWith(drinks: Int): Outing =
+        LIVE.copy(checkIn = CheckIn(Money(50_00), drinks, LocalTime(1, 0), mood = null))
+
+    private fun toggleOn(repository: FakeDailyCheckRepository, vararg outings: Outing) =
+        ToggleDailyCheckUseCase(repository, FakeOutingRepository(outings.toList()))
+
     @Test
-    fun `an unrecorded check becomes done`() = runTest {
+    fun `one tap marks gym, diet and English as done`() = runTest {
+        val types = listOf(DailyCheckType.GYM, DailyCheckType.DIET, DailyCheckType.ENGLISH)
         val repository = FakeDailyCheckRepository()
 
-        ToggleDailyCheckUseCase(repository)(FRIDAY, DailyCheckType.GYM)
+        types.forEach { toggleOn(repository)(FRIDAY, it) }
 
-        assertEquals(listOf(DailyCheck(FRIDAY, DailyCheckType.GYM, isDone = true)), repository.writes)
+        assertEquals(types.map { DailyCheck(FRIDAY, it, isDone = true) }, repository.stored)
     }
 
     @Test
-    fun `a done check becomes not done`() = runTest {
-        val repository = FakeDailyCheckRepository(listOf(DailyCheck(FRIDAY, DailyCheckType.DIET, isDone = true)))
-
-        ToggleDailyCheckUseCase(repository)(FRIDAY, DailyCheckType.DIET)
-
-        assertEquals(listOf(DailyCheck(FRIDAY, DailyCheckType.DIET, isDone = false)), repository.writes)
-    }
-
-    @Test
-    fun `toggling twice returns to the first state`() = runTest {
+    fun `one tap on No tomo records that the user did not drink`() = runTest {
         val repository = FakeDailyCheckRepository()
-        val toggle = ToggleDailyCheckUseCase(repository)
 
-        toggle(FRIDAY, DailyCheckType.ENGLISH)
-        toggle(FRIDAY, DailyCheckType.ENGLISH)
+        toggleOn(repository)(FRIDAY, DailyCheckType.ALCOHOL)
 
-        assertEquals(listOf(true, false), repository.writes.map { it.isDone })
+        assertEquals(listOf(NOT_DRANK), repository.stored)
     }
 
     @Test
-    fun `toggling one type leaves the others untouched`() = runTest {
-        val repository = FakeDailyCheckRepository(listOf(DailyCheck(FRIDAY, DailyCheckType.GYM, isDone = true)))
+    fun `a second tap on No tomo leaves the day unanswered`() = runTest {
+        val repository = FakeDailyCheckRepository(listOf(NOT_DRANK))
 
-        ToggleDailyCheckUseCase(repository)(FRIDAY, DailyCheckType.ALCOHOL)
+        toggleOn(repository)(FRIDAY, DailyCheckType.ALCOHOL)
 
-        assertEquals(listOf(DailyCheckType.ALCOHOL), repository.writes.map { it.type })
+        assertEquals(emptyList<DailyCheck>(), repository.stored)
+    }
+
+    @Test
+    fun `removing a mark keeps the other days and the other checks`() = runTest {
+        val others = listOf(
+            DailyCheck(THURSDAY, DailyCheckType.GYM, isDone = true),
+            DailyCheck(FRIDAY, DailyCheckType.DIET, isDone = true),
+            NOT_DRANK,
+        )
+        val repository = FakeDailyCheckRepository(others + DailyCheck(FRIDAY, DailyCheckType.GYM, isDone = true))
+
+        toggleOn(repository)(FRIDAY, DailyCheckType.GYM)
+
+        assertEquals(others, repository.stored)
+    }
+
+    @Test
+    fun `No tomo changes nothing once an outing of the day was closed with a drink`() = runTest {
+        val repository = FakeDailyCheckRepository(listOf(DRANK))
+
+        toggleOn(repository, closedWith(drinks = 1))(FRIDAY, DailyCheckType.ALCOHOL)
+
+        assertEquals(listOf(DRANK), repository.stored)
+    }
+
+    @Test
+    fun `an outing closed with a drink does not stop the other checks`() = runTest {
+        val repository = FakeDailyCheckRepository(listOf(DRANK))
+
+        toggleOn(repository, closedWith(drinks = 1))(FRIDAY, DailyCheckType.DIET)
+
+        assertEquals(listOf(DRANK, DailyCheck(FRIDAY, DailyCheckType.DIET, isDone = true)), repository.stored)
+    }
+
+    @Test
+    fun `No tomo can be answered during a live outing and after one closed without drinks`() = runTest {
+        listOf(LIVE, closedWith(drinks = 0)).forEach { outing ->
+            val repository = FakeDailyCheckRepository()
+
+            toggleOn(repository, outing)(FRIDAY, DailyCheckType.ALCOHOL)
+
+            assertEquals(listOf(NOT_DRANK), repository.stored)
+        }
     }
 }

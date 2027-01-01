@@ -1,12 +1,12 @@
 package com.emm.mybest.testing
 
 import com.emm.mybest.domain.models.CheckIn
+import com.emm.mybest.domain.models.DailyCheck
 import com.emm.mybest.domain.models.DailyCheckType
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.OutingKind
 import com.emm.mybest.domain.models.WonNight
-import com.emm.mybest.domain.repository.DailyCheckRepository
 import com.emm.mybest.domain.repository.OutingRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +17,7 @@ class FakeOutingRepository(
     initialOutings: List<Outing> = emptyList(),
     initialWonNights: List<WonNight> = emptyList(),
     initialNoOutingAnswers: Set<LocalDate> = emptySet(),
-    private val dailyChecks: DailyCheckRepository = FakeDailyCheckRepository(),
+    private val dailyChecks: FakeDailyCheckRepository = FakeDailyCheckRepository(),
 ) : OutingRepository {
 
     private val outings = MutableStateFlow(initialOutings)
@@ -50,7 +50,7 @@ class FakeOutingRepository(
     override suspend fun saveCheckInRecordingDrinking(outingId: Long, checkIn: CheckIn) {
         saveCheckIn(outingId, checkIn)
         val appDay = outings.value.first { it.id == outingId }.appDay
-        dailyChecks.setDone(appDay, DailyCheckType.ALCOHOL, isDone = true)
+        dailyChecks.replaceWith(DailyCheck(appDay, DailyCheckType.ALCOHOL, isDone = true))
     }
 
     override fun observeWonNights(from: LocalDate, to: LocalDate): Flow<List<WonNight>> =

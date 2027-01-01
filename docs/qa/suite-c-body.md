@@ -4,17 +4,19 @@ Covers daily checks, weigh-ins, photos, the calendar, notification capture and r
 
 | ID | Title | P | Type | Pre | Steps | Expected | Ev |
 |---|---|---|---|---|---|---|---|
-| C-001 | Fresh Diario | P1 | F | S0, K13 | Open Diario | "HOY · 0 DE 4"; Gym, Dieta, Inglés unchecked; "¿Tomaste hoy?" with "NO"/"SÍ" none selected; "ESTA SEMANA" rows "FIJAR META EN AJUSTES" open Ajustes (§1, §2) | C-001 |
-| C-002 | One tap toggles | P0 | F | S-C0, K13 | Tap Gym; tap Gym again | "HOY · 1 DE 4" then "HOY · 0 DE 4"; week Gym "1/4" then "0/4" (§2) | C-002 |
-| C-003 | Alcohol answer | P1 | F | S-C0, K13 | "NO", then "SÍ" | "NO" adds 1 to "HOY · x DE 4"; "SÍ" removes it; week "Alcohol" "1 · MÁX 2" after SÍ | — |
-| C-004 | Weekly targets over days | P1 | F | S-C0 | 1) Clock K12: Gym on, alcohol "SÍ" 2) Clock K13: Gym on, alcohol "SÍ" 3) Clock Wed 2026-11-11 10:00: alcohol "SÍ"; open Diario | "ESTA SEMANA": Gym "2/4"; Alcohol "3 · MÁX 2 · 1 DE MÁS" in the broken tone (§2) | C-004 |
+| C-001 | Fresh Diario | P1 | F | S0, K13 | Open Diario | One row of three tickets, "Gym", "Dieta" and "No tomo", none punched, with today as a ring in the second place of the week. No "Inglés", no count and no weekly targets (§14) | C-001 |
+| C-002 | One tap toggles | P0 | F | S-C0, K13 | Tap Gym; open Historia Tue 10; back, tap Gym again; open Historia Tue 10 | The ticket turns to paper with today punched, and Historia has Gym "Sí"; then the ring is back, and Historia says "Sin actividad" (§2) | C-002 |
+| C-003 | "No tomo" answers and unanswers | P0 | F | S-C0, K13 | Tap "No tomo"; open Historia Tue 10; back, tap "No tomo" again; open Historia Tue 10 | "¿Tomaste hoy?" reads "No"; then the day says "Sin actividad", never "Sí" (§14) | C-003 |
+| C-004 | Week of the tickets and weekly targets | P1 | F | S-C0 | 1) Clock K12: tap Gym and "No tomo" 2) Clock K13: tap Gym; open Resumen | Gym has Monday and today punched; "No tomo" has Monday punched and today as a ring. Resumen: Gym "2 de 4", Alcohol "0 · máx. 2" (§2) | C-004 |
 | C-005 | 02:00 counts for the previous day | P0 | E | S-C0, Clock Tue 2026-11-10 02:00 | Tap Dieta; then K13; Historia tap Mon 9 and Tue 10 | Mon 9 detail shows Dieta "Sí"; Tue 10 Dieta unchecked (§2, ADR 0003) | C-005 |
-| C-006 | 04:58 vs 05:00 | P1 | E | S-C0, K5 | Tap Inglés at 04:58; set Sat 05:00; relaunch | Inglés belongs to Fri 6; Sat shows "HOY · 0 DE 4" | — |
-| C-007 | Live rollover at 05:00 | P2 | E | S-C0, K5, Diario open | Wait 3 min real time | Diario resets to the new day without relaunch | — |
-| C-059 | New day after returning to the app | P0 | E | S-C0, K1 | 1) Tap Gym, go to the launcher, note `pidof $PKG` 2) Set Thu 2026-11-05 09:00 with M1, no force-stop 3) Reopen, note `pidof $PKG` 4) Tap Dieta; Historia tap Wed 4 and Thu 5 | Same process in 1) and 3); Diario reopens on "HOY · 0 DE 4"; Thu 5 has Dieta "Sí" and Wed 4 keeps Gym "Sí" (ADR 0003) | — |
-| C-008 | Week runs Monday to Sunday | P2 | E | S-C0 | Gym at K11 (Mon 03:00) and at K12 | K11 tap counts in week Nov 2–8; K12 tap starts the new week "1/4" | — |
+| C-006 | 04:58 vs 05:00 | P1 | E | S-C0, K5 | "Ver mis checks de hoy", tap Inglés at 04:58; set Sat 05:00; relaunch, "Ver mis checks de hoy" | Inglés belongs to Fri 6; Sat shows no ticket punched today | — |
+| C-007 | Live rollover at 05:00 | P2 | E | S-C0, K5, Diario open | "Ver mis checks de hoy", wait 3 min real time, "Ver mis checks de hoy" again | Diario resets to the new day without relaunch | — |
+| C-059 | New day after returning to the app | P0 | E | S-C0, K1 | 1) Tap Gym, go to the launcher, note `pidof $PKG` 2) Set Thu 2026-11-05 09:00 with M1, no force-stop 3) Reopen, note `pidof $PKG` 4) Tap Dieta; Historia tap Wed 4 and Thu 5 | Same process in 1) and 3); Diario reopens with Thursday as the ring and Gym punched on Wednesday; Thu 5 has Dieta "Sí" and Wed 4 keeps Gym "Sí" (ADR 0003) | — |
+| C-008 | Week runs Monday to Sunday | P2 | E | S-C0 | Gym at K11 (Mon 03:00), after "Ver mis checks de hoy", and at K12 | K11 tap counts in week Nov 2–8; K12 tap starts a new week: the ticket shows only Monday punched | — |
 | C-009 | Fast repeated toggles | P3 | X | S-C0 | Tap Gym 5 times fast | Final state checked (odd count); History day matches | — |
-| C-010 | Check labels for accessibility | P3 | X | S-C0 | uiautomator dump of the checks | Each check exposes its label text and a checkable state; NO/SÍ are selectable | — |
+| C-010 | Check labels for accessibility | P3 | X | S-C0 | uiautomator dump of the checks | Each ticket is one checkable node that reads its name, how many days it was done this week and its state | — |
+| C-060 | English only with a weekly target | P1 | F | S-C0, K13 | 1) Tap Inglés 2) Ajustes: "Borrar" on the target of INGLÉS 3) Diario 4) Set the target again 5) Diario | The ticket goes away in 3) and is back in 5) with today still punched (§14) | C-060 |
+| C-061 | Tickets at font scale 2.0 | P2 | X | S-C0, K13, font scale 2.0 | Open Diario; repeat on S0 | Every name is whole, with the tickets in pairs when one row is too narrow | C-061 |
 | C-011 | Empty Pesaje | P1 | F | S0 | Diario "REGISTRAR" | "¿Cuánto pesas hoy?", "Define tu peso objetivo", "Define tu día de pesaje" (both open Ajustes); save disabled while empty (§1) | C-011 |
 | C-012 | Weight validation | P1 | N | S-C0 | Enter `19.99`, `500.01`, `72.`, `72,456`, `abc`, then `20`, `500` | "Peso fuera de rango. Acepta 20–500 kg." for the first two; "Ingresa un peso valido. Ejemplo: 72.4 o 72,4" for the next three; save disabled; 20 and 500 accepted | — |
 | C-013 | Save and same-day replace | P0 | F | S-C0, K13 | Save `80,4`; save `80.0` again same day | Diario shows 80.0; Historia day has one weight 80.0 (§7) | C-013 |

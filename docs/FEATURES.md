@@ -24,7 +24,16 @@ The Home tab picks what to show:
 
 "Ver mis checks de hoy" leaves the picked screen for the daily checks.
 
-The daily checks view has the four checks, the week against the targets, shortcuts, the next installment, and the latest weight and photo. Shortcuts to the limits screen and the weekly summary are always there; the one to the check-in only when an outing of an earlier app day is pending. Gym, diet and English toggle with one tap. Alcohol is a NO/SÍ question where SÍ means the user drank.
+The daily checks view has the check tickets, shortcuts, the next installment, and the latest weight and photo. Shortcuts to the limits screen and the weekly summary are always there; the one to the check-in only when an outing of an earlier app day is pending.
+
+Check tickets:
+
+- Gym, Dieta and "No tomo", and Inglés when it has a weekly target. Without one, its past marks stay stored.
+- One tap marks today and a second one removes the mark. "No tomo" answers the alcohol check with no; without the mark the day is unanswered. Diario never records that the user drank: closing an outing does.
+- Once an outing of today is closed with a drink, "No tomo" is off and a line below says why. During a live outing it can be tapped, and closing the outing with a drink replaces the answer.
+- Each ticket shows its week from Monday to Sunday. The counts against the weekly targets are in Resumen, and the targets in Ajustes.
+- With names too large for one row, the tickets go in pairs.
+- If a mark cannot be saved, a message says so and the ticket stays as it was.
 
 ## Limits screen (`preouting`)
 

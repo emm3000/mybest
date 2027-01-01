@@ -74,9 +74,8 @@ import com.emm.mybest.domain.usecase.checkin.ObserveHasPendingCheckInUseCase
 import com.emm.mybest.domain.usecase.checkin.RecordNoOutingUseCase
 import com.emm.mybest.domain.usecase.checkin.RecordUnplannedOutingUseCase
 import com.emm.mybest.domain.usecase.checkin.SaveCheckInUseCase
-import com.emm.mybest.domain.usecase.dailycheck.ObserveDailyChecksUseCase
+import com.emm.mybest.domain.usecase.dailycheck.ObserveCheckWeeksUseCase
 import com.emm.mybest.domain.usecase.dailycheck.ObserveWeekProgressUseCase
-import com.emm.mybest.domain.usecase.dailycheck.RecordDailyCheckUseCase
 import com.emm.mybest.domain.usecase.dailycheck.ToggleDailyCheckUseCase
 import com.emm.mybest.domain.usecase.debts.MarkInstallmentPaidUseCase
 import com.emm.mybest.domain.usecase.debts.ObserveDebtListUseCase
@@ -261,12 +260,11 @@ val appModule = module {
     factory { ExportDatabaseBackupUseCase(get()) }
     factory { RestoreDatabaseBackupUseCase(get()) }
 
-    factory { ObserveDailyChecksUseCase(get()) }
+    factory { ObserveCheckWeeksUseCase(get(), get(), get()) }
     factory { ObserveWeekProgressUseCase(get(), get()) }
-    factory { ToggleDailyCheckUseCase(get()) }
-    factory { RecordDailyCheckUseCase(get()) }
+    factory { ToggleDailyCheckUseCase(get(), get()) }
     factory { ObserveHasPendingCheckInUseCase(get(), get()) }
-    factory { HomeUseCases(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory { HomeUseCases(get(), get(), get(), get(), get(), get(), get()) }
     factory { ResolveHomeDestinationUseCase(get(), get(), get()) }
 
     factory { ObserveSetupUseCase(get()) }
