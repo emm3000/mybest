@@ -2,7 +2,11 @@ package com.emm.mybest.core.datetime
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -24,6 +28,12 @@ class AppDayClock(
     private val timeZone: TimeZone,
 ) {
 
+    private val returns = MutableStateFlow(0)
+
+    fun noticeReturn() {
+        returns.update { it + 1 }
+    }
+
     /**
      * The current instant of the clock this app day clock reads, so a caller can stamp a record and derive its
      * app day from the same moment.
@@ -43,12 +53,15 @@ class AppDayClock(
     fun startOf(appDay: LocalDate): Instant = LocalDateTime(appDay, APP_DAY_START).toInstant(timeZone)
 
     fun observeToday(): Flow<LocalDate> = flow {
+        var seenReturns = returns.value
         var current = today()
         emit(current)
         while (true) {
             val beforeDelay = clock.now()
-            delay((startOf(current.plus(1, DateTimeUnit.DAY)) - beforeDelay).coerceAtLeast(Duration.ZERO))
-            if (clock.now() == beforeDelay) break
+            val untilNextDay = startOf(current.plus(1, DateTimeUnit.DAY)) - beforeDelay
+            val isReturned = returns.isChangedWithin(untilNextDay, seenReturns)
+            if (!isReturned && clock.now() == beforeDelay) break
+            seenReturns = returns.value
             val next = today()
             if (next != current) {
                 current = next
@@ -81,3 +94,6 @@ class AppDayClock(
             .minOrNull()
     }
 }
+
+private suspend fun Flow<Int>.isChangedWithin(timeout: Duration, seen: Int): Boolean =
+    withTimeoutOrNull(timeout.coerceAtLeast(Duration.ZERO)) { first { it != seen } } != null

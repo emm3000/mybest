@@ -1,10 +1,13 @@
 package com.emm.mybest.core.datetime
 
 import com.emm.mybest.testing.FixedClock
+import com.emm.mybest.testing.MutableClock
 import com.emm.mybest.testing.VirtualTimeClock
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -108,6 +111,39 @@ class AppDayClockTest {
     @Test
     fun `observeToday completes when the clock did not advance`() = runTest {
         val days = clockAt(lima(FRIDAY, 23)).observeToday().toList()
+
+        assertEquals(listOf(FRIDAY), days)
+    }
+
+    @Test
+    fun `a return on a later app day gives the new day to every active collector`() = runTest {
+        val systemClock = MutableClock(lima(FRIDAY, 18))
+        val clock = AppDayClock(systemClock, LIMA)
+        val first = mutableListOf<LocalDate>()
+        val second = mutableListOf<LocalDate>()
+        backgroundScope.launch { clock.observeToday().toList(first) }
+        backgroundScope.launch { clock.observeToday().toList(second) }
+        runCurrent()
+
+        systemClock.instant = lima(SATURDAY, 9)
+        clock.noticeReturn()
+        runCurrent()
+
+        assertEquals(listOf(FRIDAY, SATURDAY), first)
+        assertEquals(listOf(FRIDAY, SATURDAY), second)
+    }
+
+    @Test
+    fun `a return on the same app day emits nothing`() = runTest {
+        val systemClock = MutableClock(lima(FRIDAY, 18))
+        val clock = AppDayClock(systemClock, LIMA)
+        val days = mutableListOf<LocalDate>()
+        backgroundScope.launch { clock.observeToday().toList(days) }
+        runCurrent()
+
+        systemClock.instant = lima(SATURDAY, 4, 59)
+        clock.noticeReturn()
+        runCurrent()
 
         assertEquals(listOf(FRIDAY), days)
     }

@@ -48,6 +48,8 @@ private val FRIDAY = LocalDate(2026, 10, 23)
 private val FRIDAY_BEFORE_EVENING = Instant.parse("2026-10-23T17:59:00Z")
 private val FRIDAY_EVENING_ENDS = Instant.parse("2026-10-23T18:00:30Z")
 private val FRIDAY_EVENING = Instant.parse("2026-10-23T20:00:00Z")
+private val SATURDAY = LocalDate(2026, 10, 24)
+private val SATURDAY_MORNING = Instant.parse("2026-10-24T09:00:00Z")
 
 class HomeViewModelTest {
 
@@ -206,6 +208,22 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         assertEquals(HomeDestination.PRE_OUTING, viewModel.state.value.destination)
+    }
+
+    @Test
+    fun `a tap after returning on Saturday to a Diario loaded on Friday is saved on Saturday`() = runTest {
+        val dailyChecks = FakeDailyCheckRepository()
+        val clock = MutableClock(FRIDAY_BEFORE_EVENING)
+        val viewModel = buildViewModel(HomeUseCasesFixture(dailyChecks = dailyChecks), clock = clock)
+        runCurrent()
+
+        clock.instant = SATURDAY_MORNING
+        viewModel.onIntent(HomeIntent.Resume)
+        runCurrent()
+        viewModel.onIntent(HomeIntent.ToggleDailyCheck(DailyCheckType.GYM))
+        runCurrent()
+
+        assertEquals(listOf(DailyCheck(SATURDAY, DailyCheckType.GYM, true)), dailyChecks.writes)
     }
 
     @Test
