@@ -79,12 +79,7 @@ fun HomeScreen(
             snackbarHost = { HSnackbarHost(snackbarHostState) },
         )
     } else {
-        HomeRoutedScreen(
-            destination = state.destination,
-            onShowDailyChecks = { viewModel.onIntent(HomeIntent.ShowDailyChecks) },
-            slots = slots,
-            modifier = modifier,
-        )
+        slots.routedContent(state.destination) { viewModel.onIntent(HomeIntent.ShowDailyChecks) }
     }
 }
 

@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emm.mybest.R
-import com.emm.mybest.core.flow.ServeWhileResumed
 import com.emm.mybest.ui.components.HSnackbarHost
 import com.emm.mybest.ui.components.ReminderTimePickerDialog
 import kotlinx.coroutines.launch
@@ -21,13 +20,11 @@ import kotlinx.coroutines.launch
 fun CheckInScreen(
     viewModel: CheckInViewModel,
     onClose: () -> Unit,
-    onOpenResult: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     CheckInEffects(viewModel, snackbarHostState, onClose)
-    ServeWhileResumed(viewModel.resultToOpen, onOpenResult)
     Scaffold(
         modifier = modifier,
         snackbarHost = { HSnackbarHost(hostState = snackbarHostState) },

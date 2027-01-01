@@ -12,4 +12,5 @@ sealed interface CheckInIntent {
     data object OnWentOutYesClick : CheckInIntent
     data object OnWentOutNoClick : CheckInIntent
     data object OnDoneClick : CheckInIntent
+    data object OnFormClosed : CheckInIntent
 }

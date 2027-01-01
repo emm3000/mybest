@@ -10,8 +10,10 @@ import com.emm.mybest.domain.models.WonNight
 import com.emm.mybest.domain.repository.OutingRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.MainDispatcherRule
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalTime
 import org.junit.Assert.assertEquals
@@ -25,6 +27,19 @@ private val OLDER_UNPLANNED = Outing(2, THURSDAY, OutingKind.UNPLANNED, limits =
 private val UNPLANNED = Outing(1, FRIDAY, OutingKind.UNPLANNED, limits = null, checkIn = null)
 
 private val CHECK_IN = CheckIn(Money(150_00), drinks = 2, returnTime = LocalTime(1, 0), mood = null)
+
+private class SlowToSaveOutingRepository(private val delegate: OutingRepository) : OutingRepository by delegate {
+
+    override suspend fun saveCheckIn(outingId: Long, checkIn: CheckIn) {
+        delay(100)
+        delegate.saveCheckIn(outingId, checkIn)
+    }
+
+    override suspend fun saveCheckInRecordingDrinking(outingId: Long, checkIn: CheckIn) {
+        delay(100)
+        delegate.saveCheckInRecordingDrinking(outingId, checkIn)
+    }
+}
 
 private class CountingOutingRepository(private val delegate: OutingRepository) : OutingRepository by delegate {
 
@@ -115,6 +130,36 @@ class CheckInViewModelTest {
 
         assertEquals(listOf(PLANNED.id), openedResults(viewModel))
         assertEquals(emptyList<Long>(), openedResults(viewModel))
+    }
+
+    @Test
+    fun `a form closed before its save ends never opens that result`() = runTest {
+        val viewModel = checkInViewModel(SlowToSaveOutingRepository(FakeOutingRepository(listOf(PLANNED))))
+        stateOf(viewModel)
+        act(viewModel, *answerPlanned)
+
+        viewModel.onIntent(CheckInIntent.OnSaveClick)
+        runCurrent()
+        viewModel.onIntent(CheckInIntent.OnFormClosed)
+        advanceUntilIdle()
+
+        assertEquals(emptyList<Long>(), openedResults(viewModel))
+    }
+
+    @Test
+    fun `after a form closed during its save, the next check-in opens its own result`() = runTest {
+        val outings = SlowToSaveOutingRepository(FakeOutingRepository(listOf(OLDER_UNPLANNED, PLANNED)))
+        val viewModel = checkInViewModel(outings)
+        stateOf(viewModel)
+        act(viewModel, *answerUnplanned)
+        viewModel.onIntent(CheckInIntent.OnSaveClick)
+        runCurrent()
+        viewModel.onIntent(CheckInIntent.OnFormClosed)
+        advanceUntilIdle()
+
+        act(viewModel, *answerPlanned, CheckInIntent.OnSaveClick)
+
+        assertEquals(listOf(PLANNED.id), openedResults(viewModel))
     }
 
     @Test
