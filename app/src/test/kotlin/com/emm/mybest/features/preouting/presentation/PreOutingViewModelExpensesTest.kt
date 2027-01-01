@@ -9,6 +9,7 @@ import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
+import com.emm.mybest.ui.components.wristband.WristbandEnd
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -167,5 +168,15 @@ class PreOutingViewModelExpensesTest {
         send(viewModel, PreOutingIntent.OnUndoClick)
 
         assertEquals(emptyList<Pair<Money, Boolean>>(), logged)
+    }
+
+    @Test
+    fun `the wristband ends torn with a drink logged, and clean once the only drink is undone`() = runTest {
+        val viewModel = openLiveOuting(EXPENSE_OF_10, DRINK_AT_25)
+
+        assertEquals(WristbandEnd.TORN, liveOuting(viewModel).wristbandEnd)
+        send(viewModel, PreOutingIntent.OnUndoClick)
+
+        assertEquals(WristbandEnd.CLEAN, liveOuting(viewModel).wristbandEnd)
     }
 }

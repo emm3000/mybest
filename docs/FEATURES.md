@@ -44,6 +44,7 @@ The daily checks view has the four checks, the week against the targets, shortcu
 
 - Takes the place of the limits screen from the moment the user puts on the wristband until 05:00. Then the limits screen is back and the check-in asks about the outing.
 - Shows the money left and its limit ("Te quedan"), or the amount over ("Te pasaste"). The wristband has the return time and one tab per drink left. Number and color come from the outing.
+- Logging a drink tears its tab, which falls off the screen. With a drink logged the wristband ends torn, also when the limit is no drinks; undoing the only drink leaves the end clean.
 - One line of advice: the time left until the return time, updated every minute; that no drinks are left; or that it is time to return. The last one wins over the others.
 - "Trago" asks the price of the first drink in a panel of fixed amounts. From then on the button carries that price and logs a drink with one tap. Each quick tap counts.
 - A long click on the drink button opens that panel again. The amount chosen logs a drink and is the price of the next ones.

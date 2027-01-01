@@ -2,21 +2,29 @@ package com.emm.mybest.ui.components.wristband
 
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toIntSize
 import com.emm.mybest.ui.theme.WristbandInk
 import com.emm.mybest.ui.theme.WristbandType
+import kotlin.math.ceil
 
 internal class WristbandPrint(
     scope: CacheDrawScope,
     private val measurer: TextMeasurer,
     labels: WristbandLabels,
+    private val color: Color,
     drinkLimit: Int,
     private val drinksLeft: Int,
 ) {
@@ -34,11 +42,16 @@ internal class WristbandPrint(
         maxWidth = mainWidth * TIME_SHARE,
         maxSize = MAX_TIME_SIZE,
     )
-    private val numerals = List(drinksLeft) { index ->
+    private val numerals = List(drinkLimit) { index ->
         scope.fitted("${index + 1}", WristbandType.number(length = 6), tabWidth * NUMERAL_SHARE, MAX_NUMERAL_SIZE)
     }
     private val drinkCaption = scope.caption(labels.drinkCaption)
         .takeIf { it.size.width < tabWidth * DRINK_CAPTION_SHARE }
+    private val perforationWidth = with(scope) { 2.dp.toPx() }
+    private val perforation = with(scope) {
+        PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 6.dp.toPx()))
+    }
+    private val tornTabs = List(drinkLimit - drinksLeft) { torn -> scope.recordTab(index = drinksLeft + torn) }
 
     val length: Float = with(scope) { if (lastTabEnd < width) lastTabEnd else width + OVERHANG.toPx() }
 
@@ -48,10 +61,24 @@ internal class WristbandPrint(
         drawText(number, WristbandInk, Offset(left, margin))
         drawText(returnTime, WristbandInk, Offset(left, (size.height - returnTime.size.height) / 2))
         drawText(returnCaption, WristbandInk, Offset(left, size.height - margin - returnCaption.size.height))
-        numerals.forEachIndexed { index, numeral -> drawTab(numeral, x = mainWidth + tabWidth * index) }
+        repeat(drinksLeft) { index -> drawTab(index, tabStart(index)) }
     }
 
-    private fun DrawScope.drawTab(numeral: TextLayoutResult, x: Float) {
+    fun drawFallingTab(scope: DrawScope, tab: FallingTab) = with(scope) {
+        val seconds = tab.secondsFalling
+        val layer = tornTabs[tab.index - drinksLeft]
+        layer.translationX = tabStart(tab.index) + DRIFT_PER_SECOND.toPx() * seconds
+        layer.translationY = dropAfter(seconds).toPx()
+        layer.rotationZ = DEGREES_PER_SECOND * seconds
+        drawLayer(layer)
+    }
+
+    private fun tabStart(index: Int): Float = mainWidth + tabWidth * index
+
+    private fun dropAfter(seconds: Float): Dp = GRAVITY * (seconds * seconds) - JUMP_PER_SECOND * seconds
+
+    private fun DrawScope.drawTab(index: Int, x: Float) {
+        val numeral = numerals[index]
         val center = x + tabWidth / 2
         drawPerforation(x)
         drawText(
@@ -68,9 +95,21 @@ internal class WristbandPrint(
         color = WristbandInk.copy(alpha = 0.55f),
         start = Offset(x, 0f),
         end = Offset(x, size.height),
-        strokeWidth = 2.dp.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 6.dp.toPx())),
+        strokeWidth = perforationWidth,
+        pathEffect = perforation,
     )
+
+    private fun CacheDrawScope.recordTab(index: Int): GraphicsLayer {
+        val layer = obtainGraphicsLayer()
+        layer.record(size = Size(ceil(tabWidth), size.height).toIntSize()) {
+            clipRect(right = tabWidth) {
+                drawRect(color)
+                drawRect(WristbandFibre.brush)
+                drawTab(index, x = 0f)
+            }
+        }
+        return layer
+    }
 
     private fun CacheDrawScope.caption(text: String): TextLayoutResult =
         measurer.measure(text, WristbandType.print.copy(fontSize = CAPTION_SIZE.toSp()), softWrap = false)
@@ -99,5 +138,9 @@ internal class WristbandPrint(
         val LEFT_MARGIN = 24.dp
         val VERTICAL_MARGIN = 17.dp
         val OVERHANG = 14.dp
+        const val DEGREES_PER_SECOND = 85f
+        val DRIFT_PER_SECOND = 50.dp
+        val JUMP_PER_SECOND = 150.dp
+        val GRAVITY = 1_700.dp
     }
 }

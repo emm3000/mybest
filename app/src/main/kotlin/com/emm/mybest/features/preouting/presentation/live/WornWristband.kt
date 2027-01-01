@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.ui.components.wristband.WRISTBAND_HEIGHT
 import com.emm.mybest.ui.components.wristband.Wristband
+import com.emm.mybest.ui.components.wristband.WristbandEnd
 
 private val TILT_ROOM = 20.dp
 internal val WORN_WRISTBAND_HEIGHT = WRISTBAND_HEIGHT + TILT_ROOM * 2
@@ -27,6 +28,7 @@ internal fun WornWristband(
     returnTimeLabel: String,
     drinkLimit: Int,
     drinksLeft: Int,
+    end: WristbandEnd,
     modifier: Modifier = Modifier,
 ) {
     val offsetInWidths = remember { Animatable(START_OFFSET_IN_WIDTHS) }
@@ -40,6 +42,7 @@ internal fun WornWristband(
         returnTimeLabel = returnTimeLabel,
         drinkLimit = drinkLimit,
         drinksLeft = drinksLeft,
+        end = end,
         modifier = modifier
             .padding(vertical = TILT_ROOM)
             .graphicsLayer {

@@ -95,7 +95,7 @@ Components, in `ui/components/wristband/`:
 
 | Composable | Purpose |
 |---|---|
-| `Wristband` | The outing as an object: its number, the return time and one tab per drink left. It reads the drinks left and the return time aloud. Its text ignores the font scale because its height is fixed |
+| `Wristband` | The outing as an object: its number, the return time and one tab per drink left. The caller picks its end, `WristbandEnd`: clean, a straight cut, or torn, an uneven edge with a pale border. Each tab that is torn while the wristband is on screen falls once; a tab that comes back does not. It reads the drinks left and the return time aloud. Its text ignores the font scale because its height is fixed |
 | `FittedNumber` | One amount on one line, as large as the width allows. It ignores the font scale for the same reason. While an amount rolls, `sizedFor` holds the longest text, so the size does not jump |
 | `WristbandButton` | The main actions; the caller picks both colors |
 | `QuietButton` | The secondary action below them, text only |

@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEach
 import com.emm.mybest.R
 import com.emm.mybest.ui.theme.WristbandColor
 
@@ -27,10 +28,12 @@ fun Wristband(
     returnTimeLabel: String,
     drinkLimit: Int,
     drinksLeft: Int,
+    end: WristbandEnd,
     modifier: Modifier = Modifier,
 ) {
     val measurer = rememberTextMeasurer()
     val color = WristbandColor.ofOuting(outingNumber).fill
+    val fallingTabs = rememberFallingTabs(drinksLeft)
     val spoken = wristbandInWords(drinksLeft, returnTimeLabel)
     val labels = WristbandLabels(
         number = stringResource(R.string.wristband_number, outingNumber),
@@ -44,10 +47,12 @@ fun Wristband(
             .height(WRISTBAND_HEIGHT)
             .semantics { contentDescription = spoken }
             .drawWithCache {
-                val print = WristbandPrint(this, measurer, labels, drinkLimit, drinksLeft)
-                val strip = WristbandStrip(this, color, length = print.length, lean = leanOf(outingNumber).toPx())
+                val tabsTorn = drinkLimit - drinksLeft
+                val print = WristbandPrint(this, measurer, labels, color, drinkLimit, drinksLeft)
+                val strip = WristbandStrip(this, color, print.length, end, seed = outingNumber + tabsTorn)
                 onDrawBehind {
-                    strip.draw(this) { print.draw(this) }
+                    strip.draw(this, print)
+                    fallingTabs.falling.fastForEach { tab -> print.drawFallingTab(this, tab) }
                 }
             },
     )
@@ -59,11 +64,7 @@ private fun wristbandInWords(drinksLeft: Int, returnTimeLabel: String): String {
     return pluralStringResource(R.plurals.wristband_description, drinksLeft, drinksLeft, returnTimeLabel)
 }
 
-private fun leanOf(outingNumber: Long) = ((outingNumber * LEAN_STRIDE).mod(LEAN_STEPS) - LEAN_STEPS / 2).dp
-
 internal val WRISTBAND_HEIGHT = 148.dp
-private const val LEAN_STRIDE = 37
-private const val LEAN_STEPS = 9
 
 @Preview
 @Composable
@@ -72,11 +73,12 @@ private fun WristbandDrinksPreview() {
         modifier = Modifier.background(WristbandColor.ORANGE.ground).padding(vertical = 48.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Wristband(outingNumber = 1, returnTimeLabel = "2:00", drinkLimit = 5, drinksLeft = 5)
-        Wristband(outingNumber = 1, returnTimeLabel = "2:00", drinkLimit = 5, drinksLeft = 3)
-        Wristband(outingNumber = 1, returnTimeLabel = "2:00", drinkLimit = 5, drinksLeft = 0)
-        Wristband(outingNumber = 1, returnTimeLabel = "12:30", drinkLimit = 0, drinksLeft = 0)
-        Wristband(outingNumber = 1, returnTimeLabel = "12:30", drinkLimit = 10, drinksLeft = 10)
+        WristbandSample(drinkLimit = 5, drinksLeft = 5, WristbandEnd.CLEAN)
+        WristbandSample(drinkLimit = 5, drinksLeft = 3, WristbandEnd.TORN)
+        WristbandSample(drinkLimit = 5, drinksLeft = 0, WristbandEnd.TORN)
+        WristbandSample(drinkLimit = 0, drinksLeft = 0, WristbandEnd.CLEAN)
+        WristbandSample(drinkLimit = 0, drinksLeft = 0, WristbandEnd.TORN)
+        WristbandSample(drinkLimit = 10, drinksLeft = 10, WristbandEnd.CLEAN)
     }
 }
 
@@ -86,8 +88,26 @@ private fun WristbandColorsPreview() {
     Column(Modifier.background(WristbandColor.ORANGE.ground).padding(top = 32.dp)) {
         WristbandColor.entries.forEachIndexed { index, color ->
             Box(Modifier.background(color.ground).padding(vertical = 12.dp)) {
-                Wristband(outingNumber = index + 1L, returnTimeLabel = "2:00", drinkLimit = 4, drinksLeft = 3)
+                WristbandSample(drinkLimit = 4, drinksLeft = 3, WristbandEnd.TORN, outingNumber = index + 1L)
             }
         }
     }
+}
+
+@Composable
+private fun WristbandSample(
+    drinkLimit: Int,
+    drinksLeft: Int,
+    end: WristbandEnd,
+    modifier: Modifier = Modifier,
+    outingNumber: Long = 1,
+) {
+    Wristband(
+        outingNumber = outingNumber,
+        returnTimeLabel = "12:30",
+        drinkLimit = drinkLimit,
+        drinksLeft = drinksLeft,
+        end = end,
+        modifier = modifier,
+    )
 }

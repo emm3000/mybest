@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.features.preouting.presentation.PreOutingIntent
+import com.emm.mybest.ui.components.wristband.WristbandEnd
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -35,6 +36,7 @@ class LiveOutingContentTest {
         moneyLimitLabel = "S/ 120",
         drinkLimit = 3,
         drinksLeft = 3,
+        wristbandEnd = WristbandEnd.CLEAN,
         returnTimeLabel = "2:00",
         advice = ReturnAdvice.TimeLeft("4 h"),
         drinkPriceLabel = null,
@@ -44,6 +46,7 @@ class LiveOutingContentTest {
     private val oneDrinkLogged = nothingLogged.copy(
         moneyLeftOrOver = Money(95_00),
         drinksLeft = 2,
+        wristbandEnd = WristbandEnd.TORN,
         drinkPriceLabel = "S/ 25",
         lastExpense = LastExpense("S/ 25", isDrink = true),
     )
@@ -111,7 +114,7 @@ class LiveOutingContentTest {
 
     @Test
     fun theWristbandReadsThatNoDrinksAreLeft() {
-        outing = nothingLogged.copy(drinksLeft = 0)
+        outing = nothingLogged.copy(drinksLeft = 0, wristbandEnd = WristbandEnd.TORN)
 
         composeTestRule.onNodeWithContentDescription("No te quedan tragos. Hora de volver: 2:00.").assertExists()
     }
