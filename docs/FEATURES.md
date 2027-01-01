@@ -87,6 +87,7 @@ Shown during a live outing, on the lock screen and in the shade, without sound. 
 - Money left can go to the purchase goal with one tap, "Guardar para" and its name. After that the result says how much of the price is covered, also when it is opened again. With no goal, "¿Para qué los guardas?" opens the purchase goal, and Back returns to the same result, which now offers to keep the money. There is no button with nothing left, over the limit, on an unplanned outing or when the goal is already paid. If it cannot be saved, a message says so and the button stays.
 - The result marks money, drinks and return time as kept, broken or not recorded. An unplanned outing has no limits, so it shows only its spend ("Gastaste").
 - The result names the most expensive hour when expenses were logged in two or more hours and one of them has the highest sum alone.
+- After a cut that saved the return time, "Avisar que llegué" stays on the result until that app day ends. It opens the system share sheet with the text "Ya llegué a casa" and the time, and an image for other people: that sentence, the time, the day and the app's name, and no money, drinks, limits or goal. The image looks the same at any screen size and font scale. If it cannot be shared, a message says so and the result stays.
 - The result is a screen of its own, after the check-in and after a cut. "Listo" and Back close it: after a cut they go to Diario, after a check-in to where its form was opened.
 - "Ahora no" leaves the outing pending.
 

@@ -13,6 +13,7 @@ import com.emm.mybest.domain.usecase.relapse.ObserveReturnTimesUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
 private const val HOURS_PER_DAY = 24
@@ -28,11 +29,16 @@ class ObserveOutingResultUseCase(
         outingRepository.observeAll(),
         expenseRepository.observeInLoggedOrder(outingId),
         observeReturnTimes(),
-    ) { outings, expenses, returnTimes ->
-        outings.find { it.id == outingId }?.toResult(expenses, returnTimes)
+        appDayClock.observeToday(),
+    ) { outings, expenses, returnTimes, today ->
+        outings.find { it.id == outingId }?.toResult(expenses, returnTimes, today)
     }.filterNotNull()
 
-    private fun Outing.toResult(expenses: List<OutingExpense>, returnTimes: List<ReturnTime>): OutingResult? {
+    private fun Outing.toResult(
+        expenses: List<OutingExpense>,
+        returnTimes: List<ReturnTime>,
+        today: LocalDate,
+    ): OutingResult? {
         val checkIn = checkIn ?: return null
         return OutingResult(
             outingId = id,
@@ -41,6 +47,7 @@ class ObserveOutingResultUseCase(
             checkIn = checkIn,
             costliestHour = costliestHourOf(expenses),
             daysToReturn = returnTimes.find { it.relapseAppDay == appDay }?.days,
+            arrivalToShare = checkIn.returnTime.takeIf { appDay == today },
         )
     }
 

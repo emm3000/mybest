@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.core.flow.SUBSCRIPTION_TIMEOUT_MS
 import com.emm.mybest.core.flow.effectFlow
+import com.emm.mybest.domain.media.ArrivalImageFiles
+import com.emm.mybest.domain.media.PngImage
 import com.emm.mybest.domain.outing.OutingLeftover
 import com.emm.mybest.domain.outing.OutingResult
 import com.emm.mybest.domain.usecase.goal.KeepOutingLeftoverUseCase
@@ -25,6 +27,7 @@ class OutingResultViewModel(
     observeResult: ObserveOutingResultUseCase,
     observeLeftover: ObserveOutingLeftoverUseCase,
     private val keepOutingLeftover: KeepOutingLeftoverUseCase,
+    private val arrivalImageFiles: ArrivalImageFiles,
 ) : ViewModel() {
 
     private val whileSubscribed = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS)
@@ -32,6 +35,7 @@ class OutingResultViewModel(
         observeLeftover(outingId).stateIn(viewModelScope, whileSubscribed, initialValue = null)
 
     private var keepJob: Job? = null
+    private var shareJob: Job? = null
 
     private val _effect = effectFlow<OutingResultEffect>()
     val effect: SharedFlow<OutingResultEffect> = _effect.asSharedFlow()
@@ -44,6 +48,7 @@ class OutingResultViewModel(
         when (intent) {
             OutingResultIntent.OnKeepLeftoverClick -> keepLeftover()
             OutingResultIntent.OnChooseGoalClick -> _effect.tryEmit(OutingResultEffect.OpenPurchaseGoal)
+            is OutingResultIntent.OnShareArrivalClick -> shareArrival(intent.drawImage)
         }
     }
 
@@ -52,6 +57,16 @@ class OutingResultViewModel(
         val keepable = leftover.value as? OutingLeftover.Keepable ?: return
         keepJob = viewModelScope.launch {
             attempt { keepOutingLeftover(keepable.outing) }.onFailure { _effect.emit(OutingResultEffect.KeepFailed) }
+        }
+    }
+
+    private fun shareArrival(drawImage: suspend () -> PngImage) {
+        if (shareJob?.isActive == true) return
+        val timeLabel = state.value?.arrivalTimeLabel ?: return
+        shareJob = viewModelScope.launch {
+            attempt { arrivalImageFiles.save(drawImage()) }
+                .onSuccess { _effect.emit(OutingResultEffect.OpenShareSheet(it, timeLabel)) }
+                .onFailure { _effect.emit(OutingResultEffect.ShareFailed) }
         }
     }
 }

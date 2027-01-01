@@ -9,4 +9,5 @@ data class OutingResultState(
     val leftover: LeftoverState?,
     val marks: List<LimitMark>,
     val costliestHour: CostliestHourLabels?,
+    val arrivalTimeLabel: String?,
 )

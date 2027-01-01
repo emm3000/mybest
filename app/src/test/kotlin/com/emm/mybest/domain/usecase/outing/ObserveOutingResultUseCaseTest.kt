@@ -1,5 +1,6 @@
 package com.emm.mybest.domain.usecase.outing
 
+import app.cash.turbine.test
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.CheckIn
@@ -15,7 +16,11 @@ import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.FixedClock
+import com.emm.mybest.testing.VirtualTimeClock
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -24,6 +29,7 @@ import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import kotlin.time.Clock
 
 private val SATURDAY = LocalDate(2026, 11, 7)
 private val SUNDAY = LocalDate(2026, 11, 8)
@@ -56,6 +62,47 @@ class ObserveOutingResultUseCaseTest {
         isDrink = false,
         loggedAt = LocalDateTime(date, LocalTime(hour, minute)).toInstant(LIMA),
     )
+
+    private fun observeCut(clock: Clock, returnTime: LocalTime?): Flow<OutingResult> {
+        val appDayClock = AppDayClock(clock, LIMA)
+        val cut = LIVE.copy(checkIn = CheckIn(Money(60_00), drinks = 2, returnTime, mood = null))
+        val outings = FakeOutingRepository(initialOutings = listOf(cut))
+        val relapses = ObserveRelapsesUseCase(outings, FakeSetupRepository())
+        val returnTimes = ObserveReturnTimesUseCase(relapses, FakeDailyCheckRepository(), appDayClock)
+        return ObserveOutingResultUseCase(outings, FakeOutingExpenseRepository(), returnTimes, appDayClock)(cut.id)
+    }
+
+    @Test
+    fun `the arrival can be shared during the app day of the outing`() = runTest {
+        val result = observeCut(FixedClock(SATURDAY_AT_02_00), LocalTime(0, 30)).first()
+
+        assertEquals(LocalTime(0, 30), result.arrivalToShare)
+    }
+
+    @Test
+    fun `the arrival cannot be shared once the next app day starts`() = runTest {
+        val result = observeCut(FixedClock(SATURDAY_AT_05_00), LocalTime(0, 30)).first()
+
+        assertNull(result.arrivalToShare)
+    }
+
+    @Test
+    fun `a cut that saved no return time leaves no arrival to share`() = runTest {
+        val result = observeCut(FixedClock(SATURDAY_AT_02_00), returnTime = null).first()
+
+        assertNull(result.arrivalToShare)
+    }
+
+    @Test
+    fun `the arrival stops being offered when the app day ends with the result open`() = runTest {
+        val clock = VirtualTimeClock(SATURDAY_AT_02_00, this)
+
+        observeCut(clock, LocalTime(0, 30)).map { it.arrivalToShare }.distinctUntilChanged().test {
+            assertEquals(LocalTime(0, 30), awaitItem())
+            assertNull(awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 
     @Test
     fun `the most expensive hour is the one with the highest sum`() = runTest {

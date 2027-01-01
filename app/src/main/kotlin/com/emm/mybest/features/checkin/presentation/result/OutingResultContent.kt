@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
 import com.emm.mybest.domain.models.LimitKind
+import com.emm.mybest.features.checkin.presentation.result.arrival.ShareArrivalButton
 import com.emm.mybest.features.checkin.presentation.result.leftover.LeftoverBlock
 import com.emm.mybest.features.checkin.presentation.result.leftover.LeftoverState
 import com.emm.mybest.ui.components.HSnackbarHost
@@ -67,6 +68,9 @@ internal fun OutingResultContent(
             }
             HSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }
+        if (result.arrivalTimeLabel != null) {
+            ShareArrivalButton(result.outingNumber, result.dayLabel, result.arrivalTimeLabel, onIntent)
+        }
         QuietButton(stringResource(R.string.check_in_result_done), WristbandInk, onDone)
     }
 }
@@ -102,6 +106,7 @@ private val kept = OutingResultState(
         LimitMark(LimitKind.RETURN_TIME, "2:00", RecordedValue("1:40", isKept = true)),
     ),
     costliestHour = null,
+    arrivalTimeLabel = "1:40",
 )
 
 private val overTheMoney = kept.copy(
@@ -145,7 +150,8 @@ private fun OutingResultOverPreview() {
 @Composable
 private fun OutingResultWithoutReturnTimePreview() {
     val withoutReturnTime = kept.marks.dropLast(1) + LimitMark(LimitKind.RETURN_TIME, "2:00", recorded = null)
-    OutingResultContent(kept.copy(marks = withoutReturnTime), onIntent = {}, onDone = {})
+    val cutInTheDaytime = kept.copy(marks = withoutReturnTime, arrivalTimeLabel = null)
+    OutingResultContent(cutInTheDaytime, onIntent = {}, onDone = {})
 }
 
 @Preview
@@ -156,6 +162,7 @@ private fun OutingResultUnplannedPreview() {
         headline = ResultHeadline.Unplanned("S/ 200"),
         leftover = null,
         marks = emptyList(),
+        arrivalTimeLabel = null,
     )
     OutingResultContent(unplanned, onIntent = {}, onDone = {})
 }

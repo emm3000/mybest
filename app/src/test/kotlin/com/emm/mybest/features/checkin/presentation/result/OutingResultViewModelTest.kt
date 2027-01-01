@@ -3,6 +3,8 @@ package com.emm.mybest.features.checkin.presentation.result
 import app.cash.turbine.test
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
+import com.emm.mybest.domain.media.ArrivalImageFiles
+import com.emm.mybest.domain.media.PngImage
 import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.models.GoalContribution
 import com.emm.mybest.domain.models.Limits
@@ -24,6 +26,7 @@ import com.emm.mybest.testing.FakePurchaseGoalRepository
 import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -37,6 +40,7 @@ import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 
 private val LIMA = TimeZone.of("America/Lima")
@@ -62,6 +66,25 @@ private class UnreliableGoalRepository(
     }
 }
 
+private const val IMAGE_URI = "content://arrival"
+private const val DRAWING_MILLIS = 100L
+
+private class FakeArrivalImageFiles : ArrivalImageFiles {
+
+    val saved = mutableListOf<String>()
+    var isFailing = false
+
+    override suspend fun save(image: PngImage): String {
+        if (isFailing) throw IOException("disk full")
+        saved += ByteArrayOutputStream().also(image::writeTo).toString()
+        return IMAGE_URI
+    }
+}
+
+private fun shareIntent(drawn: String = "card") = OutingResultIntent.OnShareArrivalClick {
+    PngImage { output -> output.write(drawn.toByteArray()) }
+}
+
 class OutingResultViewModelTest {
 
     @get:Rule
@@ -69,8 +92,13 @@ class OutingResultViewModelTest {
 
     private val goals = FakePurchaseGoalRepository(GOAL, listOf(GoalContribution(1, SATURDAY, Money(50_50))))
 
-    private fun TestScope.openResult(goalRepository: PurchaseGoalRepository = goals): OutingResultViewModel {
-        val clock = AppDayClock(FixedClock(LocalDateTime(SATURDAY, LocalTime(10, 0)).toInstant(LIMA)), LIMA)
+    private val images = FakeArrivalImageFiles()
+
+    private fun TestScope.openResult(
+        goalRepository: PurchaseGoalRepository = goals,
+        openedAt: LocalTime = LocalTime(10, 0),
+    ): OutingResultViewModel {
+        val clock = AppDayClock(FixedClock(LocalDateTime(SATURDAY, openedAt).toInstant(LIMA)), LIMA)
         val outings = FakeOutingRepository(listOf(CLOSED))
         val relapses = ObserveRelapsesUseCase(outings, FakeSetupRepository())
         val returnTimes = ObserveReturnTimesUseCase(relapses, FakeDailyCheckRepository(), clock)
@@ -79,6 +107,7 @@ class OutingResultViewModelTest {
             observeResult = ObserveOutingResultUseCase(outings, FakeOutingExpenseRepository(), returnTimes, clock),
             observeLeftover = ObserveOutingLeftoverUseCase(outings, ObserveGoalProgressUseCase(goalRepository)),
             keepOutingLeftover = KeepOutingLeftoverUseCase(goalRepository, clock),
+            arrivalImageFiles = images,
         )
         backgroundScope.launch { viewModel.state.collect {} }
         advanceUntilIdle()
@@ -160,4 +189,65 @@ class OutingResultViewModelTest {
         tap(viewModel, OutingResultIntent.OnKeepLeftoverClick)
         assertEquals(listOf(Money(40_00)), keptAmounts())
     }
+
+    @Test
+    fun `sharing the arrival saves the image and opens the share sheet with its time`() = runTest {
+        val viewModel = openResult(openedAt = LocalTime(2, 0))
+
+        viewModel.effect.test {
+            viewModel.onIntent(shareIntent("card"))
+            advanceUntilIdle()
+            assertEquals(OutingResultEffect.OpenShareSheet(IMAGE_URI, "1:30"), awaitItem())
+        }
+
+        assertEquals(listOf("card"), images.saved)
+    }
+
+    @Test
+    fun `two quick taps on share save one image and open one share sheet`() = runTest {
+        val viewModel = openResult(openedAt = LocalTime(2, 0))
+
+        viewModel.effect.test {
+            viewModel.onIntent(slowShareIntent())
+            viewModel.onIntent(slowShareIntent())
+            advanceUntilIdle()
+            assertEquals(OutingResultEffect.OpenShareSheet(IMAGE_URI, "1:30"), awaitItem())
+            expectNoEvents()
+        }
+
+        assertEquals(listOf("card"), images.saved)
+    }
+
+    @Test
+    fun `an image that cannot be written says so and can be shared later`() = runTest {
+        val viewModel = openResult(openedAt = LocalTime(2, 0))
+        images.isFailing = true
+
+        viewModel.effect.test {
+            viewModel.onIntent(shareIntent())
+            advanceUntilIdle()
+            assertEquals(OutingResultEffect.ShareFailed, awaitItem())
+
+            images.isFailing = false
+            viewModel.onIntent(shareIntent())
+            advanceUntilIdle()
+            assertEquals(OutingResultEffect.OpenShareSheet(IMAGE_URI, "1:30"), awaitItem())
+        }
+    }
+
+    @Test
+    fun `an image that cannot be drawn says so`() = runTest {
+        val viewModel = openResult(openedAt = LocalTime(2, 0))
+
+        viewModel.effect.test {
+            viewModel.onIntent(OutingResultIntent.OnShareArrivalClick { error("no layer") })
+            advanceUntilIdle()
+            assertEquals(OutingResultEffect.ShareFailed, awaitItem())
+        }
+    }
+}
+
+private fun slowShareIntent() = OutingResultIntent.OnShareArrivalClick {
+    delay(DRAWING_MILLIS)
+    PngImage { output -> output.write("card".toByteArray()) }
 }

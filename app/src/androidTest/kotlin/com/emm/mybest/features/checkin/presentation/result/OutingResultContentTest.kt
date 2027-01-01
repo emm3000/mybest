@@ -31,6 +31,7 @@ class OutingResultContentTest {
             LimitMark(LimitKind.RETURN_TIME, "2:00", recorded = null),
         ),
         costliestHour = null,
+        arrivalTimeLabel = null,
     )
 
     @Test

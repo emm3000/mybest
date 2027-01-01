@@ -21,6 +21,7 @@ private val KEPT = OutingResult(
     checkIn = CheckIn(Money(39_50), drinks = 1, returnTime = LocalTime(1, 40), mood = null),
     costliestHour = null,
     daysToReturn = null,
+    arrivalToShare = null,
 )
 
 class OutingResultStateTest {
@@ -103,6 +104,13 @@ class OutingResultStateTest {
             LimitMark(LimitKind.RETURN_TIME, "2:00", recorded = null),
             withoutReturnTime.toState(OutingLeftover.NotOffered).marks.find { it.kind == LimitKind.RETURN_TIME },
         )
+    }
+
+    @Test
+    fun `the arrival to share reads on the twelve hour clock`() {
+        val arrived = KEPT.copy(arrivalToShare = LocalTime(0, 30))
+
+        assertEquals("12:30", arrived.toState(OutingLeftover.NotOffered).arrivalTimeLabel)
     }
 
     @Test
