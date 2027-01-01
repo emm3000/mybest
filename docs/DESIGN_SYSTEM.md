@@ -72,6 +72,36 @@ Two behaviors in `ReminderTimePickerDialog.kt` are easy to break:
 - The selected value is the row nearest the center of the wheel, not the first visible one.
 - While a tap scrolls the wheel, the rows that pass the center are ignored. Otherwise they would overwrite the tapped value.
 
+## Wristband look
+
+The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. **No screen uses it yet**: they all keep Atelier Dark.
+
+Tokens, in `ui/theme/`:
+
+| Token | Use |
+|---|---|
+| `WristbandColor` | The five colors of an outing. `fill` is the wristband, the material and the main button; `ground` is the screen behind them. `ofOuting` picks one from the outing number, so two outings in a row never share a color |
+| `WristbandInk` | Text and lines printed on a `fill` color. Text on a `ground` is white |
+| `WristbandType.title` | The question or statement that opens a screen |
+| `WristbandType.lead` | The line above a fitted number, or the one sentence that matters |
+| `WristbandType.body`, `WristbandType.label` | Copy, and short labels or quiet actions |
+| `WristbandType.button` | The text of `WristbandButton` |
+| `WristbandType.value` | A limit the user is choosing, such as drinks or return time |
+| `WristbandType.print` | Small uppercase text printed on a wristband. The caller sets its size |
+| `WristbandType.number` | A number that fills the width: the longer it is, the narrower the font. Use it through `FittedNumber` |
+
+Title, button, value, print and number use Anybody, a variable font (`res/font/anybody.ttf`, license in `assets/licenses/anybody-ofl.txt`). Lead, body and label use Geist.
+
+Components, in `ui/components/wristband/`:
+
+| Composable | Purpose |
+|---|---|
+| `Wristband` | The outing as an object: its number, the return time and one tab per drink left. It reads the drinks left and the return time aloud. Its text ignores the font scale because its height is fixed |
+| `FittedNumber` | One amount on one line, as large as the width allows. It ignores the font scale for the same reason |
+| `WristbandButton` | The main actions; the caller picks both colors |
+| `QuietButton` | The secondary action below them, text only |
+| `Modifier.wristbandMaterial` | The woven wristband color as the background of a card or a whole screen |
+
 ## Splash and system bars
 
 `res/values/themes.xml` and `res/values-night/themes.xml` set a black window, black system bars and light icons, so the app never flashes white at launch.
