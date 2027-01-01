@@ -4,6 +4,7 @@ import com.emm.mybest.domain.models.CHECK_IN_MOOD_RANGE
 import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.OutingKind
+import com.emm.mybest.domain.outing.close
 import com.emm.mybest.domain.repository.OutingRepository
 
 class SaveCheckInUseCase(
@@ -13,13 +14,8 @@ class SaveCheckInUseCase(
     suspend operator fun invoke(outing: Outing, draft: CheckInDraft): SaveCheckInResult {
         rejection(outing.kind, draft)?.let { return it }
         val checkIn = draft.toCheckIn(outing.kind) ?: return SaveCheckInResult.MissingSpend
-        store(outing.id, checkIn)
+        outingRepository.close(outing.id, checkIn)
         return SaveCheckInResult.Saved(outing.copy(checkIn = checkIn))
-    }
-
-    private suspend fun store(outingId: Long, checkIn: CheckIn) {
-        if (!checkIn.hasDrinks) return outingRepository.saveCheckIn(outingId, checkIn)
-        outingRepository.saveCheckInRecordingDrinking(outingId, checkIn)
     }
 
     private fun rejection(kind: OutingKind, draft: CheckInDraft): SaveCheckInResult? =

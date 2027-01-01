@@ -4,6 +4,7 @@ import com.emm.mybest.core.datetime.APP_DAY_START
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.datetime.EVENING_START
 import com.emm.mybest.core.datetime.MORNING_AFTER_CUTOFF
+import com.emm.mybest.core.datetime.isInEvening
 import com.emm.mybest.domain.models.NightDecision
 import com.emm.mybest.domain.models.Tonight
 import com.emm.mybest.domain.usecase.checkin.CheckInTask
@@ -32,7 +33,7 @@ class ResolveHomeDestinationUseCase(
     private fun destinationOf(time: LocalTime, task: CheckInTask, tonight: Tonight): HomeDestination = when {
         tonight.decision == NightDecision.WentOut -> HomeDestination.LIVE_OUTING
         isMorning(time) && task != CheckInTask.NoTask -> HomeDestination.CHECK_IN
-        isEvening(time) -> eveningDestinationOf(tonight)
+        time.isInEvening() -> eveningDestinationOf(tonight)
         else -> HomeDestination.DAILY_CHECKS
     }
 
@@ -43,6 +44,4 @@ class ResolveHomeDestinationUseCase(
     }
 
     private fun isMorning(time: LocalTime): Boolean = time >= APP_DAY_START && time < MORNING_AFTER_CUTOFF
-
-    private fun isEvening(time: LocalTime): Boolean = time >= EVENING_START || time < APP_DAY_START
 }

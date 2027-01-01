@@ -2,6 +2,7 @@ package com.emm.mybest.domain.validation
 
 import com.emm.mybest.core.datetime.APP_DAY_START
 import com.emm.mybest.core.datetime.EVENING_START
+import com.emm.mybest.core.datetime.isInEvening
 import kotlinx.datetime.LocalTime
 
 /**
@@ -10,5 +11,5 @@ import kotlinx.datetime.LocalTime
  */
 object ReturnLimitValidator {
 
-    fun isAllowed(returnTime: LocalTime): Boolean = returnTime < APP_DAY_START || returnTime >= EVENING_START
+    fun isAllowed(returnTime: LocalTime): Boolean = returnTime.isInEvening()
 }
