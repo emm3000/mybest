@@ -6,6 +6,8 @@ import com.emm.mybest.domain.repository.RestoreResult
 import com.emm.mybest.domain.usecase.ExportDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.RestoreDatabaseBackupUseCase
 import com.emm.mybest.features.settings.presentation.SettingsEffect
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 class BackupTransfer(
     private val exportDatabaseBackupUseCase: ExportDatabaseBackupUseCase,
@@ -24,10 +26,12 @@ class BackupTransfer(
         ExportResult.INCOMPLETE_FILE_LEFT -> SettingsEffect.BackupExportLeftIncompleteFile
     }
 
-    suspend fun restoreFrom(sourceUri: String, announce: suspend (SettingsEffect) -> Unit) {
+    suspend fun restoreFrom(sourceUri: String, announce: suspend (SettingsEffect) -> Unit) = withContext(
+        NonCancellable,
+    ) {
         val result = restoreDatabaseBackupUseCase(sourceUri).getOrElse {
             announce(SettingsEffect.BackupImportFailed)
-            return
+            return@withContext
         }
         when (result) {
             RestoreResult.RequiresRestart -> announceThenRestart(SettingsEffect.BackupRestored, announce)
