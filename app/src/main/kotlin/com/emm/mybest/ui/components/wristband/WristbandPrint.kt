@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -36,14 +35,15 @@ internal class WristbandPrint(
     private val lastTabEnd = mainWidth + tabWidth * drinksLeft
     private val number = scope.caption(labels.number)
     private val returnCaption = scope.caption(labels.returnCaption)
-    private val returnTime = scope.fitted(
+    private val returnTime = scope.fittedText(
+        measurer = measurer,
         text = labels.returnTime,
-        style = WristbandType.number(length = 5),
+        largest = with(scope) { WristbandType.number(length = 5).copy(fontSize = MAX_TIME_SIZE.toSp()) },
         maxWidth = mainWidth * TIME_SHARE,
-        maxSize = MAX_TIME_SIZE,
     )
     private val numerals = List(drinkLimit) { index ->
-        scope.fitted("${index + 1}", WristbandType.number(length = 6), tabWidth * NUMERAL_SHARE, MAX_NUMERAL_SIZE)
+        val largest = with(scope) { WristbandType.number(length = 6).copy(fontSize = MAX_NUMERAL_SIZE.toSp()) }
+        scope.fittedText(measurer, "${index + 1}", largest, maxWidth = tabWidth * NUMERAL_SHARE)
     }
     private val drinkCaption = scope.caption(labels.drinkCaption)
         .takeIf { it.size.width < tabWidth * DRINK_CAPTION_SHARE }
@@ -113,17 +113,6 @@ internal class WristbandPrint(
 
     private fun CacheDrawScope.caption(text: String): TextLayoutResult =
         measurer.measure(text, WristbandType.print.copy(fontSize = CAPTION_SIZE.toSp()), softWrap = false)
-
-    private fun CacheDrawScope.fitted(
-        text: String,
-        style: TextStyle,
-        maxWidth: Float,
-        maxSize: Dp,
-    ): TextLayoutResult {
-        val probe = measurer.measure(text, style.copy(fontSize = maxSize.toSp()), softWrap = false)
-        val scale = (maxWidth / probe.size.width).coerceAtMost(1f)
-        return measurer.measure(text, style.copy(fontSize = (maxSize * scale).toSp()), softWrap = false)
-    }
 
     private companion object {
         const val MAIN_SHARE = 0.46f

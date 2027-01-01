@@ -51,12 +51,12 @@ internal class WristbandStrip(
         endX = length,
     )
 
-    fun draw(scope: DrawScope, print: WristbandPrint) = with(scope) {
+    inline fun draw(scope: DrawScope, print: DrawScope.() -> Unit) = with(scope) {
         clipPath(outline) {
             drawRect(color, origin, area)
             drawRect(WristbandFibre.brush, origin, area)
             drawRect(shade, origin, area)
-            print.draw(this)
+            print()
             if (end == WristbandEnd.TORN) drawPath(tear, tearColor, style = tearStroke)
         }
     }
