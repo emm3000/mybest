@@ -41,12 +41,16 @@ fun LimitsTicket(
             LimitStepper(
                 label = stringResource(R.string.ticket_drinks),
                 value = "$drinks",
+                stepDownDescription = stringResource(R.string.ticket_drinks_less),
+                stepUpDescription = stringResource(R.string.ticket_drinks_more),
                 onStep = onDrinksStep,
                 modifier = Modifier.weight(1f).padding(start = 24.dp, top = 20.dp, bottom = 22.dp),
             )
             LimitStepper(
                 label = stringResource(R.string.ticket_return_time),
                 value = returnTimeLabel,
+                stepDownDescription = stringResource(R.string.ticket_return_time_earlier),
+                stepUpDescription = stringResource(R.string.ticket_return_time_later),
                 onStep = onReturnTimeStep,
                 modifier = Modifier
                     .weight(RETURN_TIME_WEIGHT)

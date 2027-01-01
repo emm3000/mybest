@@ -105,7 +105,12 @@ class LimitsTicketTest {
 
     @Test
     fun eachStepButtonNamesItsFieldAndDirectionAndIsLargeEnough() {
-        listOf("Tragos, menos", "Tragos, más", "Vuelvo a las, menos", "Vuelvo a las, más").forEach { description ->
+        listOf(
+            "Tragos, menos",
+            "Tragos, más",
+            "Hora de volver, más temprano",
+            "Hora de volver, más tarde",
+        ).forEach { description ->
             composeTestRule.onNodeWithContentDescription(description)
                 .assertHasClickAction()
                 .assertWidthIsAtLeast(48.dp)
