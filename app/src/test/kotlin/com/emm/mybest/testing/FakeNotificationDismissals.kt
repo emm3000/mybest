@@ -17,4 +17,6 @@ class FakeNotificationDismissals : NotificationDismissals {
         hold?.also { hold = null }?.await()
         return appDay in dismissed
     }
+
+    override suspend fun forget() = dismissed.clear()
 }

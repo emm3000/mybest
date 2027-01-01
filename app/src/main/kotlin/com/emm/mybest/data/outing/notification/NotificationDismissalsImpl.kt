@@ -25,4 +25,9 @@ class NotificationDismissalsImpl(
     override suspend fun isDismissed(appDay: LocalDate): Boolean = withContext(dispatchers.io) {
         preferences.getString(KEY_DISMISSED_APP_DAY, null) == appDay.toString()
     }
+
+    override suspend fun forget() = withContext(dispatchers.io) {
+        val isForgotten = preferences.edit().clear().commit()
+        check(isForgotten) { "The dismissal of the live notification could not be forgotten" }
+    }
 }

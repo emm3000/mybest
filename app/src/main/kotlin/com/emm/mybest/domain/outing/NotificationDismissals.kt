@@ -6,4 +6,6 @@ interface NotificationDismissals {
     suspend fun dismiss(appDay: LocalDate)
 
     suspend fun isDismissed(appDay: LocalDate): Boolean
+
+    suspend fun forget()
 }

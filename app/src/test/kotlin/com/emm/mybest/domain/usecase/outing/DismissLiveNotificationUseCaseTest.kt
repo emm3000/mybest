@@ -5,7 +5,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 
@@ -61,5 +63,26 @@ class DismissLiveNotificationUseCaseTest {
 
         nextNight.dismiss(FRIDAY)
         assertEquals(NEXT_OUTING.id, notifier.shown?.id)
+    }
+
+    @Test
+    fun `swiped while the database is closed by a restore, it does not hide the next outing of that night`() = runTest {
+        fixture.outings.isReadable = false
+
+        val swipe = runCatching { fixture.startProcess().dismiss(FRIDAY) }
+
+        assertTrue(swipe.isFailure)
+        assertFalse(fixture.dismissals.isDismissed(FRIDAY))
+    }
+
+    @Test
+    fun `an old one swiped with no live outing of that day does not hide the next outing of that night`() = runTest {
+        fixture.outings.replaceWith(emptyList())
+        fixture.startProcess().dismiss(FRIDAY)
+
+        fixture.outings.recordPlanned(FRIDAY, LIMITS)
+        fixture.startProcess().syncIn(this)
+
+        assertEquals(FRIDAY, notifier.shown?.appDay)
     }
 }

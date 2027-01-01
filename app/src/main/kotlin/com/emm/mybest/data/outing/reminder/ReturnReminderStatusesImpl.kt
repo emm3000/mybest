@@ -32,7 +32,8 @@ class ReturnReminderStatusesImpl(
         check(isSaved) { "The return reminder of $appDay could not be saved as $status" }
     }
 
-    override suspend fun forget() {
-        withContext(dispatchers.io) { preferences.edit().clear().commit() }
+    override suspend fun forget() = withContext(dispatchers.io) {
+        val isForgotten = preferences.edit().clear().commit()
+        check(isForgotten) { "The status of the return reminder could not be forgotten" }
     }
 }

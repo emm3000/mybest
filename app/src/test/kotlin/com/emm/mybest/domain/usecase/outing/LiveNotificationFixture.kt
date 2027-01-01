@@ -41,7 +41,7 @@ internal class LiveNotificationProcess(
     private val sync = SyncLiveNotificationUseCase(observeLiveOuting, update)
 
     val logDrink = LogDrinkFromNotificationUseCase(observeLiveOuting, logExpense, update)
-    val dismiss = DismissLiveNotificationUseCase(fixture.dismissals, update)
+    val dismiss = DismissLiveNotificationUseCase(observeLiveOuting, fixture.dismissals, update)
 
     fun syncIn(scope: TestScope) {
         scope.backgroundScope.launch { sync() }
