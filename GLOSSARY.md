@@ -21,8 +21,24 @@ A Friday or Saturday evening where the user chose not to go out.
 _Avoid_: Saved night, skipped outing
 
 **Check-in**:
-The next-morning record of an outing: total spent, limits kept or exceeded, and mood.
+The record that closes an outing, saved by the cut or the next morning: total spent, limits kept or exceeded, and an optional mood.
 _Avoid_: Review, log, journal
+
+**Live outing** (tu noche):
+A planned outing with no check-in yet, during its own app day.
+_Avoid_: Night, active outing, session
+
+**Outing expense** (trago, otro gasto):
+One amount logged during a live outing, marked as a drink or not.
+_Avoid_: Payment, transaction, purchase
+
+**Wristband** (pulsera):
+The visual object of an outing: money left, drinks left as tear-off tabs and the return time.
+_Avoid_: Bracelet, band, ticket
+
+**Cut** (cortar la pulsera):
+Closing a live outing on arrival; it saves the check-in.
+_Avoid_: Finish, end, checkout
 
 ## Consistency
 

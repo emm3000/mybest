@@ -36,18 +36,19 @@ One user, the owner. One Android device, Spanish (Peru), soles (PEN).
 
 ### 3. Pre-outing screen
 
-- It is the home screen on Friday and Saturday evenings and reachable any day.
-- Before the decision it shows what the night costs in terms of the next debt installment, the purchase goal and the monthly outing limit.
-- **Going out**: the user sets three limits (money, drinks, return time) and confirms two steps: credit cards off and out of the phone wallet, outing account loaded with the money limit. This records a planned outing.
+- The limits screen is opened from the home or from the pre-outing reminder.
+- It shows one line of context, the first that applies: the outing would go over the monthly outing limit; the share of the purchase goal; the share of the nearest installment. With none of them, it asks the user to set a goal.
+- **Going out**: the user sets three limits (money, drinks, return time). Return times offered go from 18:00 to 04:30 in steps of 30 minutes. This records a planned outing.
 - **Staying in** on a Friday or Saturday records a won night and adds the estimated outing cost to "not spent this month (estimated)".
 - **Estimated outing cost**: the typical cost from setup until three outings have a check-in, then the average spent in those outings. Only a check-in records what was spent.
-- Acceptance: the numbers recompute from stored data; a won night never changes a debt balance or the purchase goal.
+- Acceptance: the line of context recomputes from stored data; a won night never changes a debt balance or the purchase goal.
 
 ### 4. Next-day check-in
 
-- The morning after a planned outing, the app opens on the check-in.
+- The morning after a planned outing, the app opens on the check-in. An outing closed by cutting the wristband ([section 13](#13-live-outing)) already has its check-in, so the app does not ask for one the next morning.
 - On Saturday and Sunday mornings with no recorded outing, it asks "did you go out last night?". Yes records an **unplanned outing**.
-- It records the total spent, whether each limit was kept and by how much it was exceeded, and mood 1–5.
+- It records the total spent, whether each limit was kept and by how much it was exceeded, and optionally a mood from 1 to 5.
+- Closing an outing with at least one drink records the alcohol check of its app day as drank, so that day never counts as a return. Logging or undoing a drink during the outing does not touch the check.
 - A return time from 18:00 to 23:59 belongs to the evening of the outing, and one from 00:00 to 17:59 to the next day.
 - Acceptance: at most four inputs for a planned outing; skipping it leaves the outing pending, never deleted.
 
@@ -92,11 +93,34 @@ One user, the owner. One Android device, Spanish (Peru), soles (PEN).
 
 - Every schema change ships a migration that keeps the user's data, with a test.
 
+### 13. Live outing
+
+A planned outing with no check-in yet is live during its own app day ([ADR 0006](adr/0006-live-outing-and-wristband.md)).
+
+- It is shown as a wristband with what is left: money, drinks and the return time. Its number and color come from the id of the outing.
+- One tap logs a drink or another expense, and the last one logged can be undone.
+- The price of a drink is the amount of the last drink logged in that outing. It is not stored apart.
+- A notification shows what is left on the lock screen and offers the same logging. Its actions work with the phone locked and the app process dead.
+- A notification the user dismissed is not posted again.
+- A reminder fires before the return time and survives a reboot.
+- **Cut**: on arrival the user cuts the wristband. This closes the outing with the arrival time, saves its check-in and shows how it went.
+- After the cut, the user can tell friends they arrived by sharing an image.
+- Acceptance: an expense logged by mistake can be undone; a cut outing already has its check-in, so the app does not ask for one the next morning.
+
+### 14. Home
+
+- The home does not change into the pre-outing screen on Friday and Saturday evenings. Sections [4](#4-next-day-check-in) and [8](#8-weekly-summary) say when the app opens on something else.
+- Past outings are bands: the length is the spend, a clean end means the limits were kept and a torn end means one was broken.
+- Below them, one-tap daily checks: gym, diet and "No tomo" (the alcohol check answered no). English shows only when it has a weekly target.
+- "Más" holds debts, weigh-in, progress photos, weekly summary, calendar, Logbook, notification capture, backup and settings.
+- Acceptance: "No tomo" is not needed to return; the rule of section 5 stands.
+
 ## Out of scope
 
 - Parsing captured notifications into expenses (planned next, once there are real samples).
 - English lessons or content; only the daily study check.
-- Detailed meal, workout or per-payment logging ([ADR 0004](adr/0004-drop-diet-and-exercise-plans.md)).
+- Detailed meal or workout logging ([ADR 0004](adr/0004-drop-diet-and-exercise-plans.md)).
+- Logging payments one by one, except the expenses of a live outing.
 - Any backend, account, sync or cloud.
 - Currencies other than PEN.
 
