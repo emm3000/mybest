@@ -50,7 +50,7 @@ class OutingTransactionIntegrationTest {
         val expenses = OutingExpenseRepositoryImpl(database.outingExpenseDao())
         val transaction = OutingTransactionImpl(database)
         repeat(OUTINGS) { daysBefore ->
-            val clock = AppDayClock(DaysBefore(daysBefore), TimeZone.of("America/Lima"))
+            val clock = AppDayClock(DaysBefore(daysBefore)) { TimeZone.of("America/Lima") }
             val logExpense = LogOutingExpenseUseCase(outings, expenses, transaction, clock)
             val outingId = outings.recordPlanned(clock.today(), Limits(Money(100_00), drinks = 3, LocalTime(2, 0)))
 

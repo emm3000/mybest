@@ -33,7 +33,7 @@ import kotlin.time.Instant
 
 private const val LIVE_OUTING_NOTIFICATION_ID = 1005
 private val LIMA = TimeZone.of("America/Lima")
-private val TONIGHT: LocalDate = AppDayClock(Clock.System, LIMA).today()
+private val TONIGHT: LocalDate = AppDayClock(Clock.System) { LIMA }.today()
 private val TONIGHT_AT_21_00: Instant = LocalDateTime(TONIGHT, LocalTime(21, 0)).toInstant(LIMA)
 private val DRINK = OutingExpense(Money(25_00), isDrink = true, loggedAt = TONIGHT_AT_21_00)
 private val TAXI = OutingExpense(Money(115_00), isDrink = false, loggedAt = TONIGHT_AT_21_00)
@@ -53,7 +53,7 @@ class LiveOutingNotifierTest {
     @After
     fun tearDown() = system.cancelAll()
 
-    private fun notifierAt(now: Instant) = LiveOutingNotifierImpl(context, AppDayClock(StoppedClock(now), LIMA)) {
+    private fun notifierAt(now: Instant) = LiveOutingNotifierImpl(context, AppDayClock(StoppedClock(now)) { LIMA }) {
         Color.GREEN
     }
 

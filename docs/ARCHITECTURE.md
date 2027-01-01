@@ -82,6 +82,7 @@ Version 10 is the v1 schema. Only older databases are recreated; every later cha
 - The drink action and the dismissal are broadcasts to `OutingNotificationReceiver`, so they work with the process dead. It holds the broadcast with `goAsync` until the write and the new notification are done. The actions that open the app are activity intents, because Android does not let a receiver start an activity.
 - At 05:00 the system removes the notification by itself, through `setTimeoutAfter`: no alarm and no process are needed. That removal also sends the dismissal, so the dismissal names the app day of its own outing.
 - A reboot and an app update remove every notification. The same receiver hears both and runs the update, so the live one returns unless it was dismissed.
+- That removal at 05:00 counts elapsed time, so the receiver also hears a change of clock or time zone and runs the update with the new 05:00. `AppDayClock` reads the time zone each time, because the process can outlive a change.
 - A drink from the notification does not pass through the screen. `LogOutingExpenseUseCase` and `CutWristbandUseCase` each run in one `OutingTransaction`, so a drink is either counted by the cut or refused.
 
 ## Notification capture
