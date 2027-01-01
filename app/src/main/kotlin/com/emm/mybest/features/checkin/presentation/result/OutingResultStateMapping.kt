@@ -7,12 +7,15 @@ import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.models.LimitKind
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.outing.CostliestHour
+import com.emm.mybest.domain.outing.OutingLeftover
 import com.emm.mybest.domain.outing.OutingResult
+import com.emm.mybest.features.checkin.presentation.result.leftover.toStateOrNull
 
-internal fun OutingResult.toState(): OutingResultState = OutingResultState(
+internal fun OutingResult.toState(leftover: OutingLeftover): OutingResultState = OutingResultState(
     outingNumber = outingId,
     dayLabel = appDay.formatEsSpokenDate(),
     headline = toHeadline(),
+    leftover = leftover.toStateOrNull(),
     marks = limits?.toMarks(checkIn).orEmpty(),
     costliestHour = costliestHour?.toLabels(),
 )

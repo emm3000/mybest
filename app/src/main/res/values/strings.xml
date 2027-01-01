@@ -342,6 +342,10 @@
     <string name="outing_result_exact">Cerraste justo en</string>
     <string name="outing_result_over">Te pasaste</string>
     <string name="outing_result_unplanned">Gastaste</string>
+    <string name="outing_result_choose_goal">¿Para qué los guardas?</string>
+    <string name="outing_result_keep_leftover">Guardar para %1$s</string>
+    <string name="outing_result_leftover_kept">Guardados. Llevas %1$s de %2$s para %3$s.</string>
+    <string name="outing_result_keep_failed">No se pudo guardar lo que te sobró. Intenta de nuevo.</string>
     <plurals name="outing_result_returned">
         <item quantity="one">Volviste en %1$d día.</item>
         <item quantity="other">Volviste en %1$d días.</item>

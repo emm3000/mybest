@@ -5,6 +5,7 @@ import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.models.LimitKind
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.outing.CostliestHour
+import com.emm.mybest.domain.outing.OutingLeftover
 import com.emm.mybest.domain.outing.OutingResult
 import com.emm.mybest.ui.theme.WristbandColor
 import kotlinx.datetime.LocalDate
@@ -28,19 +29,22 @@ class OutingResultStateTest {
 
     @Test
     fun `below the money limit the headline is the money left`() {
-        assertEquals(ResultHeadline.Left("S/ 80.50"), KEPT.toState().headline)
+        assertEquals(ResultHeadline.Left("S/ 80.50"), KEPT.toState(OutingLeftover.NotOffered).headline)
     }
 
     @Test
     fun `at the money limit the headline is what was spent`() {
-        assertEquals(ResultHeadline.Exact("S/ 120"), spending(Money(120_00)).toState().headline)
+        assertEquals(
+            ResultHeadline.Exact("S/ 120"),
+            spending(Money(120_00)).toState(OutingLeftover.NotOffered).headline,
+        )
     }
 
     @Test
     fun `over the money limit the headline is the excess`() {
         assertEquals(
             ResultHeadline.Over("S/ 30", daysToReturn = null),
-            spending(Money(150_00)).toState().headline,
+            spending(Money(150_00)).toState(OutingLeftover.NotOffered).headline,
         )
     }
 
@@ -48,7 +52,10 @@ class OutingResultStateTest {
     fun `over the money limit the headline carries the days to return once there are some`() {
         val returned = spending(Money(150_00)).copy(daysToReturn = 2)
 
-        assertEquals(ResultHeadline.Over("S/ 30", daysToReturn = 2), returned.toState().headline)
+        assertEquals(
+            ResultHeadline.Over("S/ 30", daysToReturn = 2),
+            returned.toState(OutingLeftover.NotOffered).headline,
+        )
     }
 
     @Test
@@ -58,8 +65,8 @@ class OutingResultStateTest {
             checkIn = CheckIn(Money(200_00), drinks = null, returnTime = null, mood = null),
         )
 
-        assertEquals(ResultHeadline.Unplanned("S/ 200"), unplanned.toState().headline)
-        assertEquals(emptyList<LimitMark>(), unplanned.toState().marks)
+        assertEquals(ResultHeadline.Unplanned("S/ 200"), unplanned.toState(OutingLeftover.NotOffered).headline)
+        assertEquals(emptyList<LimitMark>(), unplanned.toState(OutingLeftover.NotOffered).marks)
     }
 
     @Test
@@ -70,7 +77,7 @@ class OutingResultStateTest {
                 LimitMark(LimitKind.DRINKS, "3", RecordedValue("1", isKept = true)),
                 LimitMark(LimitKind.RETURN_TIME, "2:00", RecordedValue("1:40", isKept = true)),
             ),
-            KEPT.toState().marks,
+            KEPT.toState(OutingLeftover.NotOffered).marks,
         )
     }
 
@@ -84,7 +91,7 @@ class OutingResultStateTest {
                 LimitMark(LimitKind.DRINKS, "3", RecordedValue("4", isKept = false)),
                 LimitMark(LimitKind.RETURN_TIME, "2:00", RecordedValue("2:01", isKept = false)),
             ),
-            broken.toState().marks,
+            broken.toState(OutingLeftover.NotOffered).marks,
         )
     }
 
@@ -94,13 +101,13 @@ class OutingResultStateTest {
 
         assertEquals(
             LimitMark(LimitKind.RETURN_TIME, "2:00", recorded = null),
-            withoutReturnTime.toState().marks.find { it.kind == LimitKind.RETURN_TIME },
+            withoutReturnTime.toState(OutingLeftover.NotOffered).marks.find { it.kind == LimitKind.RETURN_TIME },
         )
     }
 
     @Test
     fun `the color comes from the outing id`() {
-        assertEquals(WristbandColor.PINK, WristbandColor.ofOuting(KEPT.toState().outingNumber))
+        assertEquals(WristbandColor.PINK, WristbandColor.ofOuting(KEPT.toState(OutingLeftover.NotOffered).outingNumber))
     }
 
     @Test
@@ -109,7 +116,7 @@ class OutingResultStateTest {
 
         assertEquals(
             CostliestHourLabels(start = "11:00", end = "12:00", amount = "S/ 55"),
-            KEPT.copy(costliestHour = hour).toState().costliestHour,
+            KEPT.copy(costliestHour = hour).toState(OutingLeftover.NotOffered).costliestHour,
         )
     }
 }

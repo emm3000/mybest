@@ -62,6 +62,7 @@ The daily checks view has the four checks, the week against the targets, shortcu
 - A check-in with at least one drink, saved here or by the cut, records the alcohol check of the outing's app day as drank, replacing an earlier answer. With no drinks, or on an unplanned outing, the check stays as it was.
 - Answering "Sí" for an evening saved as a won night replaces it with the outing.
 - Saving opens the result, in the color of the outing. Its headline is the money left ("Te sobraron"), what was spent when it was exactly the limit ("Cerraste justo en") or the excess ("Te pasaste"). Over the money it adds the days it took to return, or a line that invites to return while there is none.
+- Money left can go to the purchase goal with one tap, "Guardar para" and its name. After that the result says how much of the price is covered, also when it is opened again. With no goal, "¿Para qué los guardas?" opens the purchase goal, and Back returns to the same result, which now offers to keep the money. There is no button with nothing left, over the limit, on an unplanned outing or when the goal is already paid. If it cannot be saved, a message says so and the button stays.
 - The result marks money, drinks and return time as kept, broken or not recorded. An unplanned outing has no limits, so it shows only its spend ("Gastaste").
 - The result names the most expensive hour when expenses were logged in two or more hours and one of them has the highest sum alone.
 - The result is a screen of its own, after the check-in and after a cut. "Listo" and Back close it: after a cut they go to Diario, after a check-in to where its form was opened.
@@ -90,6 +91,7 @@ Tapping a day or a row opens the day detail, where a weight can be deleted and a
 ## Purchase goal (`goal`)
 
 - One item with a price, its contributions and the percent reached. Editing it keeps the contributions; removing it deletes them after a confirmation.
+- What was left of an outing is one more contribution, made from the [result of that outing](#check-in-checkin), on the app day of the tap and at most once per outing. After deleting it, the result offers the money again.
 - A single contribution is deleted at once, without a confirmation.
 - "No gastado este mes (estimado)" is shown apart and never added.
 

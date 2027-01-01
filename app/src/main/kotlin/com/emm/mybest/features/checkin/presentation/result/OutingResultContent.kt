@@ -16,6 +16,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
 import com.emm.mybest.domain.models.LimitKind
+import com.emm.mybest.features.checkin.presentation.result.leftover.LeftoverBlock
+import com.emm.mybest.features.checkin.presentation.result.leftover.LeftoverState
 import com.emm.mybest.ui.components.wristband.QuietButton
 import com.emm.mybest.ui.components.wristband.perforatedTop
 import com.emm.mybest.ui.components.wristband.wristbandMaterial
@@ -27,11 +29,17 @@ private val GUTTER = 24.dp
 private val TOP_PADDING = 16.dp
 private val BOTTOM_PADDING = 12.dp
 private val HEADLINE_TOP_PADDING = 44.dp
+private val LEFTOVER_TOP_PADDING = 12.dp
 private val MARKS_TOP_PADDING = 26.dp
 private val COSTLIEST_HOUR_VERTICAL_PADDING = 18.dp
 
 @Composable
-internal fun OutingResultContent(result: OutingResultState, onDone: () -> Unit, modifier: Modifier = Modifier) {
+internal fun OutingResultContent(
+    result: OutingResultState,
+    onIntent: (OutingResultIntent) -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     DarkStatusBarIcons()
     Column(
         modifier
@@ -43,6 +51,11 @@ internal fun OutingResultContent(result: OutingResultState, onDone: () -> Unit, 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             BasicText(result.dayLabel, style = WristbandType.label.copy(color = WristbandInk))
             HeadlineBlock(result.headline, Modifier.padding(top = HEADLINE_TOP_PADDING))
+            if (result.leftover != null) {
+                Rise(order = 2, modifier = Modifier.padding(top = LEFTOVER_TOP_PADDING)) {
+                    LeftoverBlock(result.leftover, onIntent)
+                }
+            }
             if (result.marks.isNotEmpty()) Marks(result.marks)
             if (result.costliestHour != null) CostliestHourLine(result.costliestHour)
         }
@@ -74,6 +87,7 @@ private val kept = OutingResultState(
     outingNumber = 1,
     dayLabel = "Viernes 6 de noviembre",
     headline = ResultHeadline.Left("S/ 95"),
+    leftover = LeftoverState.Keep("Viaje a Cusco"),
     marks = listOf(
         LimitMark(LimitKind.MONEY, "S/ 120", RecordedValue("S/ 25", isKept = true)),
         LimitMark(LimitKind.DRINKS, "3", RecordedValue("1", isKept = true)),
@@ -85,6 +99,7 @@ private val kept = OutingResultState(
 private val overTheMoney = kept.copy(
     outingNumber = 2,
     headline = ResultHeadline.Over("S/ 30", daysToReturn = null),
+    leftover = null,
     marks = listOf(
         LimitMark(LimitKind.MONEY, "S/ 120", RecordedValue("S/ 150", isKept = false)),
         LimitMark(LimitKind.DRINKS, "3", RecordedValue("5", isKept = false)),
@@ -96,31 +111,49 @@ private val overTheMoney = kept.copy(
 @Preview
 @Composable
 private fun OutingResultKeptPreview() {
-    OutingResultContent(kept, onDone = {})
+    OutingResultContent(kept, onIntent = {}, onDone = {})
+}
+
+@Preview
+@Composable
+private fun OutingResultLeftoverKeptPreview() {
+    val leftover = LeftoverState.Kept("S/ 305", "S/ 900", "Viaje a Cusco")
+    OutingResultContent(kept.copy(leftover = leftover), onIntent = {}, onDone = {})
+}
+
+@Preview
+@Composable
+private fun OutingResultWithoutGoalPreview() {
+    OutingResultContent(kept.copy(leftover = LeftoverState.ChooseGoal), onIntent = {}, onDone = {})
 }
 
 @Preview
 @Composable
 private fun OutingResultOverPreview() {
-    OutingResultContent(overTheMoney, onDone = {})
+    OutingResultContent(overTheMoney, onIntent = {}, onDone = {})
 }
 
 @Preview
 @Composable
 private fun OutingResultWithoutReturnTimePreview() {
     val withoutReturnTime = kept.marks.dropLast(1) + LimitMark(LimitKind.RETURN_TIME, "2:00", recorded = null)
-    OutingResultContent(kept.copy(marks = withoutReturnTime), onDone = {})
+    OutingResultContent(kept.copy(marks = withoutReturnTime), onIntent = {}, onDone = {})
 }
 
 @Preview
 @Composable
 private fun OutingResultUnplannedPreview() {
-    val unplanned = kept.copy(outingNumber = 3, headline = ResultHeadline.Unplanned("S/ 200"), marks = emptyList())
-    OutingResultContent(unplanned, onDone = {})
+    val unplanned = kept.copy(
+        outingNumber = 3,
+        headline = ResultHeadline.Unplanned("S/ 200"),
+        leftover = null,
+        marks = emptyList(),
+    )
+    OutingResultContent(unplanned, onIntent = {}, onDone = {})
 }
 
 @Preview(fontScale = 2f)
 @Composable
 private fun OutingResultLargeFontPreview() {
-    OutingResultContent(overTheMoney, onDone = {})
+    OutingResultContent(overTheMoney, onIntent = {}, onDone = {})
 }
