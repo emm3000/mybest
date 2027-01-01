@@ -45,11 +45,7 @@ class LiveOutingLog(
             undoLastExpense()
             null
         }
-        is PreOutingIntent.OnAmountClick -> logAskedAmount(intent.amount)
-        PreOutingIntent.OnAmountDismiss -> {
-            prompt.close()
-            null
-        }
+        is PreOutingIntent.AmountIntent -> applyAmountIntent(intent)
         is PreOutingIntent.CutIntent -> applyCutIntent(intent)
     }
 
@@ -58,10 +54,22 @@ class LiveOutingLog(
         null
     }
 
+    private suspend fun applyAmountIntent(intent: PreOutingIntent.AmountIntent): PreOutingEffect? = when (intent) {
+        is PreOutingIntent.OnAmountClick -> logAskedAmount(intent.amount)
+        PreOutingIntent.OnAmountDismiss -> {
+            prompt.close()
+            null
+        }
+        PreOutingIntent.OnAmountCloseClick -> {
+            prompt.closeUnlessJustOpened()
+            null
+        }
+    }
+
     private suspend fun applyCutIntent(intent: PreOutingIntent.CutIntent): PreOutingEffect? = when (intent) {
         PreOutingIntent.OnArrivedClick -> changeWithPromptClosed { open(LiveOutingPrompt.Cut) }
         PreOutingIntent.OnCutDismiss -> {
-            if (!prompt.hasJustOpened()) prompt.close()
+            prompt.closeUnlessJustOpened()
             null
         }
         PreOutingIntent.OnWristbandCut -> change {
@@ -84,7 +92,7 @@ class LiveOutingLog(
 
     private suspend fun logDrinkAtLastPrice(): PreOutingEffect? {
         val price = observeLiveOuting().first()?.drinkPrice ?: return open(AskedAmount.DRINK_PRICE)
-        return log(price, isDrink = true)
+        return logExpense(price, isDrink = true).toEffect()
     }
 
     private suspend fun open(opened: LiveOutingPrompt): PreOutingEffect? {
@@ -96,13 +104,13 @@ class LiveOutingLog(
     private suspend fun logAskedAmount(amount: Money): PreOutingEffect? {
         val askedAmount = prompt.askedAmount ?: return null
         prompt.close()
-        return change { log(amount, isDrink = askedAmount == AskedAmount.DRINK_PRICE) }
+        return change { logExpense(amount, isDrink = askedAmount == AskedAmount.DRINK_PRICE).toEffect() }
     }
+}
 
-    private suspend fun log(amount: Money, isDrink: Boolean): PreOutingEffect? = when (logExpense(amount, isDrink)) {
-        LogOutingExpenseResult.Logged -> null
-        LogOutingExpenseResult.NonPositiveAmount,
-        LogOutingExpenseResult.NoLiveOuting,
-        -> PreOutingEffect.ActionFailed
-    }
+private fun LogOutingExpenseResult.toEffect(): PreOutingEffect? = when (this) {
+    LogOutingExpenseResult.Logged -> null
+    LogOutingExpenseResult.NonPositiveAmount,
+    LogOutingExpenseResult.NoLiveOuting,
+    -> PreOutingEffect.ActionFailed
 }

@@ -110,7 +110,7 @@ class LiveOutingContentTest {
 
         composeTestRule.onNodeWithText("Cerrar").performClick()
 
-        composeTestRule.runOnIdle { assertEquals(listOf(PreOutingIntent.OnAmountDismiss), intents) }
+        composeTestRule.runOnIdle { assertEquals(listOf(PreOutingIntent.OnAmountCloseClick), intents) }
     }
 
     @Test
