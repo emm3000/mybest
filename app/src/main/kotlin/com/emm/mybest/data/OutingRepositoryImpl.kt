@@ -43,8 +43,11 @@ class OutingRepositoryImpl(
         outingDao.insertReplacingWonNight(newOuting(appDay, OutingKind.UNPLANNED, limits = null).toEntity())
 
     override suspend fun saveCheckIn(outingId: Long, checkIn: CheckIn) {
-        val stored = checkNotNull(outingDao.findById(outingId)) { "No outing with id $outingId" }
-        outingDao.update(stored.toDomain().copy(checkIn = checkIn).toEntity())
+        outingDao.update(checkedInEntity(outingId, checkIn))
+    }
+
+    override suspend fun saveCheckInRecordingDrinking(outingId: Long, checkIn: CheckIn) {
+        outingDao.updateRecordingDrinking(checkedInEntity(outingId, checkIn))
     }
 
     override fun observeWonNights(from: LocalDate, to: LocalDate): Flow<List<WonNight>> =
@@ -63,6 +66,11 @@ class OutingRepositoryImpl(
 
     override suspend fun recordNoOuting(appDay: LocalDate) {
         noOutingAnswerDao.insert(NoOutingAnswerEntity(appDay))
+    }
+
+    private suspend fun checkedInEntity(outingId: Long, checkIn: CheckIn): OutingEntity {
+        val stored = checkNotNull(outingDao.findById(outingId)) { "No outing with id $outingId" }
+        return stored.toDomain().copy(checkIn = checkIn).toEntity()
     }
 
     private suspend fun insert(outing: Outing): Long {

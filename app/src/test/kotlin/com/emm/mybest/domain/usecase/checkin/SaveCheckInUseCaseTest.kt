@@ -2,9 +2,12 @@ package com.emm.mybest.domain.usecase.checkin
 
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.CheckIn
+import com.emm.mybest.domain.models.DailyCheck
+import com.emm.mybest.domain.models.DailyCheckType
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.OutingKind
+import com.emm.mybest.testing.FakeDailyCheckRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -20,8 +23,11 @@ private val COMPLETE = CheckInDraft(Money(260_00), drinks = 5, returnTime = Loca
 
 class SaveCheckInUseCaseTest {
 
-    private val repository = FakeOutingRepository(initialOutings = listOf(PLANNED))
+    private val dailyChecks = FakeDailyCheckRepository(listOf(DailyCheck(FRIDAY, DailyCheckType.ALCOHOL, false)))
+    private val repository = FakeOutingRepository(initialOutings = listOf(PLANNED), dailyChecks = dailyChecks)
     private val useCase = SaveCheckInUseCase(repository)
+
+    private suspend fun fridayChecks(): List<DailyCheck> = dailyChecks.observeRange(FRIDAY, FRIDAY).first()
 
     private suspend fun savedCheckIn(): CheckIn? = repository.observeAll().first().single().checkIn
 
@@ -46,6 +52,29 @@ class SaveCheckInUseCaseTest {
         assertEquals(SaveCheckInResult.InvalidMood, useCase(PLANNED, COMPLETE.copy(mood = 0)))
         assertEquals(SaveCheckInResult.InvalidMood, useCase(PLANNED, COMPLETE.copy(mood = 6)))
         assertEquals(null, savedCheckIn())
+    }
+
+    @Test
+    fun `closing with one drink records alcohol as drank over an answer of no`() = runTest {
+        useCase(PLANNED, COMPLETE.copy(drinks = 1))
+
+        assertEquals(listOf(DailyCheck(FRIDAY, DailyCheckType.ALCOHOL, isDone = true)), fridayChecks())
+    }
+
+    @Test
+    fun `closing with no drinks leaves the alcohol check as it was`() = runTest {
+        useCase(PLANNED, COMPLETE.copy(drinks = 0))
+
+        assertEquals(listOf(DailyCheck(FRIDAY, DailyCheckType.ALCOHOL, isDone = false)), fridayChecks())
+    }
+
+    @Test
+    fun `closing an unplanned outing leaves the alcohol check as it was`() = runTest {
+        val unplannedRepository = FakeOutingRepository(listOf(UNPLANNED), dailyChecks = dailyChecks)
+
+        SaveCheckInUseCase(unplannedRepository)(UNPLANNED, COMPLETE)
+
+        assertEquals(listOf(DailyCheck(FRIDAY, DailyCheckType.ALCOHOL, isDone = false)), fridayChecks())
     }
 
     @Test

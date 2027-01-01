@@ -1,11 +1,15 @@
 package com.emm.mybest.domain.usecase.relapse
 
 import com.emm.mybest.core.datetime.AppDayClock
+import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.DailyCheck
 import com.emm.mybest.domain.models.DailyCheckType
+import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.OutingKind
 import com.emm.mybest.domain.models.ReturnTime
+import com.emm.mybest.domain.usecase.checkin.CheckInDraft
+import com.emm.mybest.domain.usecase.checkin.SaveCheckInUseCase
 import com.emm.mybest.testing.FakeDailyCheckRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.FakeSetupRepository
@@ -25,6 +29,8 @@ private val FRIDAY = LocalDate(2026, 10, 23)
 private val SATURDAY = LocalDate(2026, 10, 24)
 private val SUNDAY = LocalDate(2026, 10, 25)
 private val MONDAY = LocalDate(2026, 10, 26)
+private val LIMITS = Limits(Money(200_00), drinks = 4, returnTime = LocalTime(2, 0))
+private val WITHIN_LIMITS_WITH_ONE_DRINK = CheckInDraft(Money(50_00), 1, LocalTime(1, 0), mood = null)
 
 class ObserveReturnTimesUseCaseTest {
 
@@ -83,6 +89,24 @@ class ObserveReturnTimesUseCaseTest {
     @Test
     fun `the relapse day itself never counts as the return`() = runTest {
         val result = returnTimes(listOf(FRIDAY), listOf(dietDone(FRIDAY)))
+
+        assertEquals(listOf(ReturnTime(FRIDAY, returnAppDay = null, days = null)), result)
+    }
+
+    @Test
+    fun `a day closed with a drink and with diet done is not a return`() = runTest {
+        val saturdayOuting = Outing(2, SATURDAY, OutingKind.PLANNED, LIMITS, checkIn = null)
+        val outings = listOf(unplanned(1, FRIDAY), saturdayOuting)
+        val dailyChecks = FakeDailyCheckRepository(listOf(dietDone(SATURDAY)))
+        val repository = FakeOutingRepository(outings, dailyChecks = dailyChecks)
+        SaveCheckInUseCase(repository)(saturdayOuting, WITHIN_LIMITS_WITH_ONE_DRINK)
+        val clock = FixedClock(LocalDateTime(MONDAY, LocalTime(21, 0)).toInstant(LIMA))
+
+        val result = ObserveReturnTimesUseCase(
+            ObserveRelapsesUseCase(repository, FakeSetupRepository()),
+            dailyChecks,
+            AppDayClock(clock, LIMA),
+        ).invoke().first()
 
         assertEquals(listOf(ReturnTime(FRIDAY, returnAppDay = null, days = null)), result)
     }

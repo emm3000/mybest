@@ -57,6 +57,8 @@ interface OutingRepository {
      */
     suspend fun saveCheckIn(outingId: Long, checkIn: CheckIn)
 
+    suspend fun saveCheckInRecordingDrinking(outingId: Long, checkIn: CheckIn)
+
     /**
      * Emits the won nights from [from] to [to], both app days included, oldest first.
      */
