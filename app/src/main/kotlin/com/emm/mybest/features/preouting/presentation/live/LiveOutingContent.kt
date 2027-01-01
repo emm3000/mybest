@@ -25,6 +25,7 @@ import com.emm.mybest.R
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.features.preouting.presentation.GROUND_GUTTER
 import com.emm.mybest.features.preouting.presentation.PreOutingIntent
+import com.emm.mybest.ui.components.wristband.WristbandEnd
 import com.emm.mybest.ui.theme.WristbandColor
 import com.emm.mybest.ui.theme.WristbandType
 
@@ -86,6 +87,7 @@ private fun WhatIsLeft(outing: LiveOutingState, heightAboveWristband: Dp, modifi
             returnTimeLabel = outing.returnTimeLabel,
             drinkLimit = outing.drinkLimit,
             drinksLeft = outing.drinksLeft,
+            end = outing.wristbandEnd,
         )
         BasicText(
             text = outing.advice.inWords(),
@@ -112,6 +114,7 @@ private val nothingLogged = LiveOutingState(
     moneyLimitLabel = "S/ 120",
     drinkLimit = 3,
     drinksLeft = 3,
+    wristbandEnd = WristbandEnd.CLEAN,
     returnTimeLabel = "2:00",
     advice = ReturnAdvice.TimeLeft("4\u00A0h 17\u00A0min"),
     drinkPriceLabel = null,
@@ -124,6 +127,7 @@ private val overTheMoney = nothingLogged.copy(
     isOverMoney = true,
     moneyLeftOrOver = Money(cents = 15_00),
     drinksLeft = 0,
+    wristbandEnd = WristbandEnd.TORN,
     advice = ReturnAdvice.NoDrinksLeft,
     drinkPriceLabel = "S/ 40",
     lastExpense = LastExpense("S/ 5", isDrink = false),

@@ -6,6 +6,7 @@ import com.emm.mybest.core.datetime.formatTwelveHourClock
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.core.money.formatPenWithoutZeroCents
 import com.emm.mybest.domain.outing.LiveOuting
+import com.emm.mybest.ui.components.wristband.WristbandEnd
 import kotlinx.datetime.LocalDate
 
 internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, askedAmount: AskedAmount?) = LiveOutingState(
@@ -16,6 +17,7 @@ internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, askedAm
     moneyLimitLabel = limits.money.formatPenWithoutZeroCents(),
     drinkLimit = limits.drinks,
     drinksLeft = drinksLeft.coerceAtLeast(0),
+    wristbandEnd = if (drinkPrice == null) WristbandEnd.CLEAN else WristbandEnd.TORN,
     returnTimeLabel = limits.returnTime.formatTwelveHourClock(),
     advice = adviceAt(minutesToReturn),
     drinkPriceLabel = drinkPrice?.formatPenWithoutZeroCents(),

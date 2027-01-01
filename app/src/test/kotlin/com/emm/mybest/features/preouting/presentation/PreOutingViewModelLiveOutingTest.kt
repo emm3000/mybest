@@ -12,6 +12,7 @@ import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
 import com.emm.mybest.testing.MutableClock
 import com.emm.mybest.testing.VirtualTimeClock
+import com.emm.mybest.ui.components.wristband.WristbandEnd
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -57,6 +58,7 @@ class PreOutingViewModelLiveOutingTest {
             moneyLimitLabel = "S/ 120",
             drinkLimit = 3,
             drinksLeft = 3,
+            wristbandEnd = WristbandEnd.CLEAN,
             returnTimeLabel = "2:00",
             advice = ReturnAdvice.TimeLeft("5\u00A0h"),
             drinkPriceLabel = null,
@@ -93,7 +95,7 @@ class PreOutingViewModelLiveOutingTest {
     fun `one drink more than the limit leaves no drinks, never fewer`() = runTest {
         val outing = openWith(drink(10), drink(10), drink(10), drink(10))
 
-        assertEquals(0, outing.drinksLeft)
+        assertEquals(0 to WristbandEnd.TORN, outing.drinksLeft to outing.wristbandEnd)
         assertEquals(ReturnAdvice.NoDrinksLeft, outing.advice)
     }
 
