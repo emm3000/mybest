@@ -4,11 +4,10 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
-import com.emm.mybest.core.coroutines.CoroutineDispatchers
+import com.emm.mybest.data.backup.alterIndexKey
+import com.emm.mybest.data.backup.overwriteRootPageOf
 import com.emm.mybest.data.entities.DailyWeightEntity
 import com.emm.mybest.domain.repository.RestoreResult
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
@@ -22,12 +21,6 @@ import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.RandomAccessFile
-
-private object UnconfinedDispatchers : CoroutineDispatchers {
-    override val main: CoroutineDispatcher = Dispatchers.Unconfined
-    override val io: CoroutineDispatcher = Dispatchers.Unconfined
-    override val default: CoroutineDispatcher = Dispatchers.Unconfined
-}
 
 private val KNOWN_DATE = LocalDate(2026, 3, 15)
 private const val SQLITE_USER_VERSION_OFFSET = 60L
@@ -129,8 +122,38 @@ class BackupRepositoryImplRestoreTest {
     }
 
     @Test
-    fun restore_refuses_a_backup_from_another_schema_version_and_keeps_the_current_database() = runBlocking {
-        val backupFile = seedBackupFile().apply { writeUserVersion(AppDatabase.SCHEMA_VERSION - 1) }
+    fun restore_reports_a_backup_with_a_damaged_table_as_unreadable_and_keeps_the_live_database_open() = runBlocking {
+        val backupFile = seedBackupFile().apply { overwriteRootPageOf("daily_weight") }
+
+        assertBackupIsUnreadableAndLiveDatabaseKept(backupFile)
+    }
+
+    @Test
+    fun restore_reports_a_backup_whose_index_disagrees_with_its_table_as_unreadable() = runBlocking {
+        val backupFile = seedBackupFile().apply { alterIndexKey("index_daily_weight_date", key = "$KNOWN_DATE") }
+
+        assertBackupIsUnreadableAndLiveDatabaseKept(backupFile)
+    }
+
+    private suspend fun assertBackupIsUnreadableAndLiveDatabaseKept(backupFile: File) {
+        deleteDatabaseFiles()
+        val liveDb = openDatabase()
+        liveDb.dailyWeightDao().upsert(DailyWeightEntity(id = "live1", date = KNOWN_DATE, weight = 71.0f))
+
+        val result = BackupRepositoryImpl(context, liveDb, UnconfinedDispatchers)
+            .restoreDatabase(backupFile.toURI().toString())
+        backupFile.deleteWithSideFiles()
+
+        assertEquals(RestoreResult.UnreadableFile, result.getOrThrow())
+        assertTrue(context.cacheDir.list().orEmpty().none { it.startsWith(RESTORE_COPY_PREFIX) })
+        assertTrue(liveDb.isOpen)
+        liveDb.close()
+        assertTrue(hasWeightAfterReopen("live1"))
+    }
+
+    @Test
+    fun restore_refuses_a_backup_from_a_newer_schema_version_and_keeps_the_current_database() = runBlocking {
+        val backupFile = seedBackupFile().apply { writeUserVersion(AppDatabase.SCHEMA_VERSION + 1) }
         deleteDatabaseFiles()
         val liveDb = openDatabase()
         liveDb.dailyWeightDao().upsert(DailyWeightEntity(id = "live1", date = KNOWN_DATE, weight = 71.0f))

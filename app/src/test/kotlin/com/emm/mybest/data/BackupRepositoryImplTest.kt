@@ -4,7 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.nio.ByteBuffer
 
-private const val SCHEMA_VERSION = 10
+private const val SCHEMA_VERSION = 12
+private val RESTORABLE_VERSIONS = 10..SCHEMA_VERSION
 
 class BackupRepositoryImplTest {
 
@@ -12,25 +13,36 @@ class BackupRepositoryImplTest {
     fun `checkBackupHeader accepts a header with the same schema version`() {
         val header = sqliteHeader(userVersion = SCHEMA_VERSION)
 
-        val result = checkBackupHeader(header, header.size, SCHEMA_VERSION)
+        val result = checkBackupHeader(header, header.size, RESTORABLE_VERSIONS)
 
         assertEquals(BackupHeaderCheck.SAME_VERSION, result)
     }
 
     @Test
-    fun `checkBackupHeader flags a header with a lower schema version`() {
-        val header = sqliteHeader(userVersion = 4)
+    fun `checkBackupHeader recognizes every older restorable version`() {
+        listOf(10, 11).forEach { version ->
+            val header = sqliteHeader(userVersion = version)
 
-        val result = checkBackupHeader(header, header.size, SCHEMA_VERSION)
+            val result = checkBackupHeader(header, header.size, RESTORABLE_VERSIONS)
+
+            assertEquals(BackupHeaderCheck.OLDER_VERSION, result)
+        }
+    }
+
+    @Test
+    fun `checkBackupHeader flags a header below the restorable versions`() {
+        val header = sqliteHeader(userVersion = 9)
+
+        val result = checkBackupHeader(header, header.size, RESTORABLE_VERSIONS)
 
         assertEquals(BackupHeaderCheck.OTHER_VERSION, result)
     }
 
     @Test
     fun `checkBackupHeader flags a header with a higher schema version`() {
-        val header = sqliteHeader(userVersion = 11)
+        val header = sqliteHeader(userVersion = 13)
 
-        val result = checkBackupHeader(header, header.size, SCHEMA_VERSION)
+        val result = checkBackupHeader(header, header.size, RESTORABLE_VERSIONS)
 
         assertEquals(BackupHeaderCheck.OTHER_VERSION, result)
     }
@@ -39,7 +51,7 @@ class BackupRepositoryImplTest {
     fun `checkBackupHeader rejects a file truncated before the user version`() {
         val header = sqliteHeader(userVersion = SCHEMA_VERSION)
 
-        val result = checkBackupHeader(header, bytesRead = 62, expectedVersion = SCHEMA_VERSION)
+        val result = checkBackupHeader(header, bytesRead = 62, restorableVersions = RESTORABLE_VERSIONS)
 
         assertEquals(BackupHeaderCheck.NOT_SQLITE, result)
     }
@@ -48,7 +60,7 @@ class BackupRepositoryImplTest {
     fun `checkBackupHeader rejects a file that is not sqlite`() {
         val header = "not-a-sqlite-file".padEnd(100).toByteArray(Charsets.UTF_8)
 
-        val result = checkBackupHeader(header, header.size, SCHEMA_VERSION)
+        val result = checkBackupHeader(header, header.size, RESTORABLE_VERSIONS)
 
         assertEquals(BackupHeaderCheck.NOT_SQLITE, result)
     }

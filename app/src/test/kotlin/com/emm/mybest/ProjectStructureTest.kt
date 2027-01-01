@@ -19,7 +19,6 @@ class ProjectStructureTest {
 
     private val oversized = mapOf(
         "core/navigation" to 21,
-        "data" to 16,
         "data/entities" to 26,
         "domain/models" to 53,
         "features/checkin/presentation" to 17,

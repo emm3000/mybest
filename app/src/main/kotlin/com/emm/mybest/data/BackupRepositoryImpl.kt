@@ -2,7 +2,6 @@ package com.emm.mybest.data
 
 import android.content.ContentResolver
 import android.content.Context
-import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
@@ -10,6 +9,11 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import com.emm.mybest.core.coroutines.CoroutineDispatchers
+import com.emm.mybest.data.backup.BackupMigration
+import com.emm.mybest.data.backup.isBackupIntact
+import com.emm.mybest.data.backup.migrateBackupCopy
+import com.emm.mybest.data.backup.readBackupIdentityHash
+import com.emm.mybest.data.backup.readLiveIdentityHash
 import com.emm.mybest.domain.repository.BackupRepository
 import com.emm.mybest.domain.repository.BackupRepository.ExportResult
 import com.emm.mybest.domain.repository.RestoreResult
@@ -51,7 +55,7 @@ class BackupRepositoryImpl(
                 if (copySource(sourceUri, backupCopy)) restoreFrom(backupCopy) else RestoreResult.UnreadableFile
             } finally {
                 backupCopy.delete()
-                deleteSqliteSideFiles(backupCopy)
+                sqliteSideFilesOf(backupCopy).forEach(File::delete)
             }
         }
     }
@@ -73,15 +77,19 @@ class BackupRepositoryImpl(
     private fun restoreFrom(backupCopy: File): RestoreResult = when (readHeaderCheck(backupCopy)) {
         BackupHeaderCheck.NOT_SQLITE -> RestoreResult.UnreadableFile
         BackupHeaderCheck.OTHER_VERSION -> RestoreResult.OtherSchemaVersion
+        BackupHeaderCheck.OLDER_VERSION -> restoreMigrated(backupCopy)
         BackupHeaderCheck.SAME_VERSION -> restoreMatchingIdentity(backupCopy)
     }
 
+    private fun restoreMigrated(backupCopy: File): RestoreResult = when (migrateBackupCopy(context, backupCopy)) {
+        BackupMigration.MIGRATED -> restoreMatchingIdentity(backupCopy)
+        BackupMigration.CORRUPT -> RestoreResult.UnreadableFile
+        BackupMigration.OTHER_SCHEMA -> RestoreResult.OtherSchemaVersion
+    }
+
     private fun restoreMatchingIdentity(backupCopy: File): RestoreResult {
-        val backupHash = try {
-            readBackupIdentityHash(backupCopy)
-        } catch (ignored: SQLiteDatabaseCorruptException) {
-            return RestoreResult.UnreadableFile
-        }
+        if (!isBackupIntact(backupCopy)) return RestoreResult.UnreadableFile
+        val backupHash = readBackupIdentityHash(backupCopy)
         if (backupHash == null || backupHash != readLiveIdentityHash(database)) {
             return RestoreResult.OtherSchemaVersion
         }
@@ -90,17 +98,13 @@ class BackupRepositoryImpl(
 
     private fun readHeaderCheck(file: File): BackupHeaderCheck = FileInputStream(file).use { input ->
         val header = ByteArray(SQLITE_HEADER_LENGTH)
-        checkBackupHeader(header, input.read(header), AppDatabase.SCHEMA_VERSION)
+        checkBackupHeader(header, input.read(header), RESTORABLE_VERSIONS)
     }
 
     private fun replaceDatabaseWith(backupCopy: File): RestoreResult {
         val databaseFile = context.getDatabasePath(AppDatabase.DB_NAME)
         databaseFile.parentFile?.mkdirs()
         return replaceDatabaseFile(FileInputStream(backupCopy), databaseFile, moveFile, database::close)
-    }
-
-    private fun deleteSqliteSideFiles(file: File) {
-        sqliteSideFilesOf(file).forEach(File::delete)
     }
 }
 
@@ -182,14 +186,20 @@ private class ExportDocument(private val resolver: ContentResolver, private val 
 
 private enum class DocumentContent { NONE, PRESENT, UNKNOWN }
 
-internal enum class BackupHeaderCheck { SAME_VERSION, OTHER_VERSION, NOT_SQLITE }
+internal enum class BackupHeaderCheck { SAME_VERSION, OLDER_VERSION, OTHER_VERSION, NOT_SQLITE }
 
-internal fun checkBackupHeader(headerBytes: ByteArray, bytesRead: Int, expectedVersion: Int): BackupHeaderCheck =
-    when {
-        bytesRead < SQLITE_USER_VERSION_END || !hasSqlitePrefix(headerBytes) -> BackupHeaderCheck.NOT_SQLITE
-        readUserVersion(headerBytes) != expectedVersion -> BackupHeaderCheck.OTHER_VERSION
-        else -> BackupHeaderCheck.SAME_VERSION
+internal fun checkBackupHeader(
+    headerBytes: ByteArray,
+    bytesRead: Int,
+    restorableVersions: IntRange,
+): BackupHeaderCheck {
+    if (bytesRead < SQLITE_USER_VERSION_END || !hasSqlitePrefix(headerBytes)) return BackupHeaderCheck.NOT_SQLITE
+    return when (readUserVersion(headerBytes)) {
+        restorableVersions.last -> BackupHeaderCheck.SAME_VERSION
+        in restorableVersions -> BackupHeaderCheck.OLDER_VERSION
+        else -> BackupHeaderCheck.OTHER_VERSION
     }
+}
 
 private fun hasSqlitePrefix(headerBytes: ByteArray): Boolean =
     headerBytes.decodeToString(0, SQLITE_HEADER_PREFIX.length) == SQLITE_HEADER_PREFIX
@@ -197,6 +207,7 @@ private fun hasSqlitePrefix(headerBytes: ByteArray): Boolean =
 private fun readUserVersion(headerBytes: ByteArray): Int =
     ByteBuffer.wrap(headerBytes, SQLITE_USER_VERSION_OFFSET, Int.SIZE_BYTES).int
 
+private val RESTORABLE_VERSIONS = AppDatabase.V1_SCHEMA_VERSION..AppDatabase.SCHEMA_VERSION
 private const val PROVIDER_RECORDS_CLOSE_MS = 1_000L
 private const val LATE_SIZE_RETRIES = 20
 private const val LATE_SIZE_RETRY_MS = 250L
