@@ -1,46 +1,22 @@
 package com.emm.mybest.features.checkin.presentation
 
 import app.cash.turbine.test
-import com.emm.mybest.core.datetime.AppDayClock
-import com.emm.mybest.core.flow.SUBSCRIPTION_TIMEOUT_MS
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.models.LimitKind
-import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.OutingKind
 import com.emm.mybest.domain.models.WonNight
 import com.emm.mybest.domain.repository.OutingRepository
-import com.emm.mybest.domain.usecase.checkin.ObserveCheckInTaskUseCase
-import com.emm.mybest.domain.usecase.checkin.RecordNoOutingUseCase
-import com.emm.mybest.domain.usecase.checkin.RecordUnplannedOutingUseCase
-import com.emm.mybest.domain.usecase.checkin.SaveCheckInUseCase
-import com.emm.mybest.domain.usecase.outing.ObserveOutingResultUseCase
-import com.emm.mybest.domain.usecase.relapse.ObserveRelapsesUseCase
-import com.emm.mybest.domain.usecase.relapse.ObserveReturnTimesUseCase
 import com.emm.mybest.features.checkin.presentation.result.LimitMark
 import com.emm.mybest.features.checkin.presentation.result.RecordedValue
 import com.emm.mybest.features.checkin.presentation.result.ResultHeadline
-import com.emm.mybest.testing.FakeDailyCheckRepository
-import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
-import com.emm.mybest.testing.FakeSetupRepository
-import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -48,12 +24,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-private val LIMA = TimeZone.of("America/Lima")
-private val FRIDAY = LocalDate(2026, 10, 23)
-private val THURSDAY = LocalDate(2026, 10, 22)
-private val SATURDAY_MORNING = LocalDateTime(LocalDate(2026, 10, 24), LocalTime(9, 0))
-private val LIMITS = Limits(Money(200_00), drinks = 4, returnTime = LocalTime(2, 0))
-private val PLANNED = Outing(1, FRIDAY, OutingKind.PLANNED, LIMITS, checkIn = null)
 private val OLDER_UNPLANNED = Outing(2, THURSDAY, OutingKind.UNPLANNED, limits = null, checkIn = null)
 private val UNPLANNED = Outing(1, FRIDAY, OutingKind.UNPLANNED, limits = null, checkIn = null)
 
@@ -78,59 +48,6 @@ class CheckInViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private fun viewModel(repository: OutingRepository): CheckInViewModel {
-        val clock = AppDayClock(FixedClock(SATURDAY_MORNING.toInstant(LIMA)), LIMA)
-        return CheckInViewModel(
-            CheckInUseCases(
-                observeTask = ObserveCheckInTaskUseCase(repository, clock),
-                saveCheckIn = SaveCheckInUseCase(repository),
-                recordUnplannedOuting = RecordUnplannedOutingUseCase(repository),
-                recordNoOuting = RecordNoOutingUseCase(repository),
-                observeResult = ObserveOutingResultUseCase(
-                    FakeOutingExpenseRepository(),
-                    ObserveReturnTimesUseCase(
-                        ObserveRelapsesUseCase(repository, FakeSetupRepository()),
-                        FakeDailyCheckRepository(),
-                        clock,
-                    ),
-                    clock,
-                ),
-            ),
-        )
-    }
-
-    private suspend fun TestScope.stateOf(viewModel: CheckInViewModel): CheckInState {
-        backgroundScope.launch { viewModel.state.collect {} }
-        advanceUntilIdle()
-        return viewModel.state.value
-    }
-
-    private fun TestScope.act(viewModel: CheckInViewModel, vararg intents: CheckInIntent): CheckInState {
-        intents.forEach(viewModel::onIntent)
-        advanceUntilIdle()
-        return viewModel.state.value
-    }
-
-    private fun TestScope.observe(viewModel: CheckInViewModel): Job {
-        val screen = backgroundScope.launch { viewModel.state.collect {} }
-        advanceUntilIdle()
-        return screen
-    }
-
-    private suspend fun TestScope.leave(screen: Job) {
-        screen.cancelAndJoin()
-        advanceTimeBy(SUBSCRIPTION_TIMEOUT_MS + 1)
-        runCurrent()
-    }
-
-    private fun TestScope.observeFromStart(viewModel: CheckInViewModel): List<CheckInState> {
-        val seen = mutableListOf<CheckInState>()
-        backgroundScope.launch { viewModel.state.collect(seen::add) }
-        runCurrent()
-        advanceUntilIdle()
-        return seen
-    }
-
     private val answerUnplanned = arrayOf(CheckInIntent.OnSpentChange("90"), CheckInIntent.OnMoodSelect(3))
 
     private val answerPlanned = arrayOf(
@@ -142,7 +59,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `a pending planned outing opens the form with its day and limits`() = runTest {
-        val state = stateOf(viewModel(FakeOutingRepository(initialOutings = listOf(PLANNED))))
+        val state = stateOf(checkInViewModel(FakeOutingRepository(initialOutings = listOf(PLANNED))))
 
         assertTrue(state.isLoaded)
         assertEquals(CheckInStep.FORM, state.step)
@@ -152,7 +69,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `save is enabled once spend, drinks and return time are set, without a mood`() = runTest {
-        val viewModel = viewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
+        val viewModel = checkInViewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
         stateOf(viewModel)
 
         val partial = act(viewModel, *answerPlanned.copyOfRange(0, 2))
@@ -165,7 +82,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `an unplanned outing needs only the spend`() = runTest {
-        val viewModel = viewModel(FakeOutingRepository(initialOutings = listOf(UNPLANNED)))
+        val viewModel = checkInViewModel(FakeOutingRepository(initialOutings = listOf(UNPLANNED)))
         stateOf(viewModel)
 
         val state = act(viewModel, CheckInIntent.OnSpentChange("90"))
@@ -177,7 +94,7 @@ class CheckInViewModelTest {
     @Test
     fun `saving shows the result of the outing`() = runTest {
         val repository = FakeOutingRepository(initialOutings = listOf(PLANNED))
-        val viewModel = viewModel(repository)
+        val viewModel = checkInViewModel(repository)
         stateOf(viewModel)
 
         val state = act(viewModel, *answerPlanned, CheckInIntent.OnSaveClick)
@@ -200,7 +117,7 @@ class CheckInViewModelTest {
     @Test
     fun `save does nothing while an input is missing`() = runTest {
         val repository = FakeOutingRepository(initialOutings = listOf(PLANNED))
-        val viewModel = viewModel(repository)
+        val viewModel = checkInViewModel(repository)
         stateOf(viewModel)
 
         val state = act(viewModel, CheckInIntent.OnSpentChange("260"), CheckInIntent.OnSaveClick)
@@ -211,7 +128,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `a return in the morning after counts as exceeding the return time`() = runTest {
-        val viewModel = viewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
+        val viewModel = checkInViewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
         stateOf(viewModel)
 
         val state = act(
@@ -235,7 +152,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `done after saving closes the screen`() = runTest {
-        val viewModel = viewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
+        val viewModel = checkInViewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
         stateOf(viewModel)
         act(viewModel, *answerPlanned, CheckInIntent.OnSaveClick)
 
@@ -248,7 +165,7 @@ class CheckInViewModelTest {
     @Test
     fun `a new pending outing after done opens its form, not the old result`() = runTest {
         val repository = FakeOutingRepository(initialOutings = listOf(PLANNED))
-        val viewModel = viewModel(repository)
+        val viewModel = checkInViewModel(repository)
         val screen = observe(viewModel)
         act(viewModel, *answerPlanned, CheckInIntent.OnSaveClick)
         act(viewModel, CheckInIntent.OnDoneClick)
@@ -264,7 +181,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `done keeps the result on screen while the screen closes`() = runTest {
-        val viewModel = viewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
+        val viewModel = checkInViewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
         stateOf(viewModel)
         val result = act(viewModel, *answerPlanned, CheckInIntent.OnSaveClick)
 
@@ -277,7 +194,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `done with another outing pending closes and keeps the result on screen`() = runTest {
-        val viewModel = viewModel(FakeOutingRepository(initialOutings = listOf(OLDER_UNPLANNED, PLANNED)))
+        val viewModel = checkInViewModel(FakeOutingRepository(initialOutings = listOf(OLDER_UNPLANNED, PLANNED)))
         stateOf(viewModel)
         val result = act(viewModel, *answerUnplanned, CheckInIntent.OnSaveClick)
 
@@ -291,7 +208,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `the next pending outing opens its form once the screen was left`() = runTest {
-        val viewModel = viewModel(FakeOutingRepository(initialOutings = listOf(OLDER_UNPLANNED, PLANNED)))
+        val viewModel = checkInViewModel(FakeOutingRepository(initialOutings = listOf(OLDER_UNPLANNED, PLANNED)))
         val screen = observe(viewModel)
         act(viewModel, *answerUnplanned, CheckInIntent.OnSaveClick)
         act(viewModel, CheckInIntent.OnDoneClick)
@@ -306,7 +223,7 @@ class CheckInViewModelTest {
     @Test
     fun `saving twice in a row saves once and shows no error`() = runTest {
         val repository = CountingOutingRepository(FakeOutingRepository(initialOutings = listOf(PLANNED)))
-        val viewModel = viewModel(repository)
+        val viewModel = checkInViewModel(repository)
         stateOf(viewModel)
         act(viewModel, *answerPlanned)
 
@@ -323,7 +240,7 @@ class CheckInViewModelTest {
     @Test
     fun `not now closes the screen and leaves the outing pending`() = runTest {
         val repository = FakeOutingRepository(initialOutings = listOf(PLANNED))
-        val viewModel = viewModel(repository)
+        val viewModel = checkInViewModel(repository)
         stateOf(viewModel)
 
         viewModel.effect.test {
@@ -336,7 +253,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `a weekend morning with no outing asks if the user went out`() = runTest {
-        val state = stateOf(viewModel(FakeOutingRepository()))
+        val state = stateOf(checkInViewModel(FakeOutingRepository()))
 
         assertEquals(CheckInStep.QUESTION, state.step)
         assertEquals("VIE · 23 OCT", state.dayLabel)
@@ -345,7 +262,7 @@ class CheckInViewModelTest {
     @Test
     fun `yes replaces the won night with an unplanned outing and opens its form`() = runTest {
         val repository = FakeOutingRepository(initialWonNights = listOf(WonNight(FRIDAY, Money(380_00))))
-        val viewModel = viewModel(repository)
+        val viewModel = checkInViewModel(repository)
         stateOf(viewModel)
 
         val state = act(viewModel, CheckInIntent.OnWentOutYesClick)
@@ -358,7 +275,7 @@ class CheckInViewModelTest {
     @Test
     fun `no closes the screen and the question does not come back`() = runTest {
         val repository = FakeOutingRepository()
-        val viewModel = viewModel(repository)
+        val viewModel = checkInViewModel(repository)
         stateOf(viewModel)
 
         viewModel.effect.test {
@@ -374,7 +291,7 @@ class CheckInViewModelTest {
     @Test
     fun `tapping yes twice records one outing and shows no error`() = runTest {
         val repository = FakeOutingRepository()
-        val viewModel = viewModel(repository)
+        val viewModel = checkInViewModel(repository)
         stateOf(viewModel)
 
         viewModel.effect.test {
@@ -389,7 +306,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `tapping no twice closes the screen once`() = runTest {
-        val viewModel = viewModel(FakeOutingRepository())
+        val viewModel = checkInViewModel(FakeOutingRepository())
         stateOf(viewModel)
 
         viewModel.effect.test {
@@ -403,7 +320,7 @@ class CheckInViewModelTest {
 
     @Test
     fun `saving works after the answer to the question finished`() = runTest {
-        val viewModel = viewModel(FakeOutingRepository())
+        val viewModel = checkInViewModel(FakeOutingRepository())
         stateOf(viewModel)
         act(viewModel, CheckInIntent.OnWentOutYesClick)
 
