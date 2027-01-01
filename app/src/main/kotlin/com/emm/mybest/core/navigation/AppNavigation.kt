@@ -144,6 +144,7 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         PreOutingScreen(
             viewModel = viewModel,
             onOpenPurchaseGoal = { navigator.navigate(Screen.PurchaseGoal) },
+            onOpenOutingResult = { outingId -> navigator.openFromHome(Screen.OutingResult(outingId)) },
             modifier = Modifier,
         )
     }

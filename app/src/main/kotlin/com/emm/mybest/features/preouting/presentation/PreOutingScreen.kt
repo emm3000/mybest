@@ -19,10 +19,15 @@ import com.emm.mybest.ui.components.HSnackbarHost
 import kotlinx.coroutines.launch
 
 @Composable
-fun PreOutingScreen(viewModel: PreOutingViewModel, onOpenPurchaseGoal: () -> Unit, modifier: Modifier = Modifier) {
+fun PreOutingScreen(
+    viewModel: PreOutingViewModel,
+    onOpenPurchaseGoal: () -> Unit,
+    onOpenOutingResult: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    PreOutingEffects(viewModel, snackbarHostState, onOpenPurchaseGoal)
+    PreOutingEffects(viewModel, snackbarHostState, onOpenPurchaseGoal, onOpenOutingResult)
     Box(modifier.fillMaxSize()) {
         PreOutingContent(state.decision, viewModel::onIntent)
         HSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).systemBarsPadding())
@@ -39,6 +44,11 @@ internal fun PreOutingContent(
         PreOutingDecisionState.Loading -> Unit
         is PreOutingDecisionState.Undecided -> LimitsContent(decision, onIntent, modifier)
         is PreOutingDecisionState.Live -> LiveOutingContent(decision.outing, onIntent, modifier)
+        is PreOutingDecisionState.OutingClosed -> ClosedOutingContent(
+            outingNumber = decision.outingId,
+            onSeeResultClick = { onIntent(PreOutingIntent.OnSeeResultClick) },
+            modifier = modifier,
+        )
         is PreOutingDecisionState.StayedIn -> StayedInContent(
             nextOutingNumber = decision.nextOutingNumber,
             estimateLabel = decision.estimateLabel,
@@ -52,8 +62,10 @@ private fun PreOutingEffects(
     viewModel: PreOutingViewModel,
     snackbarHostState: SnackbarHostState,
     onOpenPurchaseGoal: () -> Unit,
+    onOpenOutingResult: (Long) -> Unit,
 ) {
     val currentOnOpenPurchaseGoal by rememberUpdatedState(onOpenPurchaseGoal)
+    val currentOnOpenOutingResult by rememberUpdatedState(onOpenOutingResult)
     val dayAlreadyDecidedMessage = stringResource(R.string.pre_outing_day_already_decided)
     val notWonNightDayMessage = stringResource(R.string.pre_outing_not_won_night_day)
     val actionFailedMessage = stringResource(R.string.pre_outing_action_failed)
@@ -61,6 +73,7 @@ private fun PreOutingEffects(
         viewModel.effect.collect { effect ->
             when (effect) {
                 PreOutingEffect.OpenPurchaseGoal -> currentOnOpenPurchaseGoal()
+                is PreOutingEffect.OpenOutingResult -> currentOnOpenOutingResult(effect.outingId)
                 PreOutingEffect.DayAlreadyDecided -> launch { snackbarHostState.showSnackbar(dayAlreadyDecidedMessage) }
                 PreOutingEffect.NotWonNightDay -> launch { snackbarHostState.showSnackbar(notWonNightDayMessage) }
                 PreOutingEffect.ActionFailed -> launch { snackbarHostState.showSnackbar(actionFailedMessage) }

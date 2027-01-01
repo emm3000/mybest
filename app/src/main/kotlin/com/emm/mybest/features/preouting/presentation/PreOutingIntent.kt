@@ -3,12 +3,15 @@ package com.emm.mybest.features.preouting.presentation
 import com.emm.mybest.core.money.Money
 
 sealed interface PreOutingIntent {
-    data class OnMoneyChange(val money: Money) : PreOutingIntent
-    data class OnDrinksStep(val step: Int) : PreOutingIntent
-    data class OnReturnTimeStep(val step: Int) : PreOutingIntent
+    sealed interface LimitsIntent : PreOutingIntent
+    data class OnMoneyChange(val money: Money) : LimitsIntent
+    data class OnDrinksStep(val step: Int) : LimitsIntent
+    data class OnReturnTimeStep(val step: Int) : LimitsIntent
+
     data object OnGoalPromptClick : PreOutingIntent
     data object OnPutOnWristbandClick : PreOutingIntent
     data object OnStayInClick : PreOutingIntent
+    data object OnSeeResultClick : PreOutingIntent
 
     sealed interface LiveOutingIntent : PreOutingIntent
     data object OnDrinkClick : LiveOutingIntent

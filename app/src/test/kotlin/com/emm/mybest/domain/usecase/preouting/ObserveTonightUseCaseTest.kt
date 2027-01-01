@@ -2,6 +2,7 @@ package com.emm.mybest.domain.usecase.preouting
 
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
+import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.NightDecision
 import com.emm.mybest.domain.models.Outing
@@ -48,6 +49,16 @@ class ObserveTonightUseCaseTest {
         val tonight = useCase(FakeOutingRepository(initialOutings = listOf(outing))).invoke().first()
 
         assertEquals(NightDecision.WentOut, tonight.decision)
+    }
+
+    @Test
+    fun `an outing of the app day with its check-in is closed, not live`() = runTest {
+        val checkIn = CheckIn(Money(90_00), drinks = 2, LocalTime(1, 0), mood = null)
+        val outing = Outing(1, FRIDAY, OutingKind.PLANNED, LIMITS, checkIn)
+
+        val tonight = useCase(FakeOutingRepository(initialOutings = listOf(outing))).invoke().first()
+
+        assertEquals(NightDecision.OutingClosed(outingId = 1), tonight.decision)
     }
 
     @Test

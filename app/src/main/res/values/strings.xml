@@ -297,6 +297,9 @@
     <string name="live_outing_price_title">¿Cuánto cuesta el trago aquí?</string>
     <string name="live_outing_other_expense_title">¿Cuánto gastaste?</string>
     <string name="live_outing_amount_close">Cerrar</string>
+    <string name="pre_outing_closed">Hoy ya saliste</string>
+    <string name="pre_outing_closed_note">Tu pulsera ya está cortada.</string>
+    <string name="pre_outing_closed_see_result">Ver cómo te fue</string>
     <string name="pre_outing_stayed_in">Hoy te quedas en casa</string>
     <string name="pre_outing_stayed_in_saved">Te ahorras cerca de</string>
     <string name="pre_outing_won_night_added">Se suma a No gastado este mes (estimado).</string>

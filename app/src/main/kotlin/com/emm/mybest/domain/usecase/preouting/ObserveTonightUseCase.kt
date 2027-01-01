@@ -7,6 +7,7 @@ import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.Tonight
 import com.emm.mybest.domain.models.WonNight
 import com.emm.mybest.domain.models.isWonNightDay
+import com.emm.mybest.domain.outing.isLive
 import com.emm.mybest.domain.repository.OutingRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -29,7 +30,7 @@ class ObserveTonightUseCase(
 
     private fun tonightOf(today: LocalDate, outings: List<Outing>, wonNight: WonNight?) = Tonight(
         appDay = today,
-        decision = decisionOf(hasOuting = outings.any { it.appDay == today }, wonNight),
+        decision = decisionOf(outings.find { it.appDay == today }, wonNight),
         canStayIn = today.isWonNightDay(),
         nextOutingNumber = (outings.maxOfOrNull { it.id } ?: 0) + 1,
         startingLimits = startingLimits(outings),
@@ -40,10 +41,10 @@ class ObserveTonightUseCase(
         return OfferedLimits.nearestTo(latest)
     }
 
-    private fun decisionOf(hasOuting: Boolean, wonNight: WonNight?): NightDecision =
-        when {
-            hasOuting -> NightDecision.WentOut
-            wonNight != null -> NightDecision.StayedIn(wonNight)
-            else -> NightDecision.Undecided
-        }
+    private fun decisionOf(outing: Outing?, wonNight: WonNight?): NightDecision = when {
+        outing != null && outing.isLive() -> NightDecision.WentOut
+        outing != null -> NightDecision.OutingClosed(outing.id)
+        wonNight != null -> NightDecision.StayedIn(wonNight)
+        else -> NightDecision.Undecided
+    }
 }

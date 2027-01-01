@@ -51,12 +51,11 @@ class PreOutingViewModel(
 
     fun onIntent(intent: PreOutingIntent) {
         when (intent) {
-            is PreOutingIntent.OnMoneyChange -> chooseLimits { it.copy(money = intent.money) }
-            is PreOutingIntent.OnDrinksStep -> chooseLimits { OfferedLimits.stepDrinks(it, intent.step) }
-            is PreOutingIntent.OnReturnTimeStep -> chooseLimits { OfferedLimits.stepReturnTime(it, intent.step) }
+            is PreOutingIntent.LimitsIntent -> chooseLimits(intent)
             PreOutingIntent.OnGoalPromptClick -> _effect.tryEmit(PreOutingEffect.OpenPurchaseGoal)
             PreOutingIntent.OnPutOnWristbandClick -> putOnWristband()
             PreOutingIntent.OnStayInClick -> stayIn()
+            PreOutingIntent.OnSeeResultClick -> openResult()
             is PreOutingIntent.LiveOutingIntent -> changeLiveOuting(intent)
         }
     }
@@ -66,12 +65,13 @@ class PreOutingViewModel(
             tonight.toUndecidedState(chosen.limitsOn(tonight), contextInputs)
         }
         NightDecision.WentOut -> liveOutingLog.observeOn(tonight.appDay).map(PreOutingDecisionState::Live)
+        is NightDecision.OutingClosed -> flowOf(PreOutingDecisionState.OutingClosed(decision.outingId))
         is NightDecision.StayedIn -> flowOf(tonight.toStayedInState(decision.wonNight))
     }
 
-    private fun chooseLimits(change: (Limits) -> Limits) {
+    private fun chooseLimits(intent: PreOutingIntent.LimitsIntent) {
         val tonight = tonight.value ?: return
-        chosenLimits.value = ChosenLimits(tonight.appDay, change(chosenLimits.value.limitsOn(tonight)))
+        chosenLimits.value = ChosenLimits(tonight.appDay, chosenLimits.value.limitsOn(tonight).after(intent))
     }
 
     private fun putOnWristband() {
@@ -112,9 +112,20 @@ class PreOutingViewModel(
         }
     }
 
+    private fun openResult() {
+        val closed = tonight.value?.decision as? NightDecision.OutingClosed ?: return
+        _effect.tryEmit(PreOutingEffect.OpenOutingResult(closed.outingId))
+    }
+
     private fun changeLiveOuting(intent: PreOutingIntent.LiveOutingIntent) {
         viewModelScope.launch { liveOutingLog.applyIntent(intent)?.let { _effect.emit(it) } }
     }
+}
+
+private fun Limits.after(intent: PreOutingIntent.LimitsIntent): Limits = when (intent) {
+    is PreOutingIntent.OnMoneyChange -> copy(money = intent.money)
+    is PreOutingIntent.OnDrinksStep -> OfferedLimits.stepDrinks(this, intent.step)
+    is PreOutingIntent.OnReturnTimeStep -> OfferedLimits.stepReturnTime(this, intent.step)
 }
 
 private data class ChosenLimits(val appDay: LocalDate, val limits: Limits)
