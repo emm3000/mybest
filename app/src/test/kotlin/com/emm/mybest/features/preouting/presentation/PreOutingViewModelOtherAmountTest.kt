@@ -34,8 +34,11 @@ private val ACCEPTED_INPUTS = mapOf(
     "12.5" to Money(12_50),
     "12.50" to Money(12_50),
     "12,50" to Money(12_50),
+    "99999.99" to Money(99_999_99),
+    "99999,99" to Money(99_999_99),
 )
-private val REFUSED_INPUTS = listOf("", "0", "0.00", "12.345")
+private val REFUSED_INPUTS = listOf("", "0", "0.00", "12.345", "99,999.99", "99999.999")
+private val INPUTS_ABOVE_THE_MAXIMUM = listOf("100000", "100000.00", "90000000000000000")
 
 class PreOutingViewModelOtherAmountTest {
 
@@ -126,6 +129,18 @@ class PreOutingViewModelOtherAmountTest {
             openField(viewModel, opener)
 
             REFUSED_INPUTS.forEach { input -> assertNull(input, type(viewModel, input)) }
+            closeAndWait(viewModel, PreOutingIntent.OnAmountDismiss)
+        }
+    }
+
+    @Test
+    fun `an amount above the maximum cannot be logged`() = runTest {
+        val viewModel = openLiveOuting()
+
+        PANELS.forEach { (opener, _) ->
+            openField(viewModel, opener)
+
+            INPUTS_ABOVE_THE_MAXIMUM.forEach { input -> assertNull(input, type(viewModel, input)) }
             closeAndWait(viewModel, PreOutingIntent.OnAmountDismiss)
         }
     }

@@ -17,7 +17,7 @@ internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, prompt:
     moneyLimitLabel = limits.money.formatPenWithoutZeroCents(),
     drinkLimit = limits.drinks,
     drinksLeft = drinksLeft.coerceAtLeast(0),
-    wristbandEnd = if (drinkPrice == null) WristbandEnd.CLEAN else WristbandEnd.TORN,
+    wristbandEnd = if (hasDrinks) WristbandEnd.TORN else WristbandEnd.CLEAN,
     returnTimeLabel = limits.returnTime.formatTwelveHourClock(),
     advice = adviceAt(minutesToReturn),
     drinkPriceLabel = drinkPrice?.formatPenWithoutZeroCents(),
@@ -29,6 +29,6 @@ internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, prompt:
 
 private fun LiveOuting.adviceAt(minutesToReturn: Int): ReturnAdvice = when {
     minutesToReturn <= 0 -> ReturnAdvice.TimeToReturn
-    drinksLeft <= 0 && drinkPrice != null -> ReturnAdvice.NoDrinksLeft
+    drinksLeft <= 0 && hasDrinks -> ReturnAdvice.NoDrinksLeft
     else -> ReturnAdvice.TimeLeft(formatHoursAndMinutes(minutesToReturn))
 }

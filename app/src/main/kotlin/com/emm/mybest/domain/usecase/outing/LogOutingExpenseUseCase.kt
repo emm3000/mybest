@@ -18,6 +18,7 @@ class LogOutingExpenseUseCase(
 
     suspend operator fun invoke(amount: Money, isDrink: Boolean): LogOutingExpenseResult {
         if (amount <= Money.ZERO) return LogOutingExpenseResult.NonPositiveAmount
+        if (amount > OutingExpense.MAX_AMOUNT) return LogOutingExpenseResult.AmountAboveMaximum
         return transaction.run { logInLiveOuting(amount, isDrink) }
     }
 
