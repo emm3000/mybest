@@ -240,7 +240,7 @@ val appModule = module {
     single { UpdateLiveNotificationUseCase(get(), get(), get()) }
     factory { SyncLiveNotificationUseCase(get(), get()) }
     factory { LogDrinkFromNotificationUseCase(get(), get(), get()) }
-    factory { DismissLiveNotificationUseCase(get(), get()) }
+    factory { DismissLiveNotificationUseCase(get(), get(), get()) }
     single<ReturnReminderStatuses> { ReturnReminderStatusesImpl(androidContext(), get()) }
     single<ReturnAlarm> { ReturnAlarmImpl(androidContext()) }
     single<ReturnReminderNotifier> {
@@ -274,7 +274,9 @@ val appModule = module {
     viewModel { NotificationCaptureViewModel(get(), get()) }
 
     factory { ExportDatabaseBackupUseCase(get()) }
-    factory { RestoreDatabaseBackupUseCase(get(), get()) }
+    factory {
+        RestoreDatabaseBackupUseCase(get(), get(), get()) { Log.e(TAG, "Not forgotten after a restore", it) }
+    }
 
     factory { ObserveCheckWeeksUseCase(get(), get(), get()) }
     factory { ObserveWeekProgressUseCase(get(), get()) }

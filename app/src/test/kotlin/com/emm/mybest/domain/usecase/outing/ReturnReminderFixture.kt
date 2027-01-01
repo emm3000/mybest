@@ -6,6 +6,7 @@ import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.repository.BackupRepository
 import com.emm.mybest.domain.repository.RestoreResult
 import com.emm.mybest.domain.usecase.RestoreDatabaseBackupUseCase
+import com.emm.mybest.testing.FakeNotificationDismissals
 import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.FakeReturnAlarm
@@ -53,7 +54,9 @@ internal class ReturnReminderFixture(returnTime: LocalTime = LIMITS.returnTime, 
     suspend fun restoreBackupWith(vararg restored: Outing) {
         val backups = mockk<BackupRepository>()
         coEvery { backups.restoreDatabase(any()) } returns Result.success(RestoreResult.RequiresRestart)
-        RestoreDatabaseBackupUseCase(backups, statuses)("content://backup")
+        RestoreDatabaseBackupUseCase(backups, statuses, FakeNotificationDismissals(), logFailure = {
+            throw it
+        })("content://backup")
         outings.replaceWith(restored.toList())
         update()
     }

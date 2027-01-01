@@ -13,6 +13,7 @@ import com.emm.mybest.domain.usecase.UpdateSetupUseCase
 import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
 import com.emm.mybest.features.settings.presentation.goals.GoalEditor
 import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
+import com.emm.mybest.testing.FakeNotificationDismissals
 import com.emm.mybest.testing.FakeReturnReminderStatuses
 import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.MainDispatcherRule
@@ -62,7 +63,12 @@ class RestoreAfterLeavingSettingsTest {
             reminderEditor = ReminderEditor(observeSetup, updateSetup),
             backupTransfer = BackupTransfer(
                 exportDatabaseBackupUseCase = ExportDatabaseBackupUseCase(backups),
-                restoreDatabaseBackupUseCase = RestoreDatabaseBackupUseCase(backups, statuses),
+                restoreDatabaseBackupUseCase = RestoreDatabaseBackupUseCase(
+                    backups,
+                    statuses,
+                    FakeNotificationDismissals(),
+                    logFailure = { throw it },
+                ),
                 appRestarter = object : AppRestarter {
                     override fun restart() {
                         restarts++
