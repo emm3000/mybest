@@ -6,7 +6,7 @@ Each screen lives in `features/<name>/presentation/`, under `app/src/main/kotlin
 
 ## Getting around
 
-The app opens on the home, with nothing to set first. Every other screen opens on top of it, and Back returns to what was there. For a moment after a screen opens it ignores taps, so a double tap does nothing on the screen it opened. "Más" on the home lists the screens that are not part of an outing.
+The app opens on the home, with nothing to set first. Every other screen opens on top of it, and Back returns to what was there. For a moment after a screen opens it ignores taps and scrolls, so a double tap does nothing on the screen it opened. "Más" on the home lists the screens that are not part of an outing.
 
 A notification opens its own screen, once: limits, live outing, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
 
@@ -55,7 +55,7 @@ Check tickets:
 ## Limits screen (`preouting`)
 
 - Asks "¿Hasta dónde hoy?" on the limits ticket: money, drinks and return time. They start from the last planned outing, each moved to the nearest value offered. With no planned outing, they start on the fixed values of `OfferedLimits.firstTime`.
-- Below the ticket, one context line for the money on the dial: the outing goes over the monthly limit, its share of the purchase goal, or its share of the nearest installment. With none of them, a prompt opens the purchase goal.
+- Below the ticket, one context line for the money on the dial: the outing goes over the monthly limit, its share of the purchase goal or that it already pays it, or its share of the nearest installment. With none of them, a prompt opens the purchase goal.
 - "Ponerme la pulsera" plans the outing with the limits on the ticket.
 - "Hoy me quedo en casa" appears only on Friday and Saturday app days. The won night keeps the estimated outing cost of that moment.
 - One decision per app day. Once it is made, the screen shows the live outing, the won night with its estimate, or, after the cut, that the outing is closed, with a button that opens its result.
@@ -134,7 +134,7 @@ A month pager with two views:
 - **CALENDARIO** marks each day with its checks, outings, relapses, won nights, weigh-ins and photos.
 - **BITÁCORA** (the Logbook) lists the month newest day first: outings, won nights, stayed-in answers, returns, weigh-ins, photos, paid installments (on their due date) and goal contributions. Daily checks are left out.
 
-Tapping a day or a row opens the day detail, where a weight can be deleted and a photo replaced or deleted.
+Tapping a day or a row opens the day detail. In the detail of the current app day a weight can be deleted and a photo replaced or deleted.
 
 "Escribir nota" shows in the Logbook of the current month. A note holds up to 500 characters, keeps the time it was written, and is edited or deleted by tapping it.
 
