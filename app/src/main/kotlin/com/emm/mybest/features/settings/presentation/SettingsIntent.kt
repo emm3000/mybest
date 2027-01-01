@@ -8,6 +8,7 @@ sealed class SettingsIntent {
     sealed class BackupIntent : SettingsIntent()
     data class OnExportBackup(val targetUri: String) : BackupIntent()
     data class OnImportBackup(val sourceUri: String) : BackupIntent()
+    object OnBackupTapWhileInProgress : BackupIntent()
 
     sealed class GoalIntent : SettingsIntent()
     data class OnGoalOpen(val field: GoalField) : GoalIntent()

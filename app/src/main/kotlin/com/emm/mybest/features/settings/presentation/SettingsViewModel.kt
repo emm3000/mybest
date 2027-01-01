@@ -10,6 +10,7 @@ import com.emm.mybest.features.settings.presentation.goals.GoalEditor
 import com.emm.mybest.features.settings.presentation.goals.toGoalRows
 import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
 import com.emm.mybest.features.settings.presentation.reminders.toRemindersState
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -28,17 +29,20 @@ class SettingsViewModel(
     private val appVersionLabel = "v$appVersionName · $appVersionCode"
 
     private val _effect = effectFlow<SettingsEffect>()
-    val effect = _effect.asSharedFlow()
+    val effect: SharedFlow<SettingsEffect> = _effect.asSharedFlow()
+    val backupOutcome = backupTransfer.outcome
 
     val state: StateFlow<SettingsState> = combine(
         goalEditor.goals,
         reminderEditor.openReminder,
-    ) { goals, openReminder ->
+        backupTransfer.isInProgress,
+    ) { goals, openReminder, isBackupInProgress ->
         SettingsState(
             goals = goals,
             goalRows = goals.setup.toGoalRows(),
             reminders = goals.setup.toRemindersState(),
             openReminder = openReminder,
+            isBackupInProgress = isBackupInProgress,
             appVersionLabel = appVersionLabel,
         )
     }.stateIn(
@@ -53,7 +57,8 @@ class SettingsViewModel(
                 is SettingsIntent.GoalIntent -> announce(goalEditor.applyIntent(intent))
                 is SettingsIntent.ReminderIntent -> announce(reminderEditor.applyIntent(intent))
                 is SettingsIntent.OnExportBackup -> announce(backupTransfer.exportTo(intent.targetUri))
-                is SettingsIntent.OnImportBackup -> backupTransfer.restoreFrom(intent.sourceUri, ::announce)
+                is SettingsIntent.OnImportBackup -> announce(backupTransfer.restoreFrom(intent.sourceUri))
+                SettingsIntent.OnBackupTapWhileInProgress -> announce(SettingsEffect.BackupInProgress)
             }
         }
     }

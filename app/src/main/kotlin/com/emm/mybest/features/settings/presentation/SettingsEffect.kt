@@ -13,4 +13,5 @@ sealed class SettingsEffect {
     object BackupImportFailed : SettingsEffect()
     object BackupNotRestored : SettingsEffect()
     object BackupFileUnreadable : SettingsEffect()
+    object BackupInProgress : SettingsEffect()
 }

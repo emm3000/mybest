@@ -13,5 +13,6 @@ data class SettingsState(
     val goalRows: List<GoalRowState> = Setup().toGoalRows(),
     val reminders: RemindersState = Setup().toRemindersState(),
     val openReminder: ReminderField? = null,
+    val isBackupInProgress: Boolean = false,
     val appVersionLabel: String = "",
 )

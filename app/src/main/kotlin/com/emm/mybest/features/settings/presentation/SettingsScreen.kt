@@ -37,7 +37,11 @@ fun SettingsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val backupFileNames: BackupFileNames = koinInject()
     val snackbarHostState = remember { SnackbarHostState() }
-    SettingsSnackbars(effects = viewModel.effect, snackbarHostState = snackbarHostState)
+    SettingsSnackbars(
+        effects = viewModel.effect,
+        backupOutcome = viewModel.backupOutcome,
+        snackbarHostState = snackbarHostState,
+    )
     state.openReminder?.let { field ->
         ReminderPicker(field = field, setup = state.goals.setup, onIntent = viewModel::onIntent)
     }
@@ -87,7 +91,11 @@ private fun SettingsBody(
         Hairline()
         GoalsSection(rows = state.goalRows, onIntent = onIntent)
         RemindersSection(reminders = state.reminders, onIntent = onIntent)
-        BackupRow(newExportName = newExportName, onIntent = onIntent)
+        BackupRow(
+            isBackupInProgress = state.isBackupInProgress,
+            newExportName = newExportName,
+            onIntent = onIntent,
+        )
         Hairline()
         SettingsFooter(versionLabel = state.appVersionLabel)
     }
