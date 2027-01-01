@@ -25,7 +25,7 @@ A Friday or Saturday evening where the user chose not to go out.
 _Avoid_: Saved night, skipped outing
 
 **Check-in**:
-The record that closes an outing, saved by the cut or the next morning: total spent, limits kept or exceeded, and an optional mood.
+The record that closes an outing, saved by the cut, or by the user from the next morning on: total spent, limits kept or exceeded, and an optional mood.
 _Avoid_: Review, log, journal
 
 **Live outing** (tu noche):
@@ -37,11 +37,11 @@ One amount logged during a live outing, marked as a drink or not.
 _Avoid_: Payment, transaction, purchase
 
 **Wristband** (pulsera):
-The visual object of an outing: money left, drinks left as tear-off tabs and the return time.
+The visual object of an outing: its number, drinks left as tear-off tabs and the return time.
 _Avoid_: Bracelet, band, ticket
 
 **Band**:
-The strip that stands for one past outing or won night in a list. Its length is the spend, and a torn end marks a relapse.
+The strip that stands for one past outing or won night in a list. For an outing its length is the spend, and a torn end marks a relapse; the band of a won night has a fixed length.
 _Avoid_: Wristband (the object of a live outing), card, row
 
 **Cut** (cortar la pulsera):
