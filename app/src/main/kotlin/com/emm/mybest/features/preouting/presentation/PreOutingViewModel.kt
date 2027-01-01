@@ -13,6 +13,7 @@ import com.emm.mybest.domain.usecase.preouting.OfferedLimits
 import com.emm.mybest.domain.usecase.preouting.PlanOutingResult
 import com.emm.mybest.domain.usecase.preouting.PreOutingDecisionUseCases
 import com.emm.mybest.domain.usecase.preouting.RecordWonNightResult
+import com.emm.mybest.features.preouting.presentation.cut.OutingResultRequest
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,7 @@ class PreOutingViewModel(
     private val observeContextInputs: ObserveContextInputsUseCase,
     private val decisions: PreOutingDecisionUseCases,
     private val liveOutingLog: LiveOutingLog,
+    private val resultRequest: OutingResultRequest,
 ) : ViewModel() {
 
     private val _effect = effectFlow<PreOutingEffect>()
@@ -114,7 +116,7 @@ class PreOutingViewModel(
 
     private fun openResult() {
         val closed = tonight.value?.decision as? NightDecision.OutingClosed ?: return
-        _effect.tryEmit(PreOutingEffect.OpenOutingResult(closed.outingId))
+        resultRequest.make(closed.outingId)
     }
 
     private fun changeLiveOuting(intent: PreOutingIntent.LiveOutingIntent) {

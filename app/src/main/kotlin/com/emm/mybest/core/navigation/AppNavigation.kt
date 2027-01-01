@@ -16,6 +16,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.emm.mybest.core.flow.ServeWhileResumed
 import com.emm.mybest.features.history.presentation.HistoryScreen
 import com.emm.mybest.features.history.presentation.HistoryViewModel
 import com.emm.mybest.features.photo.presentation.ComparePhotosScreen
@@ -26,6 +27,7 @@ import com.emm.mybest.features.photo.presentation.PhotosViewModel
 import com.emm.mybest.features.photo.presentation.viewer.PhotoViewer
 import com.emm.mybest.features.preouting.presentation.PreOutingScreen
 import com.emm.mybest.features.preouting.presentation.PreOutingViewModel
+import com.emm.mybest.features.preouting.presentation.cut.OutingResultRequest
 import com.emm.mybest.features.settings.presentation.SettingsScreen
 import com.emm.mybest.features.settings.presentation.SettingsViewModel
 import com.emm.mybest.features.weight.presentation.AddWeightScreen
@@ -60,6 +62,8 @@ fun AppNavigation(
         navigator = navigator,
         onConsumeAction = currentOnConsumeAction,
     )
+
+    OpenRequestedOutingResults(navigator)
 
     val entryProvider = remember(navigator) { appEntryProvider(navigator) }
     NavDisplay(
@@ -144,7 +148,6 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         PreOutingScreen(
             viewModel = viewModel,
             onOpenPurchaseGoal = { navigator.navigate(Screen.PurchaseGoal) },
-            onOpenOutingResult = { outingId -> navigator.openFromHome(Screen.OutingResult(outingId)) },
             modifier = Modifier,
         )
     }
@@ -154,6 +157,12 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
     checkInEntry(navigator)
     outingResultEntry(navigator)
     weeklySummaryEntry(navigator)
+}
+
+@Composable
+private fun OpenRequestedOutingResults(navigator: Navigator) {
+    val resultRequest: OutingResultRequest = koinInject()
+    ServeWhileResumed(resultRequest) { outingId -> navigator.openFromHome(Screen.OutingResult(outingId)) }
 }
 
 @Composable

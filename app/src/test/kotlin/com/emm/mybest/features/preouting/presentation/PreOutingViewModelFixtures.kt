@@ -25,6 +25,8 @@ import com.emm.mybest.domain.usecase.preouting.ObserveTonightUseCase
 import com.emm.mybest.domain.usecase.preouting.PlanOutingUseCase
 import com.emm.mybest.domain.usecase.preouting.PreOutingDecisionUseCases
 import com.emm.mybest.domain.usecase.preouting.RecordWonNightUseCase
+import com.emm.mybest.features.preouting.presentation.cut.CutAndRequestResult
+import com.emm.mybest.features.preouting.presentation.cut.OutingResultRequest
 import com.emm.mybest.features.preouting.presentation.live.CurrentPrompt
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingState
@@ -138,6 +140,7 @@ internal fun preOutingViewModel(
     expenses: OutingExpenseRepository = FakeOutingExpenseRepository(),
     clock: AppDayClock = AppDayClock(FixedClock(eveningOf(scenario.today)), LIMA),
     timeSource: TimeSource = TestTimeSource(),
+    resultRequest: OutingResultRequest = OutingResultRequest(),
 ): PreOutingViewModel {
     val setup = FakeSetupRepository(scenario.setup)
     val transaction = FakeOutingTransaction()
@@ -163,9 +166,10 @@ internal fun preOutingViewModel(
             ObserveMinutesToReturnUseCase(clock),
             LogOutingExpenseUseCase(outings, expenses, transaction, clock),
             UndoLastOutingExpenseUseCase(outings, expenses, clock),
-            CutWristbandUseCase(outings, expenses, transaction, clock),
+            CutAndRequestResult(CutWristbandUseCase(outings, expenses, transaction, clock), resultRequest),
             CurrentPrompt(timeSource),
         ),
+        resultRequest = resultRequest,
     )
 }
 
