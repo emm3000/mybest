@@ -84,6 +84,10 @@ _Avoid_: Fee, quota, cuota
 One durable item the user wants, with a price, funded only by real contributions.
 _Avoid_: Savings goal, wish
 
+**Leftover**:
+The part of the money limit that a closed, planned outing did not spend. Real money, kept at most once per outing as a contribution to the purchase goal.
+_Avoid_: Savings, not spent (the estimate of the won nights)
+
 **Estimated outing cost**:
 The expected spend of one outing. How it is computed: [PRD section 3](docs/PRD.md#3-pre-outing-screen).
 _Avoid_: Average night
