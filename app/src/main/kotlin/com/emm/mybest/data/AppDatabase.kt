@@ -29,6 +29,8 @@ import com.emm.mybest.data.entities.UserSetupDao
 import com.emm.mybest.data.entities.UserSetupEntity
 import com.emm.mybest.data.entities.WonNightDao
 import com.emm.mybest.data.entities.WonNightEntity
+import com.emm.mybest.data.outing.OutingExpenseDao
+import com.emm.mybest.data.outing.OutingExpenseEntity
 
 @Database(
     entities = [
@@ -46,6 +48,7 @@ import com.emm.mybest.data.entities.WonNightEntity
         CaptureAppEntity::class,
         CapturedNotificationEntity::class,
         NoteEntity::class,
+        OutingExpenseEntity::class,
     ],
     version = AppDatabase.SCHEMA_VERSION,
     exportSchema = true,
@@ -64,10 +67,11 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun purchaseGoalDao(): PurchaseGoalDao
     abstract fun notificationCaptureDao(): NotificationCaptureDao
     abstract fun noteDao(): NoteDao
+    abstract fun outingExpenseDao(): OutingExpenseDao
 
     companion object {
         const val DB_NAME = "my_best_db"
-        const val SCHEMA_VERSION = 12
+        const val SCHEMA_VERSION = 13
         const val V1_SCHEMA_VERSION = 10
     }
 }

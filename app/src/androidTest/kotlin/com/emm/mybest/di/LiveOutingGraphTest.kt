@@ -1,0 +1,29 @@
+package com.emm.mybest.di
+
+import androidx.test.platform.app.InstrumentationRegistry
+import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
+import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
+import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
+import org.junit.After
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.koinApplication
+
+class LiveOutingGraphTest {
+
+    private val appGraph = koinApplication {
+        androidContext(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext)
+        modules(appModule)
+    }
+
+    @After
+    fun tearDown() = appGraph.close()
+
+    @Test
+    fun the_app_graph_resolves_the_three_live_outing_use_cases() {
+        assertNotNull(appGraph.koin.get<LogOutingExpenseUseCase>())
+        assertNotNull(appGraph.koin.get<UndoLastOutingExpenseUseCase>())
+        assertNotNull(appGraph.koin.get<ObserveLiveOutingUseCase>())
+    }
+}
