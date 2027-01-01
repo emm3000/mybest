@@ -1,5 +1,6 @@
 package com.emm.mybest.core.storage
 
+import android.database.sqlite.SQLiteCantOpenDatabaseException
 import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteDiskIOException
 import android.database.sqlite.SQLiteException
@@ -18,11 +19,13 @@ class DiskFailureReportingExecutorTest {
     fun `a task that finds the disk full is reported and does not end the process`() {
         val diskFull = mockk<SQLiteFullException>(relaxed = true)
         val diskUnreadable = mockk<SQLiteDiskIOException>(relaxed = true)
+        val databaseNotOpened = mockk<SQLiteCantOpenDatabaseException>(relaxed = true)
+        val diskFailures = listOf(diskFull, diskUnreadable, databaseNotOpened)
 
-        val escaped = listOf(diskFull, diskUnreadable).mapNotNull(::failureEscapingFrom)
+        val escaped = diskFailures.mapNotNull(::failureEscapingFrom)
 
         assertEquals(emptyList<Throwable>(), escaped)
-        assertEquals(listOf(diskFull, diskUnreadable), reported)
+        assertEquals(diskFailures, reported)
     }
 
     @Test

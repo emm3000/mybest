@@ -1,5 +1,6 @@
 package com.emm.mybest.core.storage
 
+import android.database.sqlite.SQLiteCantOpenDatabaseException
 import android.database.sqlite.SQLiteDiskIOException
 import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteFullException
@@ -19,6 +20,8 @@ class DiskFailureReportingExecutor(
             reportDiskFailure(diskFull)
         } catch (diskUnreadable: SQLiteDiskIOException) {
             reportDiskFailure(diskUnreadable)
+        } catch (databaseNotOpened: SQLiteCantOpenDatabaseException) {
+            reportDiskFailure(databaseNotOpened)
         }
     }
 }

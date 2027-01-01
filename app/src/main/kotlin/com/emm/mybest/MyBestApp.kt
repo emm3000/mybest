@@ -14,14 +14,12 @@ import com.emm.mybest.core.notification.PHOTO_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.PRE_OUTING_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.RETURN_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.WEIGHT_REMINDER_CHANNEL_ID
-import com.emm.mybest.core.storage.DiskFailureReportingExecutor
+import com.emm.mybest.core.storage.workConfigurationReportingFailures
 import com.emm.mybest.di.appModule
 import com.emm.mybest.domain.usecase.outing.SyncLiveNotificationUseCase
 import com.emm.mybest.domain.usecase.outing.SyncReturnReminderUseCase
 import com.emm.mybest.domain.usecase.reminder.SyncRemindersUseCase
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
@@ -80,14 +78,9 @@ private val CHANNEL_SPECS = listOf(
 class MyBestApp : Application(), Configuration.Provider {
 
     override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder()
-            .setInitializationExceptionHandler { Log.e(TAG, "WorkManager failed its start-up check", it) }
-            .setTaskExecutor(
-                DiskFailureReportingExecutor(Dispatchers.Default.asExecutor()) {
-                    Log.e(TAG, "WorkManager lost a task to a disk failure", it)
-                },
-            )
-            .build()
+        get() = workConfigurationReportingFailures { message, cause ->
+            Log.e(TAG, message, cause)
+        }
 
     override fun onCreate() {
         super.onCreate()
