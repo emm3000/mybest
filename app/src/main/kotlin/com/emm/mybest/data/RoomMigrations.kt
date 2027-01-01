@@ -38,8 +38,18 @@ internal val MIGRATION_12_13 = object : Migration(12, 13) {
     }
 }
 
+internal val MIGRATION_13_14 = object : Migration(13, 14) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE goal_contribution ADD COLUMN outing_id INTEGER")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_contribution_outing_id` " +
+                "ON `goal_contribution` (`outing_id`)",
+        )
+    }
+}
+
 /** Every migration from [AppDatabase.V1_SCHEMA_VERSION] up to [AppDatabase.SCHEMA_VERSION], in order. */
-val ALL_MIGRATIONS: List<Migration> = listOf(MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+val ALL_MIGRATIONS: List<Migration> = listOf(MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
 
 private val PRE_V1_SCHEMA_VERSIONS = FIRST_SCHEMA_VERSION until AppDatabase.V1_SCHEMA_VERSION
 

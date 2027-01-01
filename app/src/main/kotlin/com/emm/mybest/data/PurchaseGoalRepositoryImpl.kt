@@ -33,6 +33,11 @@ class PurchaseGoalRepositoryImpl(
         purchaseGoalDao.insertContribution(GoalContributionEntity(appDay = appDay, amountCents = amount.cents))
     }
 
+    override suspend fun addOutingLeftoverOnce(outingId: Long, appDay: LocalDate, amount: Money): Boolean {
+        val leftover = GoalContributionEntity(appDay = appDay, amountCents = amount.cents, outingId = outingId)
+        return purchaseGoalDao.insertContributionOrIgnore(leftover) != PurchaseGoalDao.IGNORED_INSERT_ID
+    }
+
     override suspend fun deleteContribution(id: Long) {
         purchaseGoalDao.deleteContribution(id)
     }

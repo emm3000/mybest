@@ -33,6 +33,12 @@ class FakePurchaseGoalRepository(
         contributions.value = contributions.value + GoalContribution(contributions.value.size + 1L, appDay, amount)
     }
 
+    override suspend fun addOutingLeftoverOnce(outingId: Long, appDay: LocalDate, amount: Money): Boolean {
+        if (contributions.value.any { it.outingId == outingId }) return false
+        contributions.value += GoalContribution(contributions.value.size + 1L, appDay, amount, outingId)
+        return true
+    }
+
     override suspend fun deleteContribution(id: Long) {
         contributions.value = contributions.value.filterNot { it.id == id }
     }

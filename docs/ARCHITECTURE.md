@@ -58,7 +58,7 @@ Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr
 | `won_night` | Nights the user stayed in, with the estimate of that moment |
 | `no_outing_answer` | "I stayed in" answers from the check-in |
 | `debt`, `debt_payment` | Debts, and the installments marked paid per month |
-| `purchase_goal`, `goal_contribution` | The goal and its contributions |
+| `purchase_goal`, `goal_contribution` | The goal and its contributions; the one made from the leftover of an outing names that outing, and no outing is named twice |
 | `daily_weight` | One weigh-in per app day |
 | `progress_photo` | Trunk and face photos |
 | `note` | Logbook notes |

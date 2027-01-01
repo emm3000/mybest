@@ -8,10 +8,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+
+private val SATURDAY = LocalDate(2026, 10, 24)
 
 class PurchaseGoalDaoIntegrationTest {
 
@@ -40,5 +43,24 @@ class PurchaseGoalDaoIntegrationTest {
 
         assertNull(goalRepository.observeGoal().first())
         assertTrue(goalRepository.observeContributions().first().isEmpty())
+    }
+
+    @Test
+    fun two_leftovers_of_one_outing_leave_one_contribution() = runBlocking {
+        val goalRepository = PurchaseGoalRepositoryImpl(database.purchaseGoalDao())
+
+        val areAdded = List(2) { goalRepository.addOutingLeftoverOnce(outingId = 7, SATURDAY, Money(4_000)) }
+
+        assertEquals(listOf(true, false), areAdded)
+        assertEquals(listOf(7L), goalRepository.observeContributions().first().map { it.outingId })
+    }
+
+    @Test
+    fun two_contributions_with_no_outing_are_both_kept() = runBlocking {
+        val goalRepository = PurchaseGoalRepositoryImpl(database.purchaseGoalDao())
+
+        repeat(2) { goalRepository.addContribution(SATURDAY, Money(4_000)) }
+
+        assertEquals(listOf(null, null), goalRepository.observeContributions().first().map { it.outingId })
     }
 }

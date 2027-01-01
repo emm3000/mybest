@@ -20,10 +20,12 @@ fun GoalContribution.toEntity(): GoalContributionEntity = GoalContributionEntity
     id = id,
     appDay = appDay,
     amountCents = amount.cents,
+    outingId = outingId,
 )
 
 fun GoalContributionEntity.toDomain(): GoalContribution = GoalContribution(
     id = id,
     appDay = appDay,
     amount = Money(amountCents),
+    outingId = outingId,
 )

@@ -19,6 +19,9 @@ abstract class PurchaseGoalDao {
     @Insert
     abstract suspend fun insertContribution(contribution: GoalContributionEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertContributionOrIgnore(contribution: GoalContributionEntity): Long
+
     @Query("DELETE FROM goal_contribution WHERE id = :id")
     abstract suspend fun deleteContribution(id: Long)
 
@@ -39,4 +42,8 @@ abstract class PurchaseGoalDao {
 
     @Query("DELETE FROM goal_contribution")
     protected abstract suspend fun deleteAllContributions()
+
+    companion object {
+        const val IGNORED_INSERT_ID = -1L
+    }
 }
