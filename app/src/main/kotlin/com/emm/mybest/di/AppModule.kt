@@ -32,6 +32,9 @@ import com.emm.mybest.data.outing.OutingExpenseRepositoryImpl
 import com.emm.mybest.data.outing.OutingTransactionImpl
 import com.emm.mybest.data.outing.notification.LiveOutingNotifierImpl
 import com.emm.mybest.data.outing.notification.NotificationDismissalsImpl
+import com.emm.mybest.data.outing.reminder.ReturnAlarmImpl
+import com.emm.mybest.data.outing.reminder.ReturnReminderNotifierImpl
+import com.emm.mybest.data.outing.reminder.ReturnReminderStatusesImpl
 import com.emm.mybest.data.reminder.CheckInReminderSchedulerImpl
 import com.emm.mybest.data.reminder.DebtReminderSchedulerImpl
 import com.emm.mybest.data.reminder.PreOutingReminderSchedulerImpl
@@ -49,6 +52,9 @@ import com.emm.mybest.domain.reminder.DebtReminderScheduler
 import com.emm.mybest.domain.reminder.PreOutingReminderScheduler
 import com.emm.mybest.domain.reminder.ReminderDelays
 import com.emm.mybest.domain.reminder.ReminderSchedulers
+import com.emm.mybest.domain.reminder.ReturnAlarm
+import com.emm.mybest.domain.reminder.ReturnReminderNotifier
+import com.emm.mybest.domain.reminder.ReturnReminderStatuses
 import com.emm.mybest.domain.reminder.WeekendReminderSchedulers
 import com.emm.mybest.domain.reminder.WeightReminderScheduler
 import com.emm.mybest.domain.repository.AppRestarter
@@ -106,8 +112,10 @@ import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveMinutesToReturnUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveOutingResultUseCase
 import com.emm.mybest.domain.usecase.outing.SyncLiveNotificationUseCase
+import com.emm.mybest.domain.usecase.outing.SyncReturnReminderUseCase
 import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.UpdateLiveNotificationUseCase
+import com.emm.mybest.domain.usecase.outing.UpdateReturnReminderUseCase
 import com.emm.mybest.domain.usecase.photo.DeletePhotoUseCase
 import com.emm.mybest.domain.usecase.photo.GetPhotosOverviewUseCase
 import com.emm.mybest.domain.usecase.photo.ObservePhotosUseCase
@@ -234,6 +242,13 @@ val appModule = module {
     factory { SyncLiveNotificationUseCase(get(), get()) }
     factory { LogDrinkFromNotificationUseCase(get(), get(), get()) }
     factory { DismissLiveNotificationUseCase(get(), get()) }
+    single<ReturnReminderStatuses> { ReturnReminderStatusesImpl(androidContext(), get()) }
+    single<ReturnAlarm> { ReturnAlarmImpl(androidContext()) }
+    single<ReturnReminderNotifier> {
+        ReturnReminderNotifierImpl(androidContext()) { WristbandColor.ofOuting(it).fill.toArgb() }
+    }
+    single { UpdateReturnReminderUseCase(get(), get(), get(), get(), get()) }
+    factory { SyncReturnReminderUseCase(get(), get()) }
     single { OutingResultRequest() }
     single { LiveOutingPromptRequest() }
     factory { LiveOutingLog(get(), get(), get(), get(), CutAndRequestResult(get(), get()), CurrentPrompt()) }
@@ -260,7 +275,7 @@ val appModule = module {
     viewModel { NotificationCaptureViewModel(get(), get()) }
 
     factory { ExportDatabaseBackupUseCase(get()) }
-    factory { RestoreDatabaseBackupUseCase(get()) }
+    factory { RestoreDatabaseBackupUseCase(get(), get()) }
 
     factory { ObserveCheckWeeksUseCase(get(), get(), get()) }
     factory { ObserveWeekProgressUseCase(get(), get()) }

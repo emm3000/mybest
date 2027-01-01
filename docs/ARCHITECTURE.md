@@ -50,6 +50,7 @@ Every record belongs to an app day that runs from 05:00 to 05:00 ([ADR 0003](adr
 | All records | Room database `my_best_db`, tables below |
 | Photos | JPEG files in the app's `files/photos/`; `progress_photo` keeps the address of each file |
 | The outing whose notification was dismissed | Preferences file of `NotificationDismissalsImpl`. It is not a record of the user, so it is not in the database or its backup |
+| Whether the return reminder of an app day is pending or shown | Preferences file of `ReturnReminderStatusesImpl`, outside the database and its backup for the same reason |
 
 | Table | Holds |
 |---|---|
@@ -75,6 +76,14 @@ Version 10 is the v1 schema. Only older databases are recreated; every later cha
 1. `MyBestApp` starts `SyncRemindersUseCase`, which watches the reminder times in the setup.
 2. When a time changes it calls a scheduler: the contract is in `domain/reminder/`, the WorkManager version in `data/reminder/`.
 3. When the work runs, the worker posts the notification. The check-in, debt and photo reminders first ask a use case in `domain/usecase/reminder/` whether they still apply.
+
+The return reminder is the exception: it happens once, at an exact moment of an outing, so it uses `AlarmManager` and not WorkManager.
+
+- `UpdateReturnReminderUseCase` decides everything from the stored outing: it sets the alarm, shows the reminder when it is due, or withdraws both when no outing is live. Every event runs the same update: its own alarm, a change of the live outing (`SyncReturnReminderUseCase`), and the system events that `OutingNotificationReceiver` hears.
+- The alarm is inexact and allowed in Doze, so it needs no permission. Android may deliver such an alarm late in proportion to its wait, up to an hour. So the update sets it for half of the time left, and again each time it fires, until the wait is short enough.
+- `ReturnReminderStatusesImpl` keeps in a preferences file whether the reminder of an app day is pending or shown. Shown means it is never repeated, also when the clock moves back. Pending tells a reminder missed with the phone off, which is still shown, from an outing planned too late for one. `RestoreDatabaseBackupUseCase` forgets it when a backup replaces the database, because it belongs to an outing that is gone.
+- If the outing cannot be read while its reminder is pending, the update sets a near alarm to try again, so one failed read does not lose the reminder.
+- Android keeps the alarms of an app through its update, and drops them on a reboot and on a force-stop. After a force-stop the reminder is scheduled again when the app is opened.
 
 ## Live notification
 

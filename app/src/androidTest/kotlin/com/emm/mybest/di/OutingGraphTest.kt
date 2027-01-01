@@ -9,6 +9,7 @@ import com.emm.mybest.domain.usecase.outing.LogDrinkFromNotificationUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
 import com.emm.mybest.domain.usecase.outing.SyncLiveNotificationUseCase
+import com.emm.mybest.domain.usecase.outing.SyncReturnReminderUseCase
 import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
 import org.junit.After
 import org.junit.Assert.assertNotNull
@@ -39,6 +40,11 @@ class OutingGraphTest {
         assertNotNull(appGraph.koin.get<SyncLiveNotificationUseCase>())
         assertNotNull(appGraph.koin.get<LogDrinkFromNotificationUseCase>())
         assertNotNull(appGraph.koin.get<DismissLiveNotificationUseCase>())
+    }
+
+    @Test
+    fun the_app_graph_resolves_the_return_reminder() {
+        assertNotNull(appGraph.koin.get<SyncReturnReminderUseCase>())
     }
 
     @Test

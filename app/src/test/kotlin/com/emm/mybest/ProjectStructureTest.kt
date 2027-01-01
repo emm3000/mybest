@@ -53,6 +53,7 @@ class ProjectStructureTest {
 
     private val allowedComments = listOf(
         "// The process dies on restart, so the user is told first",
+        "// Android may deliver an inexact alarm late by three quarters of its wait, so the waits get shorter",
     )
 
     private val stringOrComment = Regex(
