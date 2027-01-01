@@ -1,6 +1,7 @@
 package com.emm.mybest.features.preouting.presentation
 
 import com.emm.mybest.core.money.Money
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingPrompt
 
 sealed interface PreOutingIntent {
     sealed interface LimitsIntent : PreOutingIntent
@@ -12,6 +13,7 @@ sealed interface PreOutingIntent {
     data object OnPutOnWristbandClick : PreOutingIntent
     data object OnStayInClick : PreOutingIntent
     data object OnSeeResultClick : PreOutingIntent
+    data class OnPromptRequested(val prompt: LiveOutingPrompt) : PreOutingIntent
 
     sealed interface LiveOutingIntent : PreOutingIntent
     data object OnDrinkClick : LiveOutingIntent

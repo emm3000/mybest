@@ -28,6 +28,7 @@ import com.emm.mybest.features.photo.presentation.viewer.PhotoViewer
 import com.emm.mybest.features.preouting.presentation.PreOutingScreen
 import com.emm.mybest.features.preouting.presentation.PreOutingViewModel
 import com.emm.mybest.features.preouting.presentation.cut.OutingResultRequest
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingPromptRequest
 import com.emm.mybest.features.settings.presentation.SettingsScreen
 import com.emm.mybest.features.settings.presentation.SettingsViewModel
 import com.emm.mybest.features.weight.presentation.AddWeightScreen
@@ -147,6 +148,7 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         val viewModel: PreOutingViewModel = koinViewModel()
         PreOutingScreen(
             viewModel = viewModel,
+            promptRequest = koinInject(),
             onOpenPurchaseGoal = { navigator.navigate(Screen.PurchaseGoal) },
             modifier = Modifier,
         )
@@ -173,10 +175,12 @@ private fun HandleIntentAction(
 ) {
     val currentOnConsumeAction by rememberUpdatedState(onConsumeAction)
     val homeVisibleDestination: HomeVisibleDestination = koinInject()
+    val promptRequest: LiveOutingPromptRequest = koinInject()
     LaunchedEffect(intentAction) {
         if (intentAction == null) return@LaunchedEffect
         homeVisibleDestination.screenForLaunchAction(intentAction) { navigator.isStartRouteShown }
             ?.let(navigator::navigate)
+        LaunchActionRule.promptFor(intentAction)?.let(promptRequest::make)
         currentOnConsumeAction()
     }
 }

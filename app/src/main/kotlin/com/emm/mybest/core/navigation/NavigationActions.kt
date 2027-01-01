@@ -5,6 +5,12 @@ package com.emm.mybest.core.navigation
  */
 const val ACTION_PRE_OUTING = "com.emm.mybest.ACTION_PRE_OUTING"
 
+const val ACTION_DRINK_PRICE = "com.emm.mybest.ACTION_DRINK_PRICE"
+
+const val ACTION_OTHER_EXPENSE = "com.emm.mybest.ACTION_OTHER_EXPENSE"
+
+const val ACTION_CUT_WRISTBAND = "com.emm.mybest.ACTION_CUT_WRISTBAND"
+
 /**
  * Intent action that opens the debts screen.
  */

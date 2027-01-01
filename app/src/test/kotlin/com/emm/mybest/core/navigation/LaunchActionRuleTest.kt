@@ -1,11 +1,14 @@
 package com.emm.mybest.core.navigation
 
 import com.emm.mybest.domain.usecase.home.HomeDestination
+import com.emm.mybest.features.preouting.presentation.live.AskedAmount
+import com.emm.mybest.features.preouting.presentation.live.LiveOutingPrompt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 private const val MAIN_ACTION = "android.intent.action.MAIN"
+private val LIVE_OUTING_ACTIONS = listOf(ACTION_DRINK_PRICE, ACTION_OTHER_EXPENSE, ACTION_CUT_WRISTBAND)
 
 class LaunchActionRuleTest {
 
@@ -127,6 +130,27 @@ class LaunchActionRuleTest {
             .map { LaunchActionRule.screenFor(it, HomeDestination.CHECK_IN, isHomeVisible = true) }
 
         assertEquals(listOf(Screen.AddWeight, Screen.Photos, Screen.Debts), screens)
+    }
+
+    @Test
+    fun `the actions of the live notification open the live outing, where Home shows it or on top`() {
+        val onHome = LIVE_OUTING_ACTIONS.map { LaunchActionRule.screenFor(it, HomeDestination.LIVE_OUTING, true) }
+        val onTop = LIVE_OUTING_ACTIONS.map { LaunchActionRule.screenFor(it, HomeDestination.DAILY_CHECKS, true) }
+
+        assertEquals(List(3) { Screen.Home }, onHome)
+        assertEquals(List(3) { Screen.PreOuting }, onTop)
+    }
+
+    @Test
+    fun `each action of the live notification asks for its own prompt, and no other action does`() {
+        assertEquals(
+            listOf(AskedAmount.DRINK_PRICE, AskedAmount.OTHER_EXPENSE, LiveOutingPrompt.Cut),
+            LIVE_OUTING_ACTIONS.map(LaunchActionRule::promptFor),
+        )
+        assertEquals(
+            listOf(null, null, null),
+            listOf(ACTION_PRE_OUTING, ACTION_CHECK_IN, MAIN_ACTION).map(LaunchActionRule::promptFor),
+        )
     }
 
     @Test

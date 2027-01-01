@@ -14,6 +14,7 @@ import com.emm.mybest.features.home.presentation.HomeSlots
 import com.emm.mybest.features.preouting.presentation.PreOutingScreen
 import com.emm.mybest.features.summary.presentation.SummaryScreen
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 internal fun EntryProviderScope<NavKey>.homeEntry(navigator: Navigator) {
     entry<Screen.Home> {
@@ -52,6 +53,7 @@ private fun HomeRoutedContent(destination: HomeDestination, onClose: () -> Unit,
     when (destination) {
         HomeDestination.LIVE_OUTING, HomeDestination.PRE_OUTING -> PreOutingScreen(
             viewModel = koinViewModel(),
+            promptRequest = koinInject(),
             onOpenPurchaseGoal = { navigator.navigate(Screen.PurchaseGoal) },
             modifier = Modifier,
         )
