@@ -47,6 +47,18 @@ class AppDayClockTest {
     private fun clockAt(instant: Instant) = AppDayClock(FixedClock(instant), LIMA)
 
     @Test
+    fun `after a change of time zone the app day and its hours are those of the new one`() {
+        var timeZone = LIMA
+        val clock = AppDayClock(FixedClock(lima(SATURDAY, 2))) { timeZone }
+        assertEquals(FRIDAY, clock.today())
+
+        timeZone = TimeZone.of("Europe/Madrid")
+
+        assertEquals(SATURDAY, clock.today())
+        assertEquals(Instant.parse("2026-10-24T19:00:00Z"), clock.instantOf(SATURDAY, LocalTime(21, 0)))
+    }
+
+    @Test
     fun `saturday at 02_00 belongs to friday`() {
         assertEquals(FRIDAY, clockAt(lima(SATURDAY, 2)).today())
     }

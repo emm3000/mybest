@@ -54,7 +54,7 @@ class WeightReminderWorkerTest {
                         IsPhotoReminderDueUseCase(
                             FakeSetupRepository(Setup(isPhotoReminderEnabled = true)),
                             FakePhotoRepository(),
-                            AppDayClock(FixedClock(WEIGH_IN_MORNING), LIMA),
+                            AppDayClock(FixedClock(WEIGH_IN_MORNING)) { LIMA },
                         )
                     }
                 },

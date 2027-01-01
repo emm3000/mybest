@@ -27,8 +27,10 @@ import kotlin.time.Instant
  */
 class AppDayClock(
     private val clock: Clock,
-    private val timeZone: TimeZone,
+    private val currentTimeZone: () -> TimeZone,
 ) {
+
+    private val timeZone: TimeZone get() = currentTimeZone()
 
     private val returns = MutableStateFlow(0)
 

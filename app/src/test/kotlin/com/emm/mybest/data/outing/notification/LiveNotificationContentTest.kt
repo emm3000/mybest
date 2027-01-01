@@ -6,6 +6,7 @@ import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.outing.LiveOuting
 import com.emm.mybest.domain.outing.OutingExpense
 import com.emm.mybest.testing.FixedClock
+import com.emm.mybest.testing.MutableClock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -20,13 +21,14 @@ private val FRIDAY_AT_21_00 = Instant.parse("2026-11-07T02:00:00Z")
 private val SATURDAY_AT_02_00 = Instant.parse("2026-11-07T07:00:00Z")
 private val SATURDAY_AT_05_00 = Instant.parse("2026-11-07T10:00:00Z")
 private val LIMITS = Limits(Money(100_00), drinks = 3, returnTime = LocalTime(2, 0))
+private val LIVE_OUTING = LiveOuting(id = 7, LocalDate(2026, 11, 6), LIMITS, expenses = emptyList())
 private val DRINK = OutingExpense(Money(25_00), isDrink = true, loggedAt = FRIDAY_AT_21_00)
 private val TAXI = OutingExpense(Money(12_50), isDrink = false, loggedAt = FRIDAY_AT_21_00)
 
 class LiveNotificationContentTest {
 
     private fun contentOf(vararg logged: OutingExpense, now: Instant = FRIDAY_AT_21_00) =
-        LiveOuting(id = 7, LocalDate(2026, 11, 6), LIMITS, logged.toList())
+        LIVE_OUTING.copy(expenses = logged.toList())
             .toNotificationContent(AppDayClock(FixedClock(now), TimeZone.of("America/Lima")))
 
     @Test
@@ -78,5 +80,20 @@ class LiveNotificationContentTest {
     fun `it stays until 05_00, and one posted at the last instant still goes away`() {
         assertEquals(8.hours, contentOf().timeUntilRemoval)
         assertEquals(1.milliseconds, contentOf(now = SATURDAY_AT_05_00).timeUntilRemoval)
+    }
+
+    @Test
+    fun `when the clock or the time zone moves back it stays until the new 05_00`() {
+        val clock = MutableClock(FRIDAY_AT_21_00)
+        var timeZone = TimeZone.of("America/Lima")
+        val appDayClock = AppDayClock(clock) { timeZone }
+        val timeUntilRemoval = { LIVE_OUTING.toNotificationContent(appDayClock).timeUntilRemoval }
+        assertEquals(8.hours, timeUntilRemoval())
+
+        clock.instant -= 1.hours
+        assertEquals(9.hours, timeUntilRemoval())
+
+        timeZone = TimeZone.of("America/Denver")
+        assertEquals(11.hours, timeUntilRemoval())
     }
 }

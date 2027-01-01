@@ -200,7 +200,7 @@ val appModule = module {
 
     single<CoroutineDispatchers> { DefaultCoroutineDispatchers() }
 
-    single { AppDayClock(Clock.System, TimeZone.currentSystemDefault()) }
+    single { AppDayClock(Clock.System) { TimeZone.currentSystemDefault() } }
 
     single<WeightRepository> { WeightRepositoryImpl(get(), get()) }
     single<PhotoRepository> { PhotoRepositoryImpl(androidContext(), get(), get()) }

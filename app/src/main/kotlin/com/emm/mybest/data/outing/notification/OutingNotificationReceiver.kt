@@ -39,7 +39,11 @@ class OutingNotificationReceiver : BroadcastReceiver(), KoinComponent {
     private suspend fun run(intent: Intent) {
         when (intent.action) {
             ACTION_LOG_DRINK -> logDrink()
-            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> update()
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            -> update()
             ACTION_DISMISS -> intent.getStringExtra(EXTRA_APP_DAY)?.let { dismiss(LocalDate.parse(it)) }
         }
     }

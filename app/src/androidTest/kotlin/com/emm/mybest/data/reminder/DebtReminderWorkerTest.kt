@@ -53,7 +53,7 @@ class DebtReminderWorkerTest {
                     single {
                         GetInstallmentRemindersUseCase(
                             UnpaidDebtRepository(listOf(CARD, LOAN)),
-                            AppDayClock(StoppedClock(THREE_DAYS_BEFORE_THE_15TH), LIMA),
+                            AppDayClock(StoppedClock(THREE_DAYS_BEFORE_THE_15TH)) { LIMA },
                         )
                     }
                 },
