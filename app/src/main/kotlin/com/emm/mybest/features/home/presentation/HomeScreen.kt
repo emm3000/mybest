@@ -19,11 +19,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,12 +34,16 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.emm.mybest.R
 import com.emm.mybest.domain.usecase.home.HomeDestination
+import com.emm.mybest.features.home.presentation.checks.previewCheckWeeks
+import com.emm.mybest.ui.components.HSnackbarHost
 import com.emm.mybest.ui.components.atelier.Hairline
 import com.emm.mybest.ui.components.atelier.MicroLabel
 import com.emm.mybest.ui.components.atelier.MicroLabelStyle
 import com.emm.mybest.ui.components.atelier.MicroLabelTone
 import com.emm.mybest.ui.theme.AtelierInkSecondary
 import com.emm.mybest.ui.theme.AtelierTheme
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import org.koin.androidx.compose.koinViewModel
 
 private val ROW_PADDING_VERTICAL = 14.dp
@@ -71,7 +76,8 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    HomeScreenEffects(viewModel, callbacks)
+    val snackbarHostState = remember { SnackbarHostState() }
+    HomeScreenEffects(viewModel, snackbarHostState)
     if (state.destination == HomeDestination.DAILY_CHECKS) {
         HomeScreenContent(
             modifier = modifier,
@@ -79,6 +85,7 @@ fun HomeScreen(
             callbacks = callbacks,
             onIntent = viewModel::onIntent,
             bottomBar = slots.bottomBar,
+            snackbarHost = { HSnackbarHost(snackbarHostState) },
         )
     } else {
         HomeRoutedScreen(
@@ -91,16 +98,16 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeScreenEffects(viewModel: HomeViewModel, callbacks: HomeCallbacks) {
+private fun HomeScreenEffects(viewModel: HomeViewModel, snackbarHostState: SnackbarHostState) {
     LifecycleResumeEffect(viewModel) {
         viewModel.onIntent(HomeIntent.Resume)
         onPauseOrDispose {}
     }
-    val currentCallbacks by rememberUpdatedState(callbacks)
-    LaunchedEffect(Unit) {
+    val checkNotSaved = stringResource(R.string.home_check_not_saved)
+    LaunchedEffect(viewModel, snackbarHostState) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                HomeEffect.NavigateToSettings -> currentCallbacks.onSettingsClick()
+                HomeEffect.CheckNotSaved -> snackbarHostState.showSnackbar(checkNotSaved)
             }
         }
     }
@@ -113,11 +120,13 @@ internal fun HomeScreenContent(
     onIntent: (HomeIntent) -> Unit,
     modifier: Modifier = Modifier,
     bottomBar: @Composable () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = bottomBar,
+        snackbarHost = snackbarHost,
     ) { paddingValues ->
         HomeLazyContent(state, callbacks, onIntent, Modifier.padding(paddingValues))
     }
@@ -137,7 +146,6 @@ private fun HomeLazyContent(
         item(contentType = HomeContentType.QuickActions) { HomeQuickActionsRow(state, callbacks) }
         item(contentType = HomeContentType.Hairline) { Hairline() }
         checksItem(state, onIntent)
-        weekItem(state, onIntent)
         installmentItem(state, callbacks)
         shortcutsItem(state, callbacks)
     }
@@ -227,7 +235,9 @@ private fun HomeScreenPreview() {
         HomeScreenContent(
             state = HomeState(
                 isLoading = false,
-                checks = previewDailyChecks(),
+                today = LocalDate.parse("2026-11-05"),
+                dayOfWeek = DayOfWeek.THURSDAY,
+                checkWeeks = previewCheckWeeks(),
                 shortcuts = HomeShortcut.entries,
                 nextInstallment = HomeInstallment("15 NOV", "Tarjeta de crédito", "S/ 420.00"),
             ),

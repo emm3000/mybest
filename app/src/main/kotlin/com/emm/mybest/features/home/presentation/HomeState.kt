@@ -2,6 +2,7 @@ package com.emm.mybest.features.home.presentation
 
 import androidx.compose.runtime.Stable
 import com.emm.mybest.domain.models.PhotoType
+import com.emm.mybest.domain.usecase.dailycheck.CheckWeek
 import com.emm.mybest.domain.usecase.home.HomeDestination
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -19,9 +20,7 @@ data class HomeState(
     val photoCount: Int = 0,
     val lastPhotoType: PhotoType? = null,
     val lastPhotoDaysAgo: Int? = null,
-    val checks: List<DailyCheckItem> = emptyList(),
-    val keptChecks: Int = 0,
-    val totalChecks: Int = 0,
+    val checkWeeks: List<CheckWeek> = emptyList(),
     val destination: HomeDestination = HomeDestination.DAILY_CHECKS,
     val shortcuts: List<HomeShortcut> = emptyList(),
     val nextInstallment: HomeInstallment? = null,

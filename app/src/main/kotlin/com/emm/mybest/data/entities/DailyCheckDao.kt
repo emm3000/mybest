@@ -4,6 +4,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
+import com.emm.mybest.domain.models.DailyCheckType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
@@ -12,6 +14,15 @@ interface DailyCheckDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(check: DailyCheckEntity)
+
+    @Query("DELETE FROM daily_check WHERE app_day = :appDay AND type = :type AND is_done = :isDone")
+    suspend fun delete(appDay: LocalDate, type: DailyCheckType, isDone: Boolean): Int
+
+    @Transaction
+    suspend fun toggle(check: DailyCheckEntity) {
+        val removed = delete(check.appDay, check.type, check.isDone)
+        if (removed == 0) upsert(check)
+    }
 
     @Query(
         """

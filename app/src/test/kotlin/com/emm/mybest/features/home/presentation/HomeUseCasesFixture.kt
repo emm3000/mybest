@@ -4,11 +4,10 @@ import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.domain.models.ProgressPhoto
 import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.domain.models.WeightEntry
+import com.emm.mybest.domain.repository.DailyCheckRepository
 import com.emm.mybest.domain.usecase.checkin.ObserveCheckInTaskUseCase
 import com.emm.mybest.domain.usecase.checkin.ObserveHasPendingCheckInUseCase
-import com.emm.mybest.domain.usecase.dailycheck.ObserveDailyChecksUseCase
-import com.emm.mybest.domain.usecase.dailycheck.ObserveWeekProgressUseCase
-import com.emm.mybest.domain.usecase.dailycheck.RecordDailyCheckUseCase
+import com.emm.mybest.domain.usecase.dailycheck.ObserveCheckWeeksUseCase
 import com.emm.mybest.domain.usecase.dailycheck.ToggleDailyCheckUseCase
 import com.emm.mybest.domain.usecase.home.ResolveHomeDestinationUseCase
 import com.emm.mybest.domain.usecase.preouting.GetEstimatedOutingCostUseCase
@@ -27,7 +26,7 @@ import kotlinx.coroutines.flow.flowOf
 internal data class HomeUseCasesFixture(
     val weights: List<WeightEntry> = emptyList(),
     val photos: List<ProgressPhoto> = emptyList(),
-    val dailyChecks: FakeDailyCheckRepository = FakeDailyCheckRepository(),
+    val dailyChecks: DailyCheckRepository = FakeDailyCheckRepository(),
     val outings: FakeOutingRepository = FakeOutingRepository(),
     val debts: FakeDebtRepository = FakeDebtRepository(),
     val setup: Setup = Setup(),
@@ -37,10 +36,8 @@ internal data class HomeUseCasesFixture(
     fun build(appDayClock: AppDayClock): HomeUseCases = HomeUseCases(
         observeWeightProgress = mockk { every { this@mockk() } returns flowOf(weights) },
         observePhotos = mockk { every { this@mockk() } returns flowOf(photos) },
-        observeDailyChecks = ObserveDailyChecksUseCase(dailyChecks),
-        observeWeekProgress = ObserveWeekProgressUseCase(dailyChecks, setupRepository),
-        toggleDailyCheck = ToggleDailyCheckUseCase(dailyChecks),
-        recordDailyCheck = RecordDailyCheckUseCase(dailyChecks),
+        observeCheckWeeks = ObserveCheckWeeksUseCase(dailyChecks, setupRepository, outings),
+        toggleDailyCheck = ToggleDailyCheckUseCase(dailyChecks, outings),
         resolveDestination = ResolveHomeDestinationUseCase(
             ObserveCheckInTaskUseCase(outings, FakeOutingExpenseRepository(), appDayClock),
             ObserveTonightUseCase(outings, appDayClock),

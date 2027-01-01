@@ -10,7 +10,7 @@ Run this first on a new build. How to read a case: [README](README.md).
 | P0-02 | Tabs | P0 | F | P0-01 | 1) Answer the permission dialog 2) Tap each bottom tab "Diario", "Resumen", "Historia", "Ajustes" | Home "Un día a la vez." then each tab opens without crash | P0-02 |
 | P0-03 | uiautomator navigation | P0 | F | S0 | Dump, find "Ajustes" node, tap its bounds center | Settings opens; dump shows "METAS Y LÍMITES" | — |
 | P0-04 | Clock method | P0 | F | S0 | Set K3 with M1, or M3 if it fails ([clock methods](emulator.md#set-the-clock)); `adb shell date`; force-stop; relaunch | `date` shows Fri 6 Nov 2026 20:00 -05; Home shows the limits screen, "¿Hasta dónde hoy?". | P0-04 |
-| P0-05 | Clock back to a weekday | P0 | F | P0-04 | Apply K13 | Home shows the daily checks ("HOY · 0 DE 4") | — |
+| P0-05 | Clock back to a weekday | P0 | F | P0-04 | Apply K13 | Home shows the check tickets, none punched today | — |
 | P0-06 | Time zone is Lima | P1 | F | — | `adb shell getprop persist.sys.timezone` | `America/Lima` | — |
 | P0-07 | POST_NOTIFICATIONS grant/revoke | P0 | F | S0 | `pm grant`, `dumpsys package` check, `pm revoke`, check, grant again; then `pm clear` and check | Grant state toggles; `pm clear` resets it | — |
 | P0-08 | Deep links | P0 | F | S0 | Run W4 for each of the six actions (force-stop between) | Opens: the limits screen, Deudas, check-in ("Nada pendiente"), Resumen de la semana, Pesaje, Fotos | P0-08 |
@@ -35,14 +35,14 @@ A short pass over cases of the other suites, for after a fix or before a release
 |---|---|---|
 | R-01 | P0-01, P0-02 | install, first launch, tabs |
 | R-02 | A-002, A-007 | Home routing |
-| R-03 | A-010, A-017, A-023, A-024, A-061, A-062, A-066, A-071, A-072, A-075, A-090 | limits screen decisions, drinks, other expenses and the cut |
+| R-03 | A-010, A-017, A-023, A-024, A-061, A-062, A-066, A-071, A-072, A-075, A-090, A-096 | limits screen decisions, drinks, other expenses and the cut |
 | R-04 | A-033, A-034, A-038 | check-in and pending |
 | R-05 | A-043, A-047 | unplanned, return time |
 | R-06 | A-050 | weekly summary |
 | R-07 | B-022, B-027, B-038 | debts and reminder |
 | R-08 | B-044, B-046, B-053 | goal and not spent |
 | R-09 | B-055, B-056 | backup round trip |
-| R-10 | C-002, C-005, C-013 | checks, app day, weigh-in |
+| R-10 | C-002, C-003, C-005, C-013 | checks, app day, weigh-in |
 | R-11 | C-019, C-028 | photo, calendar |
 | R-12 | C-037 | capture |
 | R-13 | Upgrade install | On a device holding an older build with S-A0 + FX-AW data, `installDebug` the new build without clearing: all data kept. If `AppDatabase.SCHEMA_VERSION` changed, `RoomMigrations.ALL_MIGRATIONS` must contain the step (§12) |
