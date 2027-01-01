@@ -6,15 +6,11 @@ import com.emm.mybest.core.datetime.shortEs
 import com.emm.mybest.core.money.formatPen
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.OutingKind
-import com.emm.mybest.domain.outing.OutingResult
 import com.emm.mybest.domain.usecase.checkin.CheckInTask
-import com.emm.mybest.features.checkin.presentation.result.toState
 import kotlinx.datetime.LocalDate
 
 internal fun toCheckInState(task: CheckInTask?, editedForms: Map<Long, CheckInForm>): CheckInState =
     task?.toState(editedForms) ?: CheckInState()
-
-internal fun OutingResult.toCheckInState(): CheckInState = CheckInState(isLoaded = true, result = toState())
 
 private fun CheckInTask.toState(editedForms: Map<Long, CheckInForm>): CheckInState = when (this) {
     is CheckInTask.PendingOuting -> toFormState(shownForm(editedForms))
