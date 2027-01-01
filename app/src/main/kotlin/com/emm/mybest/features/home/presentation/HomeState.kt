@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import com.emm.mybest.domain.models.PhotoType
 import com.emm.mybest.domain.usecase.dailycheck.CheckWeek
 import com.emm.mybest.domain.usecase.home.HomeDestination
+import com.emm.mybest.features.home.presentation.pastoutings.PastOutingsState
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -24,4 +25,5 @@ data class HomeState(
     val destination: HomeDestination = HomeDestination.DAILY_CHECKS,
     val shortcuts: List<HomeShortcut> = emptyList(),
     val nextInstallment: HomeInstallment? = null,
+    val pastOutings: PastOutingsState? = null,
 )

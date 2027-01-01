@@ -164,6 +164,7 @@ import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
 import com.emm.mybest.features.history.presentation.notes.NoteEditor
 import com.emm.mybest.features.home.presentation.HomeUseCases
 import com.emm.mybest.features.home.presentation.HomeViewModel
+import com.emm.mybest.features.home.presentation.pastoutings.PastOutingsUseCases
 import com.emm.mybest.features.more.presentation.MoreViewModel
 import com.emm.mybest.features.photo.presentation.ComparePhotosViewModel
 import com.emm.mybest.features.photo.presentation.PhotosViewModel
@@ -282,7 +283,8 @@ val appModule = module {
     factory { ObserveWeekProgressUseCase(get(), get()) }
     factory { ToggleDailyCheckUseCase(get(), get()) }
     factory { ObserveHasPendingCheckInUseCase(get(), get()) }
-    factory { HomeUseCases(get(), get(), get(), get(), get(), get(), get()) }
+    factory { PastOutingsUseCases(get(), get(), get(), get(), get()) }
+    factory { HomeUseCases(get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { ResolveHomeDestinationUseCase(get(), get(), get()) }
     factory { ObservePastEveningsUseCase(get(), get()) }
 

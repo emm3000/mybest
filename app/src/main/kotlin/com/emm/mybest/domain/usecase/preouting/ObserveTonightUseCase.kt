@@ -42,7 +42,7 @@ class ObserveTonightUseCase(
     }
 
     private fun decisionOf(outing: Outing?, wonNight: WonNight?): NightDecision = when {
-        outing != null && outing.isLive() -> NightDecision.WentOut
+        outing != null && outing.isLive() -> NightDecision.WentOut(outing.id)
         outing != null -> NightDecision.OutingClosed(outing.id)
         wonNight != null -> NightDecision.StayedIn(wonNight)
         else -> NightDecision.Undecided
