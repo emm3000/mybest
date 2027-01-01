@@ -9,6 +9,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.emm.mybest.domain.reminder.ReminderDelays
 import com.emm.mybest.testing.FixedClock
+import com.emm.mybest.testing.failedOperation
+import com.emm.mybest.testing.succeededOperation
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
@@ -31,6 +33,7 @@ private val REMINDER_TIME = LocalTime(10, 0)
 private val LATER_REMINDER_TIME = LocalTime(11, 30)
 private const val HOURS_TO_REMINDER = 1L
 private const val MINUTES_TO_LATER_REMINDER = 150L
+private const val STORED_DELAY_MILLIS = 12_345_000L
 
 private class DailyTestWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = Result.success()
@@ -48,17 +51,17 @@ class DailyReminderWorkTest {
     init {
         every {
             workManager.enqueueUniquePeriodicWork(capture(names), capture(policies), capture(requests))
-        } returns mockk(relaxed = true)
+        } returns succeededOperation()
         every { workManager.getWorkInfosForUniqueWorkFlow(WORK_NAME) } answers {
             flowOf(existingWork.toList())
         }
     }
 
-    private suspend fun schedule(time: LocalTime) =
-        workManager.scheduleDailyReminder<DailyTestWorker>(WORK_NAME, time, reminderDelays)
+    private suspend fun schedule(time: LocalTime, isJobLost: Boolean = false) =
+        workManager.scheduleDailyReminder<DailyTestWorker>(WORK_NAME, time, reminderDelays, isJobLost)
 
     private fun workAt(time: LocalTime, state: WorkInfo.State, zone: TimeZone = LIMA) =
-        WorkInfo(UUID.randomUUID(), state, setOf(reminderTimeTag(time, zone)))
+        WorkInfo(UUID.randomUUID(), state, setOf(reminderTimeTag(time, zone)), initialDelayMillis = STORED_DELAY_MILLIS)
 
     @Test
     fun `schedules one unique daily work with the given worker`() = runTest {
@@ -136,5 +139,34 @@ class DailyReminderWorkTest {
         schedule(REMINDER_TIME)
 
         assertEquals(listOf(WORK_NAME), names)
+    }
+
+    @Test
+    fun `a reminder that lost its job gets it back and keeps its date`() = runTest {
+        existingWork += workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED)
+
+        schedule(REMINDER_TIME, isJobLost = true)
+
+        assertEquals(listOf(ExistingPeriodicWorkPolicy.UPDATE), policies)
+        assertEquals(STORED_DELAY_MILLIS, requests.single().workSpec.initialDelay)
+        assertTrue(reminderTimeTag(REMINDER_TIME, LIMA) in requests.single().tags)
+    }
+
+    @Test
+    fun `a reminder that lost its job and its record is scheduled from now`() = runTest {
+        schedule(REMINDER_TIME, isJobLost = true)
+
+        assertEquals(listOf(ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE), policies)
+        assertEquals(HOURS_TO_REMINDER, TimeUnit.MILLISECONDS.toHours(requests.single().workSpec.initialDelay))
+    }
+
+    @Test
+    fun `an enqueue that fails throws its cause`() = runTest {
+        val diskFull = IllegalStateException("disk is full")
+        every { workManager.enqueueUniquePeriodicWork(any(), any(), any()) } returns failedOperation(diskFull)
+
+        val failure = runCatching { schedule(REMINDER_TIME) }.exceptionOrNull()
+
+        assertEquals("disk is full", failure?.message)
     }
 }

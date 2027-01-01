@@ -51,6 +51,7 @@ import com.emm.mybest.domain.reminder.CheckInReminderScheduler
 import com.emm.mybest.domain.reminder.DebtReminderScheduler
 import com.emm.mybest.domain.reminder.PreOutingReminderScheduler
 import com.emm.mybest.domain.reminder.ReminderDelays
+import com.emm.mybest.domain.reminder.ReminderRecovery
 import com.emm.mybest.domain.reminder.ReminderSchedulers
 import com.emm.mybest.domain.reminder.ReturnAlarm
 import com.emm.mybest.domain.reminder.ReturnReminderNotifier
@@ -192,6 +193,7 @@ import org.koin.dsl.module
 import kotlin.time.Clock
 
 private const val TAG = "AppModule"
+private const val SPACE_TO_RECOVER_BYTES = 1_048_576L
 
 val appModule = module {
     single {
@@ -405,7 +407,10 @@ val appModule = module {
     factory { WeekendReminderSchedulers(get(), get()) }
     single<WeightReminderScheduler> { WeightReminderSchedulerImpl(get(), get()) }
     factory { ReminderSchedulers(get(), get(), get()) }
-    factory { SyncRemindersUseCase(get(), get()) }
+    single { ReminderRecovery { androidContext().noBackupFilesDir.usableSpace >= SPACE_TO_RECOVER_BYTES } }
+    factory {
+        SyncRemindersUseCase(get(), get(), get()) { Log.e(TAG, "A reminder could not be scheduled", it) }
+    }
     factory { IsPhotoReminderDueUseCase(get(), get(), get()) }
     factory { IsCheckInReminderDueUseCase(get(), get()) }
     single<DebtReminderScheduler> { DebtReminderSchedulerImpl(get(), get()) }

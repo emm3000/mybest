@@ -1,8 +1,8 @@
 package com.emm.mybest.data.reminder
 
-import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.domain.reminder.PreOutingReminderScheduler
 import com.emm.mybest.domain.reminder.ReminderDelays
 import kotlinx.datetime.DayOfWeek
@@ -23,21 +23,23 @@ class PreOutingReminderSchedulerImpl(
     private val reminderDelays: ReminderDelays,
 ) : PreOutingReminderScheduler {
 
-    override suspend fun schedule(time: LocalTime) {
-        WORK_NAME_BY_DAY.forEach { (day, workName) -> enqueue(day, workName, time) }
+    override suspend fun schedule(time: LocalTime, isJobLost: Boolean) {
+        WORK_NAME_BY_DAY
+            .map { (day, workName) -> attempt { scheduleOn(day, workName, time, isJobLost) } }
+            .forEach { it.getOrThrow() }
     }
 
     override suspend fun cancel() {
-        WORK_NAME_BY_DAY.values.forEach { workName -> workManager.cancelUniqueWork(workName) }
+        WORK_NAME_BY_DAY.values
+            .map { workName -> attempt { workManager.cancelReminder(workName) } }
+            .forEach { it.getOrThrow() }
     }
 
-    private suspend fun enqueue(day: DayOfWeek, workName: String, time: LocalTime) {
-        if (workManager.isReminderScheduledAt(workName, time, reminderDelays.timeZone)) return
-        val initialDelay = reminderDelays.untilNext(setOf(day), time)
+    private suspend fun scheduleOn(day: DayOfWeek, workName: String, time: LocalTime, isJobLost: Boolean) {
+        val timeTag = reminderTimeTag(time, reminderDelays.timeZone)
+        val untilNext = reminderDelays.untilNext(setOf(day), time)
         val request = PeriodicWorkRequestBuilder<PreOutingReminderWorker>(PERIOD_DAYS, TimeUnit.DAYS)
-            .setInitialDelay(initialDelay.inWholeMilliseconds, TimeUnit.MILLISECONDS)
-            .addTag(reminderTimeTag(time, reminderDelays.timeZone))
-            .build()
-        workManager.enqueueUniquePeriodicWork(workName, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
+            .setInitialDelay(untilNext.inWholeMilliseconds, TimeUnit.MILLISECONDS)
+        workManager.keepReminderScheduled(workName, timeTag, request, isJobLost)
     }
 }

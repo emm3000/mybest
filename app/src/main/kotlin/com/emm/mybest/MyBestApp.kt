@@ -16,6 +16,7 @@ import com.emm.mybest.core.notification.RETURN_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.WEIGHT_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.storage.workConfigurationReportingFailures
 import com.emm.mybest.di.appModule
+import com.emm.mybest.domain.reminder.ReminderRecovery
 import com.emm.mybest.domain.usecase.outing.SyncLiveNotificationUseCase
 import com.emm.mybest.domain.usecase.outing.SyncReturnReminderUseCase
 import com.emm.mybest.domain.usecase.reminder.SyncRemindersUseCase
@@ -80,6 +81,7 @@ class MyBestApp : Application(), Configuration.Provider {
     override val workManagerConfiguration: Configuration
         get() = workConfigurationReportingFailures { message, cause ->
             Log.e(TAG, message, cause)
+            get<ReminderRecovery>().request()
         }
 
     override fun onCreate() {
