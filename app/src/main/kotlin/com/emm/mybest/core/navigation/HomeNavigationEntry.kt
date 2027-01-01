@@ -33,12 +33,12 @@ internal fun EntryProviderScope<NavKey>.homeEntry(navigator: Navigator) {
 private fun rememberHomeCallbacks(navigator: Navigator): HomeCallbacks =
     remember(navigator) {
         HomeCallbacks(
-            onWeightClick = { navigator.navigate(Screen.AddWeight) },
-            onPhotoClick = { navigator.navigate(Screen.Photos) },
-            onSettingsClick = { navigator.navigate(Screen.Settings) },
-            onHistoryClick = { navigator.navigate(Screen.History) },
-            onShortcutClick = { shortcut -> navigator.navigate(shortcut.screen()) },
-            onInstallmentClick = { navigator.navigate(Screen.Debts) },
+            onWeightClick = { navigator.navigateFrom(Screen.Home, Screen.AddWeight) },
+            onPhotoClick = { navigator.navigateFrom(Screen.Home, Screen.Photos) },
+            onSettingsClick = { navigator.navigateFrom(Screen.Home, Screen.Settings) },
+            onHistoryClick = { navigator.navigateFrom(Screen.Home, Screen.History) },
+            onShortcutClick = { shortcut -> navigator.navigateFrom(Screen.Home, shortcut.screen()) },
+            onInstallmentClick = { navigator.navigateFrom(Screen.Home, Screen.Debts) },
         )
     }
 
@@ -54,7 +54,7 @@ private fun HomeRoutedContent(destination: HomeDestination, onClose: () -> Unit,
         HomeDestination.LIVE_OUTING, HomeDestination.PRE_OUTING -> PreOutingScreen(
             viewModel = koinViewModel(),
             promptRequest = koinInject(),
-            onOpenPurchaseGoal = { navigator.navigate(Screen.PurchaseGoal) },
+            onOpenPurchaseGoal = { navigator.navigateFrom(Screen.Home, Screen.PurchaseGoal) },
             modifier = Modifier,
         )
         HomeDestination.CHECK_IN -> CheckInScreen(
@@ -68,7 +68,7 @@ private fun HomeRoutedContent(destination: HomeDestination, onClose: () -> Unit,
         )
         HomeDestination.WEEKLY_SUMMARY -> SummaryScreen(
             koinViewModel(),
-            summaryCallbacks(navigator),
+            summaryCallbacks(navigator, shown = Screen.Home),
             onClose,
             modifier = Modifier,
         )

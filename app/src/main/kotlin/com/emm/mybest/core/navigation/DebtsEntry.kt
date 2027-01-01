@@ -10,6 +10,6 @@ import org.koin.androidx.compose.koinViewModel
 internal fun EntryProviderScope<NavKey>.debtsEntry(navigator: Navigator) {
     entry<Screen.Debts> {
         val viewModel: DebtsViewModel = koinViewModel()
-        DebtsScreen(viewModel = viewModel, onBack = { navigator.goBack() }, modifier = Modifier)
+        DebtsScreen(viewModel = viewModel, onBack = { navigator.close(Screen.Debts) }, modifier = Modifier)
     }
 }

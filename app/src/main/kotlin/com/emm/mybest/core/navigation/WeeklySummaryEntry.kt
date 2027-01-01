@@ -12,7 +12,7 @@ internal fun EntryProviderScope<NavKey>.weeklySummaryEntry(navigator: Navigator)
         val viewModel: SummaryViewModel = koinViewModel()
         SummaryScreen(
             viewModel = viewModel,
-            callbacks = summaryCallbacks(navigator),
+            callbacks = summaryCallbacks(navigator, shown = Screen.WeeklySummary),
             bottomBar = rememberBottomBar(Screen.WeeklySummary, navigator),
             modifier = Modifier,
         )

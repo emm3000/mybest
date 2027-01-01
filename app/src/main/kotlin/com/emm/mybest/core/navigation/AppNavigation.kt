@@ -92,7 +92,7 @@ internal fun rememberBottomBar(current: Screen, navigator: Navigator): @Composab
         {
             HBottomNavigationBar(
                 currentRoute = current,
-                onNavItemClick = { screen -> navigator.navigate(screen) },
+                onNavItemClick = { screen -> navigator.navigateFrom(current, screen) },
             )
         }
     }
@@ -101,8 +101,12 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
     homeEntry(navigator)
     entry<Screen.AddWeight> {
         val viewModel: AddWeightViewModel = koinViewModel()
-        val openSettings = { navigator.navigate(Screen.Settings) }
-        AddWeightScreen(viewModel, onBackClick = { navigator.goBack() }, onOpenSettings = openSettings, Modifier)
+        AddWeightScreen(
+            viewModel = viewModel,
+            onBackClick = { navigator.close(Screen.AddWeight) },
+            onOpenSettings = { navigator.navigateFrom(Screen.AddWeight, Screen.Settings) },
+            modifier = Modifier,
+        )
     }
     entry<Screen.Photos> {
         val viewModel: PhotosViewModel = koinViewModel()
@@ -110,9 +114,11 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
             viewModel = viewModel,
             photoCaptureFiles = koinInject(),
             callbacks = PhotosCallbacks(
-                onBack = { navigator.goBack() },
-                onOpenViewer = { photoId -> navigator.navigate(Screen.PhotoViewer(photoId)) },
-                onCompare = { beforeId, afterId -> navigator.navigate(Screen.ComparePhotos(beforeId, afterId)) },
+                onBack = { navigator.close(Screen.Photos) },
+                onOpenViewer = { photoId -> navigator.navigateFrom(Screen.Photos, Screen.PhotoViewer(photoId)) },
+                onCompare = { beforeId, afterId ->
+                    navigator.navigateFrom(Screen.Photos, Screen.ComparePhotos(beforeId, afterId))
+                },
             ),
             modifier = Modifier,
         )
@@ -121,25 +127,25 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         val viewModel: HistoryViewModel = koinViewModel()
         HistoryScreen(
             viewModel = viewModel,
-            onSeePhotosClick = { navigator.navigate(Screen.Photos) },
+            onSeePhotosClick = { navigator.navigateFrom(Screen.History, Screen.Photos) },
             bottomBar = rememberBottomBar(Screen.History, navigator),
             modifier = Modifier,
         )
     }
     entry<Screen.ComparePhotos> { key ->
         val viewModel: ComparePhotosViewModel = koinViewModel { parametersOf(key.beforeId, key.afterId) }
-        ComparePhotosScreen(viewModel = viewModel, onBackClick = { navigator.goBack() }, modifier = Modifier)
+        ComparePhotosScreen(viewModel = viewModel, onBackClick = { navigator.close(key) }, modifier = Modifier)
     }
     entry<Screen.PhotoViewer> { key ->
-        PhotoViewer(initialPhotoId = key.initialPhotoId, onBack = { navigator.goBack() }, modifier = Modifier)
+        PhotoViewer(initialPhotoId = key.initialPhotoId, onBack = { navigator.close(key) }, modifier = Modifier)
     }
     entry<Screen.Settings> {
         val viewModel: SettingsViewModel = koinViewModel()
         SettingsScreen(
             viewModel = viewModel,
-            onDebtsClick = { navigator.navigate(Screen.Debts) },
-            onPurchaseGoalClick = { navigator.navigate(Screen.PurchaseGoal) },
-            onCaptureClick = { navigator.navigate(Screen.NotificationCapture) },
+            onDebtsClick = { navigator.navigateFrom(Screen.Settings, Screen.Debts) },
+            onPurchaseGoalClick = { navigator.navigateFrom(Screen.Settings, Screen.PurchaseGoal) },
+            onCaptureClick = { navigator.navigateFrom(Screen.Settings, Screen.NotificationCapture) },
             bottomBar = rememberBottomBar(Screen.Settings, navigator),
             modifier = Modifier,
         )
@@ -149,7 +155,7 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         PreOutingScreen(
             viewModel = viewModel,
             promptRequest = koinInject(),
-            onOpenPurchaseGoal = { navigator.navigate(Screen.PurchaseGoal) },
+            onOpenPurchaseGoal = { navigator.navigateFrom(Screen.PreOuting, Screen.PurchaseGoal) },
             modifier = Modifier,
         )
     }
