@@ -337,7 +337,7 @@ val appModule = module {
     factory { RecordUnplannedOutingUseCase(get()) }
     factory { RecordNoOutingUseCase(get()) }
     factory { ObserveOutingResultUseCase(get(), get(), get(), get()) }
-    factory { CheckInUseCases(get(), get(), get(), get(), get()) }
+    factory { CheckInUseCases(get(), get(), get(), get()) }
     viewModel { CheckInViewModel(get()) }
     viewModel { (outingId: Long) -> OutingResultViewModel(outingId, get()) }
 

@@ -12,7 +12,12 @@ import org.koin.core.parameter.parametersOf
 internal fun EntryProviderScope<NavKey>.checkInEntry(navigator: Navigator) {
     entry<Screen.CheckIn> {
         val viewModel: CheckInViewModel = koinViewModel()
-        CheckInScreen(viewModel = viewModel, onClose = { navigator.goBack() }, modifier = Modifier)
+        CheckInScreen(
+            viewModel = viewModel,
+            onClose = { navigator.ifShown(Screen.CheckIn) { goBack() } },
+            onOpenResult = { outingId -> navigator.replace(Screen.CheckIn, Screen.OutingResult(outingId)) },
+            modifier = Modifier,
+        )
     }
 }
 

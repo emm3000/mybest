@@ -23,6 +23,17 @@ class Navigator(val state: NavigationState) {
         state.backStacks[state.startRoute]?.add(route)
     }
 
+    fun replace(shown: NavKey, route: NavKey) = ifShown(shown) {
+        val stack = state.backStacks.getValue(state.topLevelRoute)
+        state.lastTransitionKind = NavTransitionKind.Instant
+        stack[stack.lastIndex] = route
+    }
+
+    fun ifShown(route: NavKey, act: Navigator.() -> Unit) {
+        if (state.backStacks[state.topLevelRoute]?.lastOrNull() != route) return
+        act()
+    }
+
     private fun returnToRoot(topLevelRoute: NavKey) {
         val stack = state.backStacks[topLevelRoute] ?: return
         while (stack.size > 1) stack.removeLastOrNull()

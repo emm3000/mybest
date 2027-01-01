@@ -56,7 +56,15 @@ private fun HomeRoutedContent(destination: HomeDestination, onClose: () -> Unit,
             onOpenOutingResult = { outingId -> navigator.openFromHome(Screen.OutingResult(outingId)) },
             modifier = Modifier,
         )
-        HomeDestination.CHECK_IN -> CheckInScreen(koinViewModel(), onClose, Modifier)
+        HomeDestination.CHECK_IN -> CheckInScreen(
+            viewModel = koinViewModel(),
+            onClose = onClose,
+            onOpenResult = { outingId ->
+                onClose()
+                navigator.openFromHome(Screen.OutingResult(outingId))
+            },
+            modifier = Modifier,
+        )
         HomeDestination.WEEKLY_SUMMARY -> SummaryScreen(
             koinViewModel(),
             summaryCallbacks(navigator),

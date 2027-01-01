@@ -124,8 +124,9 @@ class CheckInViewModelLoggedOutingTest {
     @Test
     fun `an edit right after save does not reach the form of the next outing`() = runTest {
         val viewModel = checkInViewModel(FakeOutingRepository(listOf(OLDER_PLANNED, PLANNED)), expenses)
-        val screen = observe(viewModel)
-        act(
+        stateOf(viewModel)
+
+        val next = act(
             viewModel,
             CheckInIntent.OnSpentChange("80"),
             CheckInIntent.OnDrinksChange("0"),
@@ -133,12 +134,8 @@ class CheckInViewModelLoggedOutingTest {
             CheckInIntent.OnSaveClick,
             CheckInIntent.OnSpentChange("800"),
         )
-        act(viewModel, CheckInIntent.OnDoneClick)
-        leave(screen)
 
-        val seen = observeFromStart(viewModel)
-
-        assertEquals("62.50", seen.last().form.spentInput)
+        assertEquals("62.50", next.form.spentInput)
     }
 
     @Test

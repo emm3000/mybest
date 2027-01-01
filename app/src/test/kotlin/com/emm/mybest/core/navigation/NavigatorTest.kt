@@ -51,4 +51,39 @@ class NavigatorTest {
 
         assertEquals(listOf(Screen.Home), stackOf(Screen.Home))
     }
+
+    @Test
+    fun `the result of a check-in takes the place of its form, so Back goes where the form was opened`() {
+        navigator.navigate(Screen.History)
+        navigator.navigate(Screen.CheckIn)
+
+        navigator.replace(Screen.CheckIn, RESULT)
+        assertEquals(listOf(Screen.History, RESULT), stackOf(Screen.History))
+
+        navigator.goBack()
+
+        assertEquals(Screen.History, state.topLevelRoute)
+        assertEquals(listOf(Screen.History), stackOf(Screen.History))
+    }
+
+    @Test
+    fun `a check-in saved after its form was closed leaves Diario in place and opens nothing`() {
+        navigator.navigate(Screen.CheckIn)
+        navigator.goBack()
+
+        navigator.replace(Screen.CheckIn, RESULT)
+
+        assertEquals(listOf(Screen.Home), stackOf(Screen.Home))
+    }
+
+    @Test
+    fun `closing the form of a check-in twice over Historia stays in Historia`() {
+        navigator.navigate(Screen.History)
+        navigator.navigate(Screen.CheckIn)
+
+        repeat(2) { navigator.ifShown(Screen.CheckIn) { goBack() } }
+
+        assertEquals(Screen.History, state.topLevelRoute)
+        assertEquals(listOf(Screen.History), stackOf(Screen.History))
+    }
 }

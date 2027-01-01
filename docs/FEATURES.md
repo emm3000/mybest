@@ -64,8 +64,8 @@ The daily checks view has the four checks, the week against the targets, shortcu
 - Saving opens the result, in the color of the outing. Its headline is the money left ("Te sobraron"), what was spent when it was exactly the limit ("Cerraste justo en") or the excess ("Te pasaste"). Over the money it adds the days it took to return, or a line that invites to return while there is none.
 - The result marks money, drinks and return time as kept, broken or not recorded. An unplanned outing has no limits, so it shows only its spend ("Gastaste").
 - The result names the most expensive hour when expenses were logged in two or more hours and one of them has the highest sum alone.
-- After a cut, the same result is a screen over Diario, and Back also closes it.
-- "Listo" closes the result. "Ahora no" leaves the outing pending.
+- The result is a screen of its own, after the check-in and after a cut. "Listo" and Back close it: after a cut they go to Diario, after a check-in to where its form was opened.
+- "Ahora no" leaves the outing pending.
 
 ## Resumen (`summary`)
 
