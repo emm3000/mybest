@@ -90,9 +90,15 @@ Each reminder is unique periodic work named `pre_outing_reminder_friday`, `pre_o
 | W1 | Set the clock a few minutes early and relaunch. In Ajustes pick a different time 2–3 min ahead. Keep the screen on and wait up to 15 min | Unconfirmed. Slow |
 | W2 | Schedule the reminder and move the clock past it without a force-stop. Find the job with `adb -s $S shell dumpsys jobscheduler $PKG` (`androidx.work.systemjobscheduler:u0a<uid>/<jobId>`), then `adb -s $S shell cmd jobscheduler run -f -n androidx.work.systemjobscheduler $PKG <jobId>`. Without `-n` it answers "Could not find job" | Proven. Use this one |
 | W3 | List queued work: `adb -s $S shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p $PKG`, then `adb -s $S logcat -d -s WM-DiagnosticsWrkr`. Tags read `reminder-time:<HH:MM>@<zone>` | Proven |
-| W4 | Open the screen a notification opens: `adb -s $S shell am start -n $PKG/.MainActivity -a com.emm.mybest.<ACTION>` with `ACTION_PRE_OUTING`, `ACTION_CHECK_IN`, `ACTION_DEBTS`, `ACTION_ADD_WEIGHT`, `ACTION_ADD_PHOTO` or `ACTION_WEEKLY_SUMMARY`. During a live outing, also `ACTION_DRINK_PRICE`, `ACTION_OTHER_EXPENSE` and `ACTION_CUT_WRISTBAND` | Proven. Tests the routing, not the worker |
+| W4 | Open the screen a notification opens: `adb -s $S shell am start -f 0x20000000 -n $PKG/.MainActivity -a com.emm.mybest.<ACTION>` with `ACTION_PRE_OUTING`, `ACTION_CHECK_IN`, `ACTION_DEBTS`, `ACTION_ADD_WEIGHT`, `ACTION_ADD_PHOTO` or `ACTION_WEEKLY_SUMMARY`. During a live outing, also `ACTION_DRINK_PRICE`, `ACTION_OTHER_EXPENSE` and `ACTION_CUT_WRISTBAND` | Proven. Tests the routing, not the worker. The flag is `FLAG_ACTIVITY_SINGLE_TOP`, which the notifications use: without it a second activity opens over the first |
 
 See what was posted with `adb -s $S shell dumpsys notification --noredact` (look for `pkg=com.emm.mybest`). Open the shade with `adb -s $S shell cmd statusbar expand-notifications`. Channels: `weight_reminder`, `pre_outing_reminder`, `check_in_reminder`, `photo_reminder`, `debt_reminder`, `live_outing`.
+
+`uiautomator dump` fails while the countdown of the live notification is on screen: take its coordinates from a screenshot.
+
+A reboot puts the emulator back on the host's clock. To test one during a live outing, plan it on the real app day.
+
+The system removes the live notification after an elapsed time, counted from its last update, so moving the clock past 05:00 does not remove it. Set the clock first, let the app post it, and wait.
 
 Revoke the permission with `adb -s $S shell pm revoke $PKG android.permission.POST_NOTIFICATIONS`.
 
@@ -118,7 +124,8 @@ The capture list only shows apps with a launcher icon, so a test notification mu
 | Need | Command |
 |---|---|
 | Rotation | `adb -s $S shell settings put system accelerometer_rotation 0`, then `settings put system user_rotation 1` (landscape) or `0` (portrait) |
-| Process death | `adb -s $S shell input keyevent KEYCODE_HOME`, `adb -s $S shell am kill $PKG`, then reopen from Recents (`input keyevent KEYCODE_APP_SWITCH`, tap the card) |
+| Process death | `adb -s $S shell input keyevent KEYCODE_HOME`, `adb -s $S shell am kill $PKG`, then reopen from Recents (`input keyevent KEYCODE_APP_SWITCH`, tap the card). `am kill` does nothing for a few seconds after HOME: repeat it until `pidof $PKG` prints nothing |
+| Lock with a PIN | `adb -s $S shell locksettings set-pin 1234`, then `input keyevent KEYCODE_SLEEP` and `KEYCODE_WAKEUP`; remove it with `locksettings clear --old 1234` (proven). To unlock, open the PIN screen and type it with `input text 1234` and `input keyevent ENTER`; that screen is black in a screenshot |
 | Font scale | `adb -s $S shell settings put system font_scale 1.3` (or `2.0`); reset to `1.0` |
 | System dark or light | `adb -s $S shell cmd uimode night yes` or `no` |
 | 3-button navigation | `adb -s $S shell cmd overlay enable com.android.internal.systemui.navbar.threebutton` (gestures: `...navbar.gestural`) |
