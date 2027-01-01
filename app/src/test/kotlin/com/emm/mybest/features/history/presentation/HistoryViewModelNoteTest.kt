@@ -21,6 +21,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -43,6 +44,7 @@ private val LIMA = TimeZone.of("America/Lima")
 private val MAY_FIFTEENTH = LocalDate(2026, 5, 15)
 private val CLOCK = AppDayClock(FixedClock(LocalDateTime(2026, 5, 15, 12, 0).toInstant(LIMA)), LIMA)
 private val STORED_NOTE = Note(5, MAY_FIFTEENTH, Instant.fromEpochSeconds(0), "Volví a las 2")
+private const val SLOW_SAVE_MS = 1_000L
 private val TOO_LONG_TEXT = "a".repeat(501)
 private val EMPTY_EDITOR = NoteEditorState(noteId = null, text = "", error = null, isConfirmingDelete = false)
 
@@ -116,6 +118,26 @@ class HistoryViewModelNoteTest {
             viewModel,
             HistoryIntent.OnWriteNoteClick,
             HistoryIntent.OnNoteTextChange("Volví a las 2"),
+            HistoryIntent.OnNoteSave,
+        )
+
+        coVerify(exactly = 1) { addNote("Volví a las 2") }
+        assertNull(state.noteEditor)
+    }
+
+    @Test
+    fun `a second save while the first one runs adds the note once`() = runTest {
+        val viewModel = buildViewModel()
+        coEvery { addNote(any()) } coAnswers {
+            delay(SLOW_SAVE_MS)
+            null
+        }
+
+        val state = send(
+            viewModel,
+            HistoryIntent.OnWriteNoteClick,
+            HistoryIntent.OnNoteTextChange("Volví a las 2"),
+            HistoryIntent.OnNoteSave,
             HistoryIntent.OnNoteSave,
         )
 
