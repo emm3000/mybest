@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,6 +21,7 @@ import com.emm.mybest.R
 import com.emm.mybest.domain.models.LimitKind
 import com.emm.mybest.features.checkin.presentation.result.leftover.LeftoverBlock
 import com.emm.mybest.features.checkin.presentation.result.leftover.LeftoverState
+import com.emm.mybest.ui.components.HSnackbarHost
 import com.emm.mybest.ui.components.wristband.QuietButton
 import com.emm.mybest.ui.components.wristband.perforatedTop
 import com.emm.mybest.ui.components.wristband.wristbandMaterial
@@ -39,6 +43,7 @@ internal fun OutingResultContent(
     onIntent: (OutingResultIntent) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     DarkStatusBarIcons()
     Column(
@@ -48,16 +53,19 @@ internal fun OutingResultContent(
             .systemBarsPadding()
             .padding(start = GUTTER, top = TOP_PADDING, end = GUTTER, bottom = BOTTOM_PADDING),
     ) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            BasicText(result.dayLabel, style = WristbandType.label.copy(color = WristbandInk))
-            HeadlineBlock(result.headline, Modifier.padding(top = HEADLINE_TOP_PADDING))
-            if (result.leftover != null) {
-                Rise(order = 2, modifier = Modifier.padding(top = LEFTOVER_TOP_PADDING)) {
-                    LeftoverBlock(result.leftover, onIntent)
+        Box(Modifier.weight(1f)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                BasicText(result.dayLabel, style = WristbandType.label.copy(color = WristbandInk))
+                HeadlineBlock(result.headline, Modifier.padding(top = HEADLINE_TOP_PADDING))
+                if (result.leftover != null) {
+                    Rise(order = 2, modifier = Modifier.padding(top = LEFTOVER_TOP_PADDING)) {
+                        LeftoverBlock(result.leftover, onIntent)
+                    }
                 }
+                if (result.marks.isNotEmpty()) Marks(result.marks)
+                if (result.costliestHour != null) CostliestHourLine(result.costliestHour)
             }
-            if (result.marks.isNotEmpty()) Marks(result.marks)
-            if (result.costliestHour != null) CostliestHourLine(result.costliestHour)
+            HSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
         }
         QuietButton(stringResource(R.string.check_in_result_done), WristbandInk, onDone)
     }
