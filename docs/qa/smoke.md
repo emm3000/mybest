@@ -7,17 +7,17 @@ Run this first on a new build. How to read a case: [README](README.md).
 | ID | Title | P | Type | Pre | Steps | Expected | Ev |
 |---|---|---|---|---|---|---|---|
 | P0-01 | Install and first launch | P0 | F | emulator booted, TZ Lima | 1) `installDebug` 2) `pm clear` 3) launch | Notification permission dialog over Diario | P0-01 |
-| P0-02 | Tabs | P0 | F | P0-01 | 1) Answer the permission dialog 2) Tap each bottom tab "Diario", "Resumen", "Historia", "Ajustes" | Home "Un día a la vez." then each tab opens without crash | P0-02 |
-| P0-03 | uiautomator navigation | P0 | F | S0 | Dump, find "Ajustes" node, tap its bounds center | Settings opens; dump shows "METAS Y LÍMITES" | — |
+| P0-02 | Tabs | P0 | F | P0-01 | 1) Answer the permission dialog 2) Tap the bottom tab "Más", then "Diario" | Home "Un día a la vez."; Más lists eight rows, from "Resumen" to "Ajustes"; Diario again | P0-02 |
+| P0-03 | uiautomator navigation | P0 | F | S0 | Dump, find the "Más" node, tap its bounds center; the same with "Ajustes" | Ajustes opens without the bottom bar; dump shows "METAS Y LÍMITES" | — |
 | P0-04 | Clock method | P0 | F | S0 | Set K3 with M1, or M3 if it fails ([clock methods](emulator.md#set-the-clock)); `adb shell date`; force-stop; relaunch | `date` shows Fri 6 Nov 2026 20:00 -05; Home shows the limits screen, "¿Hasta dónde hoy?". | P0-04 |
 | P0-05 | Clock back to a weekday | P0 | F | P0-04 | Apply K13 | Home shows the check tickets, none punched today | — |
 | P0-06 | Time zone is Lima | P1 | F | — | `adb shell getprop persist.sys.timezone` | `America/Lima` | — |
 | P0-07 | POST_NOTIFICATIONS grant/revoke | P0 | F | S0 | `pm grant`, `dumpsys package` check, `pm revoke`, check, grant again; then `pm clear` and check | Grant state toggles; `pm clear` resets it | — |
-| P0-08 | Deep links | P0 | F | S0 | Run W4 for each of the six actions (force-stop between) | Opens: the limits screen, Deudas, check-in ("Nada pendiente"), Resumen de la semana, Pesaje, Fotos | P0-08 |
+| P0-08 | Deep links | P0 | F | S0 | Run W4 for each of the six actions that need no live outing (force-stop between), then Back | Opens: the limits screen, Deudas, check-in ("Nada pendiente"), Resumen de la semana, Pesaje, Fotos. Back goes to Diario from each | P0-08 |
 | P0-09 | WorkManager listing | P1 | F | S0, Clock K13; check-in reminder set to 10:05 | Run W3 | Logcat lists `check_in_reminder` with tag `reminder-time:10:05@America/Lima` | — |
 | P0-10 | Reminder fires (W2) | P0 | F | Seed S-A1 (planned outing on Fri 6 Nov, pending), Clock K6 − 10 min (08:50); check-in reminder 09:00 | Advance clock to 09:01, `cmd jobscheduler run -f` the job | Notification "¿Cómo te fue anoche?" / "Completa tu check-in." If W2 fails, use W1 | P0-10 |
 | P0-11 | Notification tap routes | P0 | F | P0-10 | Expand shade, tap the notification | App opens on the check-in form for "VIE · 6 NOV" | — |
-| P0-12 | Listener grant | P0 | F | S0 | `allow_listener` ([listener](emulator.md#notification-capture)); open Ajustes > "CAPTURA DE NOTIFICACIONES" | The "ACCESO A NOTIFICACIONES" block is gone; "APPS A CAPTURAR" lists apps. `pm clear` drops the grant | P0-12 |
+| P0-12 | Listener grant | P0 | F | S0 | `allow_listener` ([listener](emulator.md#notification-capture)); open Más > "Captura de notificaciones" | The "ACCESO A NOTIFICACIONES" block is gone; "APPS A CAPTURAR" lists apps. `pm clear` drops the grant | P0-12 |
 | P0-13 | SMS capture | P0 | F | P0-12; Messages opened once | Select Messages; `emu sms send` (N1) | Entry under "NOTIFICACIONES GUARDADAS" with the SMS text. If N1 fails, use N3 or N4 | P0-13 |
 | P0-14 | Shell post | P2 | F | P0-13 | N2 | Notification visible in shade; not stored in MyBest | — |
 | P0-15 | run-as DB read | P1 | F | P0-13 | [Read the database](emulator.md#read-or-replace-the-database) | Query returns the captured row | — |
