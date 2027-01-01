@@ -26,6 +26,6 @@ class ObserveLiveOutingUseCase(
     private fun observeWithExpenses(outing: Outing?): Flow<LiveOuting?> {
         val limits = outing?.limits ?: return flowOf(null)
         return expenseRepository.observeInLoggedOrder(outing.id)
-            .map { expenses -> LiveOuting(outing.id, limits, expenses) }
+            .map { expenses -> LiveOuting(outing.id, outing.appDay, limits, expenses) }
     }
 }

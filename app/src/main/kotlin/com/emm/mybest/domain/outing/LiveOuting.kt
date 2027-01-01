@@ -2,9 +2,11 @@ package com.emm.mybest.domain.outing
 
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.Limits
+import kotlinx.datetime.LocalDate
 
 data class LiveOuting(
     val id: Long,
+    val appDay: LocalDate,
     val limits: Limits,
     val expenses: List<OutingExpense>,
 ) {
