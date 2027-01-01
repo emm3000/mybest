@@ -58,6 +58,11 @@ private class CountingOutingRepository(private val delegate: OutingRepository) :
         saveCheckInCalls++
         delegate.saveCheckIn(outingId, checkIn)
     }
+
+    override suspend fun saveCheckInRecordingDrinking(outingId: Long, checkIn: CheckIn) {
+        saveCheckInCalls++
+        delegate.saveCheckInRecordingDrinking(outingId, checkIn)
+    }
 }
 
 class CheckInViewModelTest {

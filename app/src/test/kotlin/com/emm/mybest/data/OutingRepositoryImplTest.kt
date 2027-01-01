@@ -99,6 +99,22 @@ class OutingRepositoryImplTest {
     }
 
     @Test
+    fun `saveCheckInRecordingDrinking writes both through one transactional dao call`() = runTest {
+        val stored = OutingEntity(id = 4, appDay = FRIDAY, kind = OutingKind.UNPLANNED)
+        val updated = slot<OutingEntity>()
+        coEvery { outingDao.findById(4) } returns stored
+        coEvery { outingDao.updateRecordingDrinking(capture(updated)) } returns Unit
+
+        repository.saveCheckInRecordingDrinking(
+            4,
+            CheckIn(totalSpent = Money(8_000), drinks = 1, returnTime = null, mood = null),
+        )
+
+        assertEquals(stored.copy(spentCents = 8_000, drinks = 1), updated.captured)
+        coVerify(exactly = 0) { outingDao.update(any()) }
+    }
+
+    @Test
     fun `observeNoOutingAnswers emits the answered app days as a set`() = runTest {
         every { noOutingAnswerDao.observeRange(FRIDAY, SATURDAY) } returns flowOf(listOf(FRIDAY, SATURDAY))
 

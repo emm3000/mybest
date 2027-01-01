@@ -12,4 +12,6 @@ data class CheckIn(
     val drinks: Int?,
     val returnTime: LocalTime?,
     val mood: Int?,
-)
+) {
+    val hasDrinks: Boolean get() = drinks != null && drinks > 0
+}

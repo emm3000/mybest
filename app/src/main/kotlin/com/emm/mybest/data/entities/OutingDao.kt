@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.emm.mybest.domain.models.DailyCheckType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 
@@ -33,6 +34,15 @@ abstract class OutingDao {
 
     @Update
     abstract suspend fun update(outing: OutingEntity)
+
+    @Transaction
+    open suspend fun updateRecordingDrinking(outing: OutingEntity) {
+        update(outing)
+        upsertDailyCheck(DailyCheckEntity(outing.appDay, DailyCheckType.ALCOHOL, isDone = true))
+    }
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    protected abstract suspend fun upsertDailyCheck(check: DailyCheckEntity)
 
     @Query("SELECT * FROM outing WHERE id = :id")
     abstract suspend fun findById(id: Long): OutingEntity?

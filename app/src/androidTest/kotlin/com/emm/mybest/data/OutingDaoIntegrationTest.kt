@@ -1,11 +1,14 @@
 package com.emm.mybest.data
 
+import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.emm.mybest.core.money.Money
+import com.emm.mybest.data.entities.DailyCheckEntity
 import com.emm.mybest.data.entities.OutingDao
 import com.emm.mybest.data.entities.OutingEntity
 import com.emm.mybest.data.entities.WonNightEntity
+import com.emm.mybest.domain.models.DailyCheckType
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.OutingKind
 import kotlinx.coroutines.flow.first
@@ -85,6 +88,39 @@ class OutingDaoIntegrationTest {
         val pendingDays = dao.observePending().first().map { it.appDay }
 
         assertEquals(listOf(saturday), pendingDays)
+    }
+
+    @Test
+    fun update_recording_drinking_saves_the_outing_and_replaces_the_alcohol_check() = runBlocking {
+        val id = dao.insert(OutingEntity(appDay = friday, kind = OutingKind.UNPLANNED))
+        database.dailyCheckDao().upsert(DailyCheckEntity(friday, DailyCheckType.ALCOHOL, isDone = false))
+
+        dao.updateRecordingDrinking(
+            OutingEntity(id = id, appDay = friday, kind = OutingKind.UNPLANNED, spentCents = 5_000, drinks = 1),
+        )
+
+        assertEquals(emptyList<OutingEntity>(), dao.observePending().first())
+        assertEquals(
+            listOf(DailyCheckEntity(friday, DailyCheckType.ALCOHOL, isDone = true)),
+            database.dailyCheckDao().observeRange(friday, friday).first(),
+        )
+    }
+
+    @Test
+    fun update_recording_drinking_keeps_the_outing_pending_when_the_check_write_fails() = runBlocking {
+        val id = dao.insert(OutingEntity(appDay = friday, kind = OutingKind.UNPLANNED))
+        database.openHelper.writableDatabase.execSQL(
+            "CREATE TRIGGER refuse_daily_check BEFORE INSERT ON daily_check BEGIN SELECT RAISE(ABORT, 'refused'); END",
+        )
+
+        val failure = runCatching {
+            dao.updateRecordingDrinking(
+                OutingEntity(id = id, appDay = friday, kind = OutingKind.UNPLANNED, spentCents = 5_000, drinks = 1),
+            )
+        }.exceptionOrNull()
+
+        assertTrue(failure is SQLiteConstraintException)
+        assertEquals(listOf(id), dao.observePending().first().map { it.id })
     }
 
     @Test
