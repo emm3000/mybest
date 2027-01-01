@@ -51,7 +51,7 @@ fun Wristband(
                 val print = WristbandPrint(this, measurer, labels, color, drinkLimit, drinksLeft)
                 val strip = WristbandStrip(this, color, print.length, end, seed = outingNumber + tabsTorn)
                 onDrawBehind {
-                    strip.draw(this, print)
+                    strip.draw(this) { print.draw(this) }
                     fallingTabs.falling.fastForEach { tab -> print.drawFallingTab(this, tab) }
                 }
             },
