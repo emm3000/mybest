@@ -38,7 +38,7 @@ The daily checks view has the four checks, the week against the targets, shortcu
 
 ## Live outing (`preouting/live`)
 
-- Takes the place of the limits screen from the moment the user puts on the wristband until 05:00. Then the limits screen is back and the check-in asks about the outing.
+- Takes the place of the limits screen from the moment the user puts on the wristband until the cut or 05:00. At 05:00 the limits screen is back and the check-in asks about the outing.
 - Shows the money left and its limit ("Te quedan"), or the amount over ("Te pasaste"). The wristband has the return time and one tab per drink left. Number and color come from the outing.
 - Logging a drink tears its tab, which falls off the screen. With a drink logged the wristband ends torn, also when the limit is no drinks; undoing the only drink leaves the end clean.
 - One line of advice: the time left until the return time, updated every minute; that no drinks are left; or that it is time to return. The last one wins over the others.
@@ -48,6 +48,10 @@ The daily checks view has the four checks, the week against the targets, shortcu
 - The last drink or other expense logged is shown with "Deshacer", which removes it. Undoing the only drink asks the price again.
 - For a moment after a panel closes, the buttons under it ignore taps, so a slow double tap does nothing more.
 - The buttons stay in sight below the rest, which scrolls when it does not fit.
+- "Ya llegué a casa" opens the cut: the user drags down the line across the wristband. Letting go past the middle finishes the cut; before it, the wristband goes back. TalkBack offers it as one action, "Cortar". "Todavía no" and Back leave the outing live.
+- The cut saves the check-in and opens the result. The spend is the sum of the logged expenses, the drinks are counted, and the return time is that moment. There is no mood. With nothing logged, it saves no spend and no drinks.
+- A cut in the daytime saves no return time, because no return limit falls there.
+- If 05:00 passes before the cut, nothing is saved and the check-in asks about the outing.
 
 ## Check-in (`checkin`)
 
@@ -55,12 +59,13 @@ The daily checks view has the four checks, the week against the targets, shortcu
 - A planned outing asks for spend, drinks and return time. An unplanned one asks for spend. The mood is optional in both; without one, Historia and the Logbook show no mood.
 - The form of a planned outing starts from its logged expenses: their sum as the spend, and how many were drinks. Both can be edited. With nothing logged, both start empty. The return time is always asked.
 - For a planned outing of the evening before, the form says "Anoche no cerraste tu pulsera.". For an older one, only its day tells which outing it is.
-- Saving a check-in with at least one drink records the alcohol check of the outing's app day as drank, replacing an earlier answer. With no drinks, or on an unplanned outing, the check stays as it was.
+- A check-in with at least one drink, saved here or by the cut, records the alcohol check of the outing's app day as drank, replacing an earlier answer. With no drinks, or on an unplanned outing, the check stays as it was.
 - Answering "Sí" for an evening saved as a won night replaces it with the outing.
 - Saving opens the result, in the color of the outing. Its headline is the money left ("Te sobraron"), what was spent when it was exactly the limit ("Cerraste justo en") or the excess ("Te pasaste"). Over the money it adds the days it took to return, or a line that invites to return while there is none.
 - The result marks money, drinks and return time as kept, broken or not recorded. An unplanned outing has no limits, so it shows only its spend ("Gastaste").
 - The result names the most expensive hour when expenses were logged in two or more hours and one of them has the highest sum alone.
-- "Listo" closes the result and it is not shown again. "Ahora no" leaves the outing pending.
+- After a cut, the same result is a screen over Diario, and Back also closes it.
+- "Listo" closes the result. "Ahora no" leaves the outing pending.
 
 ## Resumen (`summary`)
 

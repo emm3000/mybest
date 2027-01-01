@@ -20,4 +20,9 @@ sealed interface PreOutingIntent {
     data class OnAmountClick(val amount: Money) : LiveOutingIntent
     data object OnAmountDismiss : LiveOutingIntent
     data object OnUndoClick : LiveOutingIntent
+
+    sealed interface CutIntent : LiveOutingIntent
+    data object OnArrivedClick : CutIntent
+    data object OnCutDismiss : CutIntent
+    data object OnWristbandCut : CutIntent
 }

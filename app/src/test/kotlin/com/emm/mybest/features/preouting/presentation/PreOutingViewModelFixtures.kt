@@ -2,6 +2,7 @@ package com.emm.mybest.features.preouting.presentation
 
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
+import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.PurchaseGoal
@@ -10,6 +11,7 @@ import com.emm.mybest.domain.models.WonNight
 import com.emm.mybest.domain.outing.OutingExpense
 import com.emm.mybest.domain.outing.OutingExpenseRepository
 import com.emm.mybest.domain.repository.OutingRepository
+import com.emm.mybest.domain.usecase.outing.CutWristbandUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveMinutesToReturnUseCase
@@ -23,7 +25,7 @@ import com.emm.mybest.domain.usecase.preouting.ObserveTonightUseCase
 import com.emm.mybest.domain.usecase.preouting.PlanOutingUseCase
 import com.emm.mybest.domain.usecase.preouting.PreOutingDecisionUseCases
 import com.emm.mybest.domain.usecase.preouting.RecordWonNightUseCase
-import com.emm.mybest.features.preouting.presentation.live.AmountPrompt
+import com.emm.mybest.features.preouting.presentation.live.CurrentPrompt
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingLog
 import com.emm.mybest.features.preouting.presentation.live.LiveOutingState
 import com.emm.mybest.testing.FakeDebtRepository
@@ -67,6 +69,8 @@ internal class GatedOutingRepository(
     var wonNightGate: CompletableDeferred<Unit>? = null
     var wonNightFailure: Throwable? = null
     var recordWonNightCalls = 0
+    var checkInGate: CompletableDeferred<Unit>? = null
+    var checkInFailure: Throwable? = null
 
     override fun observeAll(): Flow<List<Outing>> = flow {
         loadGate?.await()
@@ -78,6 +82,18 @@ internal class GatedOutingRepository(
         failure?.let { throw it }
         gate?.await()
         return delegate.recordPlanned(appDay, limits)
+    }
+
+    override suspend fun saveCheckIn(outingId: Long, checkIn: CheckIn) {
+        checkInFailure?.let { throw it }
+        checkInGate?.await()
+        delegate.saveCheckIn(outingId, checkIn)
+    }
+
+    override suspend fun saveCheckInRecordingDrinking(outingId: Long, checkIn: CheckIn) {
+        checkInFailure?.let { throw it }
+        checkInGate?.await()
+        delegate.saveCheckInRecordingDrinking(outingId, checkIn)
     }
 
     override suspend fun recordWonNight(wonNight: WonNight) {
@@ -145,7 +161,8 @@ internal fun preOutingViewModel(
             ObserveMinutesToReturnUseCase(clock),
             LogOutingExpenseUseCase(outings, expenses, clock),
             UndoLastOutingExpenseUseCase(outings, expenses, clock),
-            AmountPrompt(timeSource),
+            CutWristbandUseCase(outings, expenses, clock),
+            CurrentPrompt(timeSource),
         ),
     )
 }

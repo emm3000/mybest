@@ -64,6 +64,7 @@ class PreOutingViewModelLiveOutingTest {
             drinkPriceLabel = null,
             lastExpense = null,
             askedAmount = null,
+            isCutting = false,
         )
         assertEquals(expected, openWith())
     }

@@ -26,14 +26,16 @@ import androidx.compose.ui.unit.dp
 import com.emm.mybest.R
 import com.emm.mybest.features.preouting.presentation.GROUND_GUTTER
 import com.emm.mybest.features.preouting.presentation.PreOutingIntent
+import com.emm.mybest.ui.components.wristband.QuietButton
 import com.emm.mybest.ui.components.wristband.WristbandButton
 import com.emm.mybest.ui.theme.WristbandInk
 import com.emm.mybest.ui.theme.WristbandType
 
-private val BOTTOM_PADDING = 12.dp
+internal val CONTROLS_BOTTOM_PADDING = 12.dp
 private val UNDO_ROW_MIN_HEIGHT = 54.dp
 private val UNDO_PADDING = 14.dp
 private val BUTTON_GAP = 12.dp
+private val ARRIVED_TOP_PADDING = 6.dp
 private const val OTHER_EXPENSE_ALPHA = 0.16f
 private const val LOGGED_ALPHA = 0.8f
 
@@ -45,7 +47,7 @@ internal fun ExpenseControls(
     onIntent: (PreOutingIntent.LiveOutingIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.padding(start = GROUND_GUTTER, end = GROUND_GUTTER, bottom = BOTTOM_PADDING)) {
+    Column(modifier.padding(start = GROUND_GUTTER, end = GROUND_GUTTER, bottom = CONTROLS_BOTTOM_PADDING)) {
         Box(Modifier.heightIn(min = UNDO_ROW_MIN_HEIGHT)) {
             if (lastExpense != null) LastExpenseRow(lastExpense, { onIntent(PreOutingIntent.OnUndoClick) })
         }
@@ -67,6 +69,12 @@ internal fun ExpenseControls(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
         }
+        QuietButton(
+            text = stringResource(R.string.live_outing_arrived),
+            color = Color.White,
+            onClick = { onIntent(PreOutingIntent.OnArrivedClick) },
+            modifier = Modifier.padding(top = ARRIVED_TOP_PADDING),
+        )
     }
 }
 
