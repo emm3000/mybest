@@ -14,7 +14,7 @@ Report what you ran and its result. "Should work" is not evidence, and a step yo
 | A pure refactor | No test removed and no assertion changed except for renames |
 | A screen or shared component | Screenshots of every affected screen (`docs/agents/peer.md`) |
 | Room schema | The new file in `app/schemas/` and a migration test from the previous version |
-| `di/AppModule.kt` | The app starts and the affected screen opens: no test covers the graph |
+| `di/AppModule.kt` | The app starts and the affected screen opens. Device tests cover only part of the graph: `OutingGraphTest` resolves some use cases, and `FirstLaunchTest` opens the home, the weigh-in and the debts |
 | Reminders, capture, backup | The matching case in `docs/qa/`, run on an emulator |
 | `scripts/` | `scripts/test-mybest` exits 0 |
 | Only `.md` files | Every path, name and link exists |
