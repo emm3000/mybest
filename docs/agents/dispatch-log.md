@@ -16,10 +16,10 @@ Totals of rows already folded out of Recent.
 | 1 | sonnet:medium | 1 | 0 | 1 | 0 | 0 |
 | 2 | sonnet:medium | 13 | 10 | 3 | 0 | 0 |
 | 3 | sonnet:medium | 7 | 3 | 1 | 3 | 0 |
-| 3 | sonnet:high | 51 | 43 | 5 | 3 | 0 |
+| 3 | sonnet:high | 52 | 44 | 5 | 3 | 0 |
 | 4 | sonnet:high | 4 | 2 | 0 | 2 | 1 |
 | 4 | opus:medium | 6 | 4 | 0 | 2 | 0 |
-| 5 | opus:high | 33 | 26 | 2 | 5 | 0 |
+| 5 | opus:high | 35 | 27 | 2 | 6 | 0 |
 
 ## Escaped bugs
 
@@ -34,9 +34,6 @@ Last 20 PRs, oldest first. Model:effort is what actually ran, which may differ f
 
 | PR | Issue | Row | Model:effort | First review | Cause |
 |---|---|---|---|---|---|
-| #279 | #268 | 5 | opus:high | MERGE | - |
-| #281 | #269 | 3 | sonnet:high | MERGE | - |
-| #280 | #276 | 5 | opus:high | FIX FIRST | judgment |
 | #287 | #286 | 1 | sonnet:low | FIX FIRST | judgment |
 | #310 | #285 | 4 | opus:high | FIX FIRST | checklist |
 | #309 | #284 | 5 | opus:high | FIX FIRST | checklist |
@@ -54,3 +51,6 @@ Last 20 PRs, oldest first. Model:effort is what actually ran, which may differ f
 | #323 | #303 | 5 | opus:high | MERGE | - |
 | #324 | #304 | 4 | opus:high | FIX FIRST | checklist |
 | #325 | #296 | 5 | opus:high | FIX FIRST | checklist |
+| #326 | #299 | 5 | opus:high | FIX FIRST | judgment |
+| #327 | #298 | 5 | opus:high | FIX FIRST | spec |
+| #328 | #302 | 5 | opus:high | FIX FIRST | checklist |
