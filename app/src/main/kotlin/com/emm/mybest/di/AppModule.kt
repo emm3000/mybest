@@ -132,6 +132,7 @@ import com.emm.mybest.features.capture.presentation.NotificationCaptureUseCases
 import com.emm.mybest.features.capture.presentation.NotificationCaptureViewModel
 import com.emm.mybest.features.checkin.presentation.CheckInUseCases
 import com.emm.mybest.features.checkin.presentation.CheckInViewModel
+import com.emm.mybest.features.checkin.presentation.result.OutingResultViewModel
 import com.emm.mybest.features.debts.presentation.DebtsUseCases
 import com.emm.mybest.features.debts.presentation.DebtsViewModel
 import com.emm.mybest.features.goal.presentation.PurchaseGoalUseCases
@@ -335,9 +336,10 @@ val appModule = module {
     factory { SaveCheckInUseCase(get()) }
     factory { RecordUnplannedOutingUseCase(get()) }
     factory { RecordNoOutingUseCase(get()) }
-    factory { ObserveOutingResultUseCase(get(), get(), get()) }
+    factory { ObserveOutingResultUseCase(get(), get(), get(), get()) }
     factory { CheckInUseCases(get(), get(), get(), get(), get()) }
     viewModel { CheckInViewModel(get()) }
+    viewModel { (outingId: Long) -> OutingResultViewModel(outingId, get()) }
 
     factory { ObserveWeekOutingsUseCase(get()) }
     factory { ObserveWeekRelapsesUseCase(get(), get()) }

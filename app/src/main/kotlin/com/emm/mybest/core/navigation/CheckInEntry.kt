@@ -5,11 +5,24 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.emm.mybest.features.checkin.presentation.CheckInScreen
 import com.emm.mybest.features.checkin.presentation.CheckInViewModel
+import com.emm.mybest.features.checkin.presentation.result.OutingResultScreen
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 internal fun EntryProviderScope<NavKey>.checkInEntry(navigator: Navigator) {
     entry<Screen.CheckIn> {
         val viewModel: CheckInViewModel = koinViewModel()
         CheckInScreen(viewModel = viewModel, onClose = { navigator.goBack() }, modifier = Modifier)
+    }
+}
+
+internal fun EntryProviderScope<NavKey>.outingResultEntry(navigator: Navigator) {
+    entry<Screen.OutingResult> { key ->
+        OutingResultScreen(
+            viewModel = koinViewModel { parametersOf(key.outingId) },
+            outingNumber = key.outingId,
+            onDone = { navigator.goBack() },
+            modifier = Modifier,
+        )
     }
 }

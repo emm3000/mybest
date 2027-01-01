@@ -39,6 +39,7 @@ class ObserveOutingResultUseCaseTest {
         val clock = AppDayClock(FixedClock(SUNDAY_NIGHT), LIMA)
         val outings = FakeOutingRepository(initialOutings = listOf(OVER_THE_MONEY))
         val observeResult = ObserveOutingResultUseCase(
+            outings,
             FakeOutingExpenseRepository(mapOf(OVER_THE_MONEY.id to logged)),
             ObserveReturnTimesUseCase(
                 ObserveRelapsesUseCase(outings, FakeSetupRepository()),
@@ -47,7 +48,7 @@ class ObserveOutingResultUseCaseTest {
             ),
             clock,
         )
-        return observeResult(OVER_THE_MONEY).first()
+        return observeResult(OVER_THE_MONEY.id).first()
     }
 
     private fun spentAt(date: LocalDate, hour: Int, minute: Int, soles: Long) = OutingExpense(

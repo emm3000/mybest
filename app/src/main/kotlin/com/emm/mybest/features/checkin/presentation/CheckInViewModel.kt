@@ -62,7 +62,7 @@ class CheckInViewModel(
 
     private fun observeState(saved: Outing?): Flow<CheckInState> {
         if (saved == null) return combine(task, editedForms, ::toCheckInState)
-        return useCases.observeResult(saved).map { it.toCheckInState() }
+        return useCases.observeResult(saved.id).map { it.toCheckInState() }
     }
 
     private fun finish() {
