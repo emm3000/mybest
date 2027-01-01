@@ -3,6 +3,7 @@ package com.emm.mybest.ui.components.ticket
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.ui.theme.WristbandColor
@@ -89,6 +91,19 @@ class LimitsTicketTest {
     }
 
     @Test
+    fun anAmountSetWhileTheDialSettlesStays() {
+        composeTestRule.mainClock.autoAdvance = false
+        dragPartOfANotch()
+        repeat(FRAMES_INTO_SETTLING) { composeTestRule.mainClock.advanceTimeByFrame() }
+
+        setDialTo(500f)
+        composeTestRule.mainClock.autoAdvance = true
+
+        dial().assert(hasStateDescription("S/ 500"))
+        composeTestRule.runOnIdle { assertEquals(Money(50_000), ownedMoney) }
+    }
+
+    @Test
     fun eachStepButtonNamesItsFieldAndDirectionAndIsLargeEnough() {
         listOf("Tragos, menos", "Tragos, más", "Vuelvo a las, menos", "Vuelvo a las, más").forEach { description ->
             composeTestRule.onNodeWithContentDescription(description)
@@ -109,4 +124,18 @@ class LimitsTicketTest {
     private fun setDialTo(soles: Float) {
         dial().performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> setProgress(soles) }
     }
+
+    private fun dragPartOfANotch() {
+        dial().performTouchInput {
+            down(center)
+            moveBy(Offset(-viewConfiguration.touchSlop, 0f))
+            moveBy(Offset(-NOTCH_WIDTH.toPx() * PART_OF_A_NOTCH, 0f))
+            advanceEventTime(STILL_FINGER_MILLIS)
+            up()
+        }
+    }
 }
+
+private const val FRAMES_INTO_SETTLING = 4
+private const val PART_OF_A_NOTCH = 0.4f
+private const val STILL_FINGER_MILLIS = 500L

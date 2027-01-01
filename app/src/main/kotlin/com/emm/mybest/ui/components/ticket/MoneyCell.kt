@@ -84,8 +84,11 @@ private fun ReportMoney(dial: MoneyDial, onMoneyChange: (Money) -> Unit) {
 private fun SettleOnNotch(dial: MoneyDial, scrollState: ScrollableState) {
     LaunchedEffect(dial, scrollState.isScrollInProgress) {
         if (scrollState.isScrollInProgress) return@LaunchedEffect
+        var settledPosition = dial.position
         animate(dial.position, dial.position.roundToInt().toFloat()) { position, _ ->
+            if (dial.position != settledPosition) return@animate
             dial.turnBy(position - dial.position)
+            settledPosition = dial.position
         }
     }
 }
