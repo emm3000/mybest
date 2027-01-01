@@ -149,4 +149,12 @@ class MoneyTest {
     fun averageOfIsNullForEmptyList() {
         assertNull(averageOf(emptyList()))
     }
+
+    @Test
+    fun `the text of an amount in an input is one the input accepts`() {
+        val amounts = listOf(Money(0), Money(5), Money(8_050), Money(123_400))
+
+        assertEquals(listOf("0", "0.05", "80.50", "1234"), amounts.map { it.toInputText() })
+        assertEquals(amounts, amounts.map { Money.parseOrNull(it.toInputText()) })
+    }
 }

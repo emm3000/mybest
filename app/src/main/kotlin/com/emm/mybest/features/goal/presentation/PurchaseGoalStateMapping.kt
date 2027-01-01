@@ -3,6 +3,7 @@ package com.emm.mybest.features.goal.presentation
 import com.emm.mybest.core.datetime.formatEsWeekdayDayMonth
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.core.money.formatPen
+import com.emm.mybest.core.money.toInputText
 import com.emm.mybest.domain.models.GoalContribution
 import com.emm.mybest.domain.models.GoalProgress
 import com.emm.mybest.domain.validation.PurchaseGoalDraft
@@ -18,7 +19,7 @@ internal fun GoalProgress.toSummaryState(): GoalSummaryState = GoalSummaryState(
     percent = percent,
     progressFraction = percent / PERCENT_SCALE,
     contributions = contributions.map { it.toItemState() },
-    priceInput = goal.price.toInput(),
+    priceInput = goal.price.toInputText(),
 )
 
 internal fun GoalContribution.toItemState(): ContributionItemState = ContributionItemState(
@@ -45,9 +46,3 @@ internal fun GoalSummaryState.toEditFormState(): GoalFormState = GoalFormState(
     price = priceInput,
     isEditing = true,
 )
-
-private fun Money.toInput(): String {
-    val soles = cents / Money.CENTS_PER_SOL
-    val fraction = cents % Money.CENTS_PER_SOL
-    return if (fraction == 0L) "$soles" else "$soles.%02d".format(fraction)
-}
