@@ -10,6 +10,10 @@ import org.koin.androidx.compose.koinViewModel
 internal fun EntryProviderScope<NavKey>.notificationCaptureEntry(navigator: Navigator) {
     entry<Screen.NotificationCapture> {
         val viewModel: NotificationCaptureViewModel = koinViewModel()
-        NotificationCaptureScreen(viewModel = viewModel, onBack = { navigator.goBack() }, modifier = Modifier)
+        NotificationCaptureScreen(
+            viewModel = viewModel,
+            onBack = { navigator.close(Screen.NotificationCapture) },
+            modifier = Modifier,
+        )
     }
 }

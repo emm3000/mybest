@@ -10,6 +10,10 @@ import org.koin.androidx.compose.koinViewModel
 internal fun EntryProviderScope<NavKey>.purchaseGoalEntry(navigator: Navigator) {
     entry<Screen.PurchaseGoal> {
         val viewModel: PurchaseGoalViewModel = koinViewModel()
-        PurchaseGoalScreen(viewModel = viewModel, onBack = { navigator.goBack() }, modifier = Modifier)
+        PurchaseGoalScreen(
+            viewModel = viewModel,
+            onBack = { navigator.close(Screen.PurchaseGoal) },
+            modifier = Modifier,
+        )
     }
 }

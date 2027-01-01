@@ -14,7 +14,7 @@ internal fun EntryProviderScope<NavKey>.checkInEntry(navigator: Navigator) {
         val viewModel: CheckInViewModel = koinViewModel()
         CheckInScreen(
             viewModel = viewModel,
-            onClose = { navigator.ifShown(Screen.CheckIn) { goBack() } },
+            onClose = { navigator.close(Screen.CheckIn) },
             onOpenResult = { outingId -> navigator.replace(Screen.CheckIn, Screen.OutingResult(outingId)) },
             modifier = Modifier,
         )
@@ -26,8 +26,8 @@ internal fun EntryProviderScope<NavKey>.outingResultEntry(navigator: Navigator) 
         OutingResultScreen(
             viewModel = koinViewModel { parametersOf(key.outingId) },
             outingNumber = key.outingId,
-            onDone = { navigator.ifShown(key) { goBack() } },
-            onOpenPurchaseGoal = { navigator.ifShown(key) { navigate(Screen.PurchaseGoal) } },
+            onDone = { navigator.close(key) },
+            onOpenPurchaseGoal = { navigator.navigateFrom(key, Screen.PurchaseGoal) },
             modifier = Modifier,
         )
     }
