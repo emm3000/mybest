@@ -9,8 +9,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 
 private const val TEST_DB = "migration-test-db"
+private const val ROOM_LOCK_FILE_SUFFIX = ".lck"
 private const val PRE_V1_SCHEMA_VERSION = 5
 private const val V10_SCHEMA_VERSION = 10
 private const val V11_SCHEMA_VERSION = 11
@@ -38,6 +40,7 @@ class AppDatabaseMigrationsTest {
     @After
     fun deleteTestDatabase() {
         context.deleteDatabase(TEST_DB)
+        File("${context.getDatabasePath(TEST_DB).path}$ROOM_LOCK_FILE_SUFFIX").delete()
     }
 
     @Test
