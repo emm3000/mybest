@@ -12,7 +12,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.runtime.rememberNavBackStack
+import com.emm.mybest.core.navigation.stack.ScreenStack
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -48,15 +49,13 @@ class EntryViewModelScopeTest {
     fun setUp() {
         loadKoinModules(probeModule)
         composeRule.setContent {
-            val state = rememberNavigationState(
-                startRoute = Screen.Home,
-                topLevelRoutes = setOf(Screen.Home, Screen.More),
-            )
-            navigator = remember { Navigator(state) }
-            val provider = remember { probeEntryProvider() }
-            NavDisplay(
-                entries = state.toEntries(provider),
-                onBack = { navigator.goBack() },
+            val backStack = rememberNavBackStack(Screen.Home)
+            navigator = remember { Navigator(backStack) }
+            ScreenStack(
+                backStack = backStack,
+                navigator = navigator,
+                homeDestination = null,
+                entryProvider = remember { probeEntryProvider() },
             )
         }
     }
@@ -104,17 +103,14 @@ class EntryViewModelScopeTest {
     }
 
     @Test
-    fun tabSwitch_keepsTheEntryViewModel() {
-        navigate(Screen.More)
+    fun aScreenBelowAnotherKeepsItsViewModel() {
         navigate(Screen.PhotoViewer("A"))
         val firstInstance = instanceText()
 
-        navigate(Screen.Home)
-        composeRule.onNodeWithText(HOME_TEXT).assertExists()
         navigate(Screen.More)
+        composeRule.onNodeWithText(MORE_TEXT).assertExists()
+        goBack()
 
-        composeRule.onNodeWithText(MORE_TEXT).assertDoesNotExist()
-        composeRule.onNodeWithText("A").assertExists()
         composeRule.onNodeWithText(firstInstance).assertExists()
     }
 

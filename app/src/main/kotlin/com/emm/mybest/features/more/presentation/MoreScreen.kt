@@ -24,14 +24,13 @@ private const val NOT_READ_YET = ""
 fun MoreScreen(
     viewModel: MoreViewModel,
     onOpen: (MoreDestination) -> Unit,
-    bottomBar: @Composable () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Scaffold(
         modifier = modifier,
-        topBar = { AtelierAppBar(title = stringResource(R.string.more_title)) },
-        bottomBar = bottomBar,
+        topBar = { AtelierAppBar(title = stringResource(R.string.more_title), onBack = onBack) },
     ) { paddingValues ->
         MoreContent(state = state, onOpen = onOpen, modifier = Modifier.padding(paddingValues))
     }

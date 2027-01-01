@@ -11,7 +11,7 @@ internal fun EntryProviderScope<NavKey>.moreEntry(navigator: Navigator) {
         MoreScreen(
             viewModel = koinViewModel(),
             onOpen = { destination -> navigator.navigateFrom(Screen.More, destination.screen) },
-            bottomBar = rememberBottomBar(Screen.More, navigator),
+            onBack = { navigator.close(Screen.More) },
             modifier = Modifier,
         )
     }

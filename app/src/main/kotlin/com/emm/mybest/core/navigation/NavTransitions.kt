@@ -10,7 +10,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 
 private const val PUSH_POP_DURATION_MS = 280
-private const val TAB_SWITCH_DURATION_MS = 200
 
 /**
  * Fraction of screen width used for the parallax slide.
@@ -49,11 +48,4 @@ internal fun popTransition(): ContentTransform =
         animationSpec = tween(durationMillis = PUSH_POP_DURATION_MS, easing = pushEasing),
     ) + fadeOut(
         animationSpec = tween(durationMillis = PUSH_POP_DURATION_MS, easing = pushEasing),
-    )
-
-internal fun tabSwitchTransition(): ContentTransform =
-    fadeIn(
-        animationSpec = tween(durationMillis = TAB_SWITCH_DURATION_MS),
-    ) togetherWith fadeOut(
-        animationSpec = tween(durationMillis = TAB_SWITCH_DURATION_MS),
     )

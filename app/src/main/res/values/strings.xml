@@ -4,8 +4,6 @@
     <string name="shortcut_add_weight_long">Registrar peso</string>
 <string name="shortcut_add_photo_short">Foto</string>
     <string name="shortcut_add_photo_long">Registrar foto de progreso</string>
-    <string name="nav_home">Diario</string>
-    <string name="nav_more">Más</string>
 
     <!-- Time Picker -->
     <string name="time_picker_title">Selecciona una hora</string>

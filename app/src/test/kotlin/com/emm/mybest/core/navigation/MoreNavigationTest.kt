@@ -1,7 +1,5 @@
 package com.emm.mybest.core.navigation
 
-import androidx.compose.runtime.mutableStateOf
-import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.emm.mybest.domain.usecase.home.HomeDestination
 import com.emm.mybest.features.more.presentation.MoreDestination
@@ -32,12 +30,8 @@ private val LAUNCH_ACTIONS = listOf(
 
 class MoreNavigationTest {
 
-    private val state = NavigationState(
-        startRoute = Screen.Home,
-        topLevelRoute = mutableStateOf(Screen.Home),
-        backStacks = TOP_LEVEL_SCREENS.associateWith { NavBackStack<NavKey>(it) },
-    )
-    private val navigator = Navigator(state)
+    private val backStack = mutableListOf<NavKey>(Screen.Home)
+    private val navigator = Navigator(backStack)
 
     @Test
     fun `each row of Más opens its screen and Back returns to Más`() {
@@ -64,14 +58,14 @@ class MoreNavigationTest {
     }
 
     @Test
-    fun `of a row of Más and the Diario tab tapped quickly only the first counts, in both orders`() {
+    fun `of a row of Más and its back arrow tapped quickly only the first counts, in both orders`() {
         navigator.navigate(Screen.More)
         navigator.navigateFrom(Screen.More, Screen.History)
-        navigator.navigateFrom(Screen.More, Screen.Home)
+        navigator.close(Screen.More)
         val rowFirst = shown()
         navigator.goBack()
 
-        navigator.navigateFrom(Screen.More, Screen.Home)
+        navigator.close(Screen.More)
         navigator.navigateFrom(Screen.More, Screen.History)
 
         assertEquals(Screen.History to Screen.Home, rowFirst to shown())
@@ -82,10 +76,10 @@ class MoreNavigationTest {
         openFromMore(Screen.WeeklySummary)
 
         navigator.navigateFrom(Screen.WeeklySummary, Screen.Settings)
-        assertEquals(listOf(Screen.More, Screen.WeeklySummary, Screen.Settings), stackShown())
+        assertEquals(listOf(Screen.Home, Screen.More, Screen.WeeklySummary, Screen.Settings), stackShown())
 
         navigator.goBack()
-        assertEquals(listOf(Screen.More, Screen.WeeklySummary), stackShown())
+        assertEquals(listOf(Screen.Home, Screen.More, Screen.WeeklySummary), stackShown())
     }
 
     @Test
@@ -107,7 +101,7 @@ class MoreNavigationTest {
                 Screen.AddWeight,
                 Screen.Photos,
                 Screen.WeeklySummary,
-            ).map { listOf(Screen.More, it) to Screen.More },
+            ).map { listOf(Screen.Home, Screen.More, it) to Screen.More },
             stacks,
         )
     }
@@ -118,14 +112,14 @@ class MoreNavigationTest {
         navigator.navigateFrom(Screen.WeeklySummary, Screen.Debts)
 
         launch(ACTION_WEEKLY_SUMMARY, HomeDestination.PAST_OUTINGS)
-        assertEquals(listOf(Screen.More, Screen.Debts, Screen.WeeklySummary), stackShown())
+        assertEquals(listOf(Screen.Home, Screen.More, Screen.Debts, Screen.WeeklySummary), stackShown())
 
         navigator.goBack()
-        assertEquals(listOf(Screen.More, Screen.Debts), stackShown())
+        assertEquals(listOf(Screen.Home, Screen.More, Screen.Debts), stackShown())
     }
 
     @Test
-    fun `on Sunday evening the launch action of Resumen stays on the one Diario shows`() {
+    fun `on Sunday evening the launch action of Resumen stays on the one the home shows`() {
         repeat(2) { launch(ACTION_WEEKLY_SUMMARY, HomeDestination.WEEKLY_SUMMARY) }
 
         assertEquals(listOf(Screen.Home), stackShown())
@@ -146,10 +140,10 @@ class MoreNavigationTest {
     }
 
     private fun launch(action: String, homeDestination: HomeDestination) {
-        LaunchActionRule.screenFor(action, homeDestination, navigator.isStartRouteShown)?.let(navigator::navigate)
+        LaunchActionRule.screenFor(action, homeDestination, navigator.isHomeShown)?.let(navigator::navigate)
     }
 
-    private fun stackShown(): List<NavKey> = state.backStacks.getValue(state.topLevelRoute).toList()
+    private fun stackShown(): List<NavKey> = backStack.toList()
 
     private fun shown(): NavKey = stackShown().last()
 }

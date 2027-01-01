@@ -12,7 +12,7 @@ import kotlin.time.Duration.Companion.seconds
 private val HOME_LOAD_TIMEOUT = 2.seconds
 
 /**
- * What the Home tab shows right now, after the user dismissed a routed screen. Home publishes it; a launch action
+ * What Home shows right now, after the user dismissed a routed screen. Home publishes it; a launch action
  * reads it. Null until Home has loaded, and again once the Home that published it is gone. Only the Home that
  * claimed last can publish or clear.
  */
