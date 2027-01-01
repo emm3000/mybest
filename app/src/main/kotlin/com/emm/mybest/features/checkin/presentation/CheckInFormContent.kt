@@ -39,6 +39,13 @@ fun CheckInFormContent(
     ) {
         MicroLabel(text = stringResource(R.string.check_in_header, state.dayLabel))
         Text(text = stringResource(R.string.check_in_headline), style = MaterialTheme.typography.headlineLarge)
+        if (state.isWristbandOnSinceLastNight) {
+            Text(
+                text = stringResource(R.string.check_in_wristband_left_on),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         CheckInFields(state = state, onIntent = onIntent)
         CheckInMoodSelector(selected = state.form.mood, onSelect = { onIntent(CheckInIntent.OnMoodSelect(it)) })
     }
@@ -131,6 +138,7 @@ private fun CheckInFormContentPreview() {
                 isLoaded = true,
                 step = CheckInStep.FORM,
                 dayLabel = "VIE · 23 OCT",
+                isWristbandOnSinceLastNight = true,
                 limits = PREVIEW_LIMITS,
                 form = CheckInForm(
                     spentInput = "260",

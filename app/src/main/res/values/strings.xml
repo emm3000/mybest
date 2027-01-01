@@ -301,6 +301,7 @@
     <!-- Check-in (#12) -->
     <string name="check_in_header">%1$s · CHECK-IN</string>
     <string name="check_in_headline">¿Cómo te fue\nanoche?</string>
+    <string name="check_in_wristband_left_on">Anoche no cerraste tu pulsera.</string>
     <string name="check_in_field_spent">TOTAL GASTADO (S/)</string>
     <string name="check_in_field_spent_hint_unplanned">salida no planeada</string>
     <string name="check_in_field_drinks">TRAGOS</string>

@@ -52,6 +52,8 @@ The daily checks view has the four checks, the week against the targets, shortcu
 
 - Opens on the oldest pending outing. With none pending, on Saturday and Sunday app days it asks about the evening before, unless the user already said they stayed in.
 - A planned outing asks for spend, drinks and return time. An unplanned one asks for spend. The mood is optional in both; without one, Historia and the Logbook show no mood.
+- The form of a planned outing starts from its logged expenses: their sum as the spend, and how many were drinks. Both can be edited. With nothing logged, both start empty. The return time is always asked.
+- For a planned outing of the evening before, the form says "Anoche no cerraste tu pulsera.". For an older one, only its day tells which outing it is.
 - Saving a check-in with at least one drink records the alcohol check of the outing's app day as drank, replacing an earlier answer. With no drinks, or on an unplanned outing, the check stays as it was.
 - Answering "Sí" for an evening saved as a won night replaces it with the outing.
 - Saving opens the result, in the color of the outing. Its headline is the money left ("Te sobraron"), what was spent when it was exactly the limit ("Cerraste justo en") or the excess ("Te pasaste"). Over the money it adds the days it took to return, or a line that invites to return while there is none.

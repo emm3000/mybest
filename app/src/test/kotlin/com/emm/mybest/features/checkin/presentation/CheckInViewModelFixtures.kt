@@ -45,7 +45,7 @@ internal fun checkInViewModel(
     clock: AppDayClock = AppDayClock(FixedClock(SATURDAY_MORNING), LIMA),
 ): CheckInViewModel = CheckInViewModel(
     CheckInUseCases(
-        observeTask = ObserveCheckInTaskUseCase(repository, clock),
+        observeTask = ObserveCheckInTaskUseCase(repository, expenses, clock),
         saveCheckIn = SaveCheckInUseCase(repository),
         recordUnplannedOuting = RecordUnplannedOutingUseCase(repository),
         recordNoOuting = RecordNoOutingUseCase(repository),

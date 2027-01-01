@@ -334,7 +334,7 @@ val appModule = module {
     factory { ObserveRelapsesUseCase(get(), get()) }
     factory { ObserveReturnTimesUseCase(get(), get(), get()) }
 
-    factory { ObserveCheckInTaskUseCase(get(), get()) }
+    factory { ObserveCheckInTaskUseCase(get(), get(), get()) }
     factory { SaveCheckInUseCase(get()) }
     factory { RecordUnplannedOutingUseCase(get()) }
     factory { RecordNoOutingUseCase(get()) }
