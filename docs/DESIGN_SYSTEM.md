@@ -101,6 +101,15 @@ Components, in `ui/components/wristband/`:
 | `WristbandButton` | The main actions; the caller picks both colors |
 | `QuietButton` | The secondary action below them, text only |
 | `Modifier.wristbandMaterial` | The woven wristband color as the background of a card or a whole screen |
+| `Modifier.perforatedTop`, `Modifier.perforatedStart` | The dashed line where a ticket tears. `perforatedTop` also punches a half circle at each end, in the color of the ground |
+
+In `ui/components/ticket/`:
+
+| Composable | Purpose |
+|---|---|
+| `LimitsTicket` | The ticket where the user sets money, drinks and return time. The caller owns the drinks and the return time and answers each step down or up. The ticket owns the money: it starts at `initialMoney`, moved to the nearest step, and `onMoneyChange` reports that first amount and every later one |
+| `MoneyCell` | The money dial: the amount under the needle of a ruler, in fixed steps between two ends, both set in `MoneyDial`. The user drags the ruler; TalkBack sets it as a progress bar |
+| `LimitStepper` | One limit with its two buttons. Its value follows the font scale and shrinks only when it does not fit |
 
 ## Splash and system bars
 

@@ -15,22 +15,23 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.emm.mybest.ui.theme.WristbandColor
 import com.emm.mybest.ui.theme.WristbandType
 
 @Composable
-fun FittedNumber(text: String, color: Color, modifier: Modifier = Modifier) {
+fun FittedNumber(text: String, color: Color, modifier: Modifier = Modifier, maxSize: Dp = DEFAULT_MAX_SIZE) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val style = remember(text.length) { WristbandType.number(text.length) }
-        val fontSize = remember(text, constraints.maxWidth, density) {
+        val fontSize = remember(text, constraints.maxWidth, maxSize, density) {
             with(density) {
-                val largest = measurer.measure(text, style.copy(fontSize = MAX_SIZE.toSp()), softWrap = false)
+                val largest = measurer.measure(text, style.copy(fontSize = maxSize.toSp()), softWrap = false)
                 val scale = (constraints.maxWidth / largest.size.width.toFloat()).coerceAtMost(1f)
-                (MAX_SIZE * scale).toSp()
+                (maxSize * scale).toSp()
             }
         }
         BasicText(
@@ -43,7 +44,7 @@ fun FittedNumber(text: String, color: Color, modifier: Modifier = Modifier) {
     }
 }
 
-private val MAX_SIZE = 148.dp
+private val DEFAULT_MAX_SIZE = 148.dp
 private val LINE_HEIGHT = 0.92.em
 
 @Preview
