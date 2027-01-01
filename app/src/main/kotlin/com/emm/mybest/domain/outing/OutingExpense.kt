@@ -7,4 +7,8 @@ data class OutingExpense(
     val amount: Money,
     val isDrink: Boolean,
     val loggedAt: Instant,
-)
+) {
+    companion object {
+        val MAX_AMOUNT = Money(99_999_99)
+    }
+}

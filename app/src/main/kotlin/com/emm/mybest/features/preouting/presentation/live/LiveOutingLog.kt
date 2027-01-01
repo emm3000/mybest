@@ -129,6 +129,7 @@ class LiveOutingLog(
 private fun LogOutingExpenseResult.toEffect(): PreOutingEffect? = when (this) {
     LogOutingExpenseResult.Logged -> null
     LogOutingExpenseResult.NonPositiveAmount,
+    LogOutingExpenseResult.AmountAboveMaximum,
     LogOutingExpenseResult.NoLiveOuting,
     -> PreOutingEffect.ActionFailed
 }

@@ -78,6 +78,17 @@ class LogDrinkFromNotificationUseCaseTest {
     }
 
     @Test
+    fun `a last drink above the maximum gives no price, so a tap stores nothing and the price is asked`() = runTest {
+        val overMaximum = DRINK.copy(amount = Money(100_000_00))
+        val stored = LiveNotificationFixture(logged = listOf(overMaximum))
+
+        stored.startProcess().logDrink()
+
+        assertEquals(listOf(overMaximum), stored.expenses.stored.getValue(LIVE.id))
+        assertEquals(listOf(null), stored.notifier.history.map { it?.drinkPrice })
+    }
+
+    @Test
     fun `a drink that cannot be written is not counted, and the notification says it failed`() = runTest {
         runCatching { fixture.startProcess(writes = disk).logDrink() }
 

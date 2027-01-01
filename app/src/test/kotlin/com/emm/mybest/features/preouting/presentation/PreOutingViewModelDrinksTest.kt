@@ -5,10 +5,12 @@ import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.outing.OutingExpense
 import com.emm.mybest.features.preouting.presentation.live.AskedAmount
+import com.emm.mybest.features.preouting.presentation.live.ReturnAdvice
 import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.MainDispatcherRule
 import com.emm.mybest.testing.MutableClock
+import com.emm.mybest.ui.components.wristband.WristbandEnd
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -78,6 +80,25 @@ class PreOutingViewModelDrinksTest {
 
         assertNull(liveOuting(viewModel).askedAmount)
         assertEquals(listOf(Money(25_00), Money(30_00), Money(30_00)), loggedPrices)
+    }
+
+    @Test
+    fun `a last drink above the maximum asks the price again and leaves the wristband torn`() = runTest {
+        val viewModel = openLiveOuting(100_000)
+
+        viewModel.tap(PreOutingIntent.OnDrinkClick)
+
+        val outing = liveOuting(viewModel)
+        assertEquals(AskedAmount.DRINK_PRICE, outing.askedAmount)
+        assertEquals(null to WristbandEnd.TORN, outing.drinkPriceLabel to outing.wristbandEnd)
+        assertEquals(listOf(Money(100_000_00)), loggedPrices)
+    }
+
+    @Test
+    fun `with the drinks used up and the last one above the maximum it still says none are left`() = runTest {
+        val viewModel = openLiveOuting(25, 25, 100_000)
+
+        assertEquals(0 to ReturnAdvice.NoDrinksLeft, liveOuting(viewModel).run { drinksLeft to advice })
     }
 
     @Test

@@ -53,6 +53,18 @@ class LogOutingExpenseUseCaseTest {
     }
 
     @Test
+    fun `logs up to 99999 soles and 99 cents, and refuses more for a drink and for an expense`() = runTest {
+        val logExpense = useCase(LIVE)
+
+        val largest = logExpense(Money(99_999_99), isDrink = true)
+        val refused = listOf(true, false).map { logExpense(Money(100_000_00), isDrink = it) }
+
+        assertEquals(LogOutingExpenseResult.Logged, largest)
+        assertEquals(List(2) { LogOutingExpenseResult.AmountAboveMaximum }, refused)
+        assertEquals(listOf(Money(99_999_99)), expenses.stored.getValue(LIVE.id).map { it.amount })
+    }
+
+    @Test
     fun `refuses an expense when there is no outing today`() = runTest {
         assertRefused(useCase(outing = null))
     }

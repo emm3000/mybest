@@ -20,6 +20,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.time.Clock
 
@@ -107,6 +108,20 @@ class CutWristbandUseCaseTest {
                 returnTimeSavedAt(SATURDAY, 4, 59),
             ),
         )
+    }
+
+    @Test
+    fun `two drinks of 17 digits never make the cut save a negative total`() = runTest {
+        val expenses = FakeOutingExpenseRepository()
+        val clock = AppDayClock(FixedClock(SATURDAY_AT_02_00), LIMA)
+        val logExpense = LogOutingExpenseUseCase(outings, expenses, FakeOutingTransaction(), clock)
+        val seventeenDigits = checkNotNull(Money.parseOrNull("90000000000000000"))
+
+        repeat(2) { logExpense(seventeenDigits, isDrink = true) }
+        CutWristbandUseCase(outings, expenses, FakeOutingTransaction(), clock)()
+
+        val spent = savedCheckIn()?.totalSpent
+        assertTrue("stored total: $spent", spent == null || !spent.isNegative)
     }
 
     @Test

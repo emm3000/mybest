@@ -14,5 +14,8 @@ data class LiveOuting(
 
     val drinksLeft: Int get() = limits.drinks - expenses.count { it.isDrink }
 
-    val drinkPrice: Money? get() = expenses.lastOrNull { it.isDrink }?.amount
+    val hasDrinks: Boolean get() = expenses.any { it.isDrink }
+
+    val drinkPrice: Money?
+        get() = expenses.lastOrNull { it.isDrink }?.amount?.takeIf { it <= OutingExpense.MAX_AMOUNT }
 }
