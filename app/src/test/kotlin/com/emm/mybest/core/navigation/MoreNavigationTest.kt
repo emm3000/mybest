@@ -92,7 +92,7 @@ class MoreNavigationTest {
     fun `each launch action on top of Más opens its screen once and Back returns to Más`() {
         val stacks = LAUNCH_ACTIONS.map { action ->
             navigator.navigate(Screen.More)
-            repeat(2) { launch(action, HomeDestination.DAILY_CHECKS) }
+            repeat(2) { launch(action, HomeDestination.PAST_OUTINGS) }
             stackShown().also { navigator.goBack() } to shown()
         }
 
@@ -117,7 +117,7 @@ class MoreNavigationTest {
         openFromMore(Screen.WeeklySummary)
         navigator.navigateFrom(Screen.WeeklySummary, Screen.Debts)
 
-        launch(ACTION_WEEKLY_SUMMARY, HomeDestination.DAILY_CHECKS)
+        launch(ACTION_WEEKLY_SUMMARY, HomeDestination.PAST_OUTINGS)
         assertEquals(listOf(Screen.More, Screen.Debts, Screen.WeeklySummary), stackShown())
 
         navigator.goBack()
@@ -132,8 +132,8 @@ class MoreNavigationTest {
     }
 
     @Test
-    fun `on Sunday evening the launch action of Resumen over the daily checks opens it once and Back returns`() {
-        repeat(2) { launch(ACTION_WEEKLY_SUMMARY, HomeDestination.DAILY_CHECKS) }
+    fun `on Sunday evening the launch action of Resumen over the home opens it once and Back returns`() {
+        repeat(2) { launch(ACTION_WEEKLY_SUMMARY, HomeDestination.PAST_OUTINGS) }
         assertEquals(listOf(Screen.Home, Screen.WeeklySummary), stackShown())
 
         navigator.goBack()

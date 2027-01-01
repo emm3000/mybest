@@ -6,10 +6,7 @@ import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.Debt
 import com.emm.mybest.domain.models.DebtPayment
 import com.emm.mybest.domain.models.InstallmentShare
-import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.testing.FakeDebtRepository
-import com.emm.mybest.testing.FakeOutingRepository
-import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.FixedClock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -26,7 +23,7 @@ private val LIMA = TimeZone.of("America/Lima")
 private val NOVEMBER = YearMonthValue(2026, 11)
 private val DECEMBER = YearMonthValue(2026, 12)
 
-class ObserveNearestInstallmentUseCaseTest {
+class ObserveInstallmentInputsUseCaseTest {
 
     private fun debt(id: Long, name: String, paymentDay: Int, balance: Long = 1_600_00) =
         Debt(id, name, Money(balance), Money(400_00), paymentDay)
@@ -37,9 +34,8 @@ class ObserveNearestInstallmentUseCaseTest {
         payments: List<DebtPayment> = emptyList(),
     ): InstallmentShare? {
         val clock = AppDayClock(FixedClock(LocalDateTime(today, LocalTime(12, 0)).toInstant(LIMA)), LIMA)
-        val estimate = GetEstimatedOutingCostUseCase(FakeSetupRepository(Setup()), FakeOutingRepository())
-        val inputs = ObserveInstallmentInputsUseCase(FakeDebtRepository(debts, payments), clock)
-        return ObserveNearestInstallmentUseCase(inputs, estimate)().first()
+        val inputs = ObserveInstallmentInputsUseCase(FakeDebtRepository(debts, payments), clock)().first()
+        return inputs.nearestShare(estimate = null)
     }
 
     private fun paid(debt: Debt, month: YearMonthValue) = DebtPayment(debt.id, month, debt.installment)
@@ -56,7 +52,7 @@ class ObserveNearestInstallmentUseCaseTest {
     }
 
     @Test
-    fun `emits null when every debt is paid off`() = runTest {
+    fun `nothing is due when every debt is paid off`() = runTest {
         val debts =
             listOf(debt(1, "Parcial", paymentDay = 12, balance = 0), debt(2, "Moto", paymentDay = 3, balance = 0))
 
@@ -64,7 +60,7 @@ class ObserveNearestInstallmentUseCaseTest {
     }
 
     @Test
-    fun `emits null without debts`() = runTest {
+    fun `nothing is due without debts`() = runTest {
         assertNull(nearest(emptyList(), LocalDate(2026, 11, 10)))
     }
 

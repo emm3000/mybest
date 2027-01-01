@@ -51,7 +51,7 @@ class HomeCheckInRoutingTest {
         outings.saveCheckIn(PENDING_FRIDAY.id, FRIDAY_CHECK_IN)
         advanceUntilIdle()
 
-        assertEquals(HomeDestination.DAILY_CHECKS, viewModel.state.value.destination)
+        assertEquals(HomeDestination.PAST_OUTINGS, viewModel.state.value.destination)
     }
 
     @Test
@@ -66,7 +66,7 @@ class HomeCheckInRoutingTest {
     fun `a new Home resets what an older Home published while it loads`() = runTest {
         val olderHome = Any()
         visibleDestination.claim(olderHome)
-        visibleDestination.publish(olderHome, HomeDestination.DAILY_CHECKS)
+        visibleDestination.publish(olderHome, HomeDestination.PAST_OUTINGS)
 
         buildViewModel(FakeOutingRepository(initialOutings = listOf(PENDING_FRIDAY)), FixedClock(SATURDAY_MORNING))
 
@@ -77,7 +77,7 @@ class HomeCheckInRoutingTest {
     fun `an older Home going away keeps what a new Home published`() = runTest {
         val olderHome = Any()
         visibleDestination.claim(olderHome)
-        visibleDestination.publish(olderHome, HomeDestination.DAILY_CHECKS)
+        visibleDestination.publish(olderHome, HomeDestination.PAST_OUTINGS)
         buildViewModel(FakeOutingRepository(initialOutings = listOf(PENDING_FRIDAY)), FixedClock(SATURDAY_MORNING))
         visibleDestination.clear(olderHome)
         advanceUntilIdle()
@@ -86,14 +86,14 @@ class HomeCheckInRoutingTest {
     }
 
     @Test
-    fun `home publishes the daily checks after the check-in is dismissed`() = runTest {
+    fun `home publishes the past outings after the check-in is dismissed`() = runTest {
         val outings = FakeOutingRepository(initialOutings = listOf(PENDING_FRIDAY))
         val viewModel = buildViewModel(outings, FixedClock(SATURDAY_MORNING))
         advanceUntilIdle()
 
-        viewModel.onIntent(HomeIntent.ShowDailyChecks)
+        viewModel.onIntent(HomeIntent.ShowHome)
         advanceUntilIdle()
 
-        assertEquals(HomeDestination.DAILY_CHECKS, visibleDestination.destination.value)
+        assertEquals(HomeDestination.PAST_OUTINGS, visibleDestination.destination.value)
     }
 }

@@ -48,7 +48,7 @@ class HomeViewModelChecksTest {
         types.forEach { onIntent(HomeIntent.ToggleDailyCheck(it)) }
 
     private fun HomeViewModel.doneDays(type: DailyCheckType): Set<DayOfWeek> =
-        state.value.checkWeeks.first { it.type == type }.keptDays
+        checkNotNull(state.value.pastOutings).checkWeeks.first { it.type == type }.keptDays
 
     @Test
     fun `one tap on No tomo punches today and a second one leaves it unanswered`() = runTest {
@@ -77,7 +77,7 @@ class HomeViewModelChecksTest {
     }
 
     @Test
-    fun `a tap after returning on Friday to a Diario loaded on Thursday is saved on Friday`() = runTest {
+    fun `a tap after returning on Friday to a home loaded on Thursday is saved on Friday`() = runTest {
         val viewModel = buildViewModel()
         runCurrent()
 
@@ -97,7 +97,7 @@ class HomeViewModelChecksTest {
 
         clock.instant = FRIDAY_AT_NINE
         viewModel.onIntent(HomeIntent.Resume)
-        assertEquals(THURSDAY, viewModel.state.value.today)
+        assertEquals(DayOfWeek.THURSDAY, viewModel.state.value.pastOutings?.today)
         viewModel.tap(DailyCheckType.GYM)
         runCurrent()
 

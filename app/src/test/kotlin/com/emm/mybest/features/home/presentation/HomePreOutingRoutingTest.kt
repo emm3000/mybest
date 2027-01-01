@@ -4,7 +4,6 @@ import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.core.navigation.HomeVisibleDestination
 import com.emm.mybest.domain.models.Limits
-import com.emm.mybest.domain.models.WonNight
 import com.emm.mybest.domain.usecase.home.HomeDestination
 import com.emm.mybest.testing.FakeOutingRepository
 import com.emm.mybest.testing.FixedClock
@@ -45,39 +44,38 @@ class HomePreOutingRoutingTest {
     }
 
     @Test
-    fun `putting on the wristband opens the live outing`() = runTest {
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
+    fun `during a live outing the app opens on it`() = runTest {
         outings.recordPlanned(FRIDAY, LIMITS)
+
+        val viewModel = buildViewModel()
         advanceUntilIdle()
 
         assertEquals(HomeDestination.LIVE_OUTING, viewModel.state.value.destination)
     }
 
     @Test
-    fun `putting on the wristband after leaving the limits screen opens the live outing`() = runTest {
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-        viewModel.onIntent(HomeIntent.ShowDailyChecks)
-
-        outings.recordPlanned(FRIDAY, LIMITS)
-        advanceUntilIdle()
-
-        assertEquals(HomeDestination.LIVE_OUTING, viewModel.state.value.destination)
-    }
-
-    @Test
-    fun `showing the daily checks leaves the live outing`() = runTest {
-        outings.recordPlanned(FRIDAY, LIMITS)
+    fun `Back from the screen where the wristband was put on shows the home, not the live outing again`() = runTest {
         val viewModel = buildViewModel()
         advanceUntilIdle()
 
-        viewModel.onIntent(HomeIntent.ShowDailyChecks)
+        outings.recordPlanned(FRIDAY, LIMITS)
         viewModel.onIntent(HomeIntent.Resume)
         advanceUntilIdle()
 
-        assertEquals(HomeDestination.DAILY_CHECKS, viewModel.state.value.destination)
+        assertEquals(HomeDestination.PAST_OUTINGS, viewModel.state.value.destination)
+    }
+
+    @Test
+    fun `Back from the live outing the app opened on shows the home`() = runTest {
+        outings.recordPlanned(FRIDAY, LIMITS)
+        val viewModel = buildViewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(HomeIntent.ShowHome)
+        viewModel.onIntent(HomeIntent.Resume)
+        advanceUntilIdle()
+
+        assertEquals(HomeDestination.PAST_OUTINGS, viewModel.state.value.destination)
     }
 
     @Test
@@ -86,11 +84,11 @@ class HomePreOutingRoutingTest {
     }
 
     @Test
-    fun `returning the next afternoon leaves the live outing for the daily checks`() = runTest {
-        assertEquals(HomeDestination.DAILY_CHECKS, destinationAfterSleepingUntil(SATURDAY_AFTERNOON))
+    fun `returning the next afternoon leaves the live outing for the home`() = runTest {
+        assertEquals(HomeDestination.PAST_OUTINGS, destinationAfterSleepingUntil(SATURDAY_AFTERNOON))
     }
 
-    private suspend fun TestScope.destinationAfterSleepingUntil(instant: Instant): HomeDestination {
+    private suspend fun TestScope.destinationAfterSleepingUntil(instant: Instant): HomeDestination? {
         outings.recordPlanned(FRIDAY, LIMITS)
         val clock = MutableClock(FRIDAY_EVENING)
         val viewModel = buildViewModel(clock)
@@ -101,45 +99,5 @@ class HomePreOutingRoutingTest {
         viewModel.onIntent(HomeIntent.Resume)
         advanceUntilIdle()
         return viewModel.state.value.destination
-    }
-
-    @Test
-    fun `the won night stays on the limits screen after the decision`() = runTest {
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-
-        outings.recordWonNight(WonNight(FRIDAY, estimatedCost = null))
-        advanceUntilIdle()
-
-        assertEquals(HomeDestination.PRE_OUTING, viewModel.state.value.destination)
-    }
-
-    @Test
-    fun `showing the daily checks after the decision leaves the limits screen`() = runTest {
-        val viewModel = buildViewModel()
-        advanceUntilIdle()
-        outings.recordWonNight(WonNight(FRIDAY, estimatedCost = null))
-        advanceUntilIdle()
-
-        viewModel.onIntent(HomeIntent.ShowDailyChecks)
-        viewModel.onIntent(HomeIntent.Resume)
-        advanceUntilIdle()
-
-        assertEquals(HomeDestination.DAILY_CHECKS, viewModel.state.value.destination)
-    }
-
-    @Test
-    fun `reopening on the next app day releases the limits screen`() = runTest {
-        val clock = MutableClock(FRIDAY_EVENING)
-        val viewModel = buildViewModel(clock)
-        advanceUntilIdle()
-        outings.recordWonNight(WonNight(FRIDAY, estimatedCost = null))
-        advanceUntilIdle()
-
-        clock.instant = SATURDAY_AFTERNOON
-        viewModel.onIntent(HomeIntent.Resume)
-        advanceUntilIdle()
-
-        assertEquals(HomeDestination.DAILY_CHECKS, viewModel.state.value.destination)
     }
 }

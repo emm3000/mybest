@@ -33,14 +33,8 @@ class ResolveHomeDestinationUseCase(
     private fun destinationOf(time: LocalTime, task: CheckInTask, tonight: Tonight): HomeDestination = when {
         tonight.decision is NightDecision.WentOut -> HomeDestination.LIVE_OUTING
         isMorning(time) && task != CheckInTask.NoTask -> HomeDestination.CHECK_IN
-        time.isInEvening() -> eveningDestinationOf(tonight)
-        else -> HomeDestination.DAILY_CHECKS
-    }
-
-    private fun eveningDestinationOf(tonight: Tonight): HomeDestination = when {
-        tonight.canStayIn && tonight.decision == NightDecision.Undecided -> HomeDestination.PRE_OUTING
-        tonight.appDay.dayOfWeek == DayOfWeek.SUNDAY -> HomeDestination.WEEKLY_SUMMARY
-        else -> HomeDestination.DAILY_CHECKS
+        time.isInEvening() && tonight.appDay.dayOfWeek == DayOfWeek.SUNDAY -> HomeDestination.WEEKLY_SUMMARY
+        else -> HomeDestination.PAST_OUTINGS
     }
 
     private fun isMorning(time: LocalTime): Boolean = time >= APP_DAY_START && time < MORNING_AFTER_CUTOFF

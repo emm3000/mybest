@@ -64,11 +64,10 @@ class LaunchActionRuleTest {
     fun `an action for the screen Home shows on screen stays on Home`() {
         val screens = listOf(
             LaunchActionRule.screenFor(ACTION_CHECK_IN, HomeDestination.CHECK_IN, isHomeVisible = true),
-            LaunchActionRule.screenFor(ACTION_PRE_OUTING, HomeDestination.PRE_OUTING, isHomeVisible = true),
             LaunchActionRule.screenFor(ACTION_WEEKLY_SUMMARY, HomeDestination.WEEKLY_SUMMARY, isHomeVisible = true),
         )
 
-        assertEquals(listOf(Screen.Home, Screen.Home, Screen.Home), screens)
+        assertEquals(listOf(Screen.Home, Screen.Home), screens)
     }
 
     @Test
@@ -79,15 +78,15 @@ class LaunchActionRuleTest {
     }
 
     @Test
-    fun `check-in action pushes the check-in when Home shows the daily checks`() {
-        val screen = LaunchActionRule.screenFor(ACTION_CHECK_IN, HomeDestination.DAILY_CHECKS, isHomeVisible = true)
+    fun `check-in action pushes the check-in when Home shows the past outings`() {
+        val screen = LaunchActionRule.screenFor(ACTION_CHECK_IN, HomeDestination.PAST_OUTINGS, isHomeVisible = true)
 
         assertEquals(Screen.CheckIn, screen)
     }
 
     @Test
     fun `check-in action pushes the check-in when Home shows another embedded screen`() {
-        val screen = LaunchActionRule.screenFor(ACTION_CHECK_IN, HomeDestination.PRE_OUTING, isHomeVisible = true)
+        val screen = LaunchActionRule.screenFor(ACTION_CHECK_IN, HomeDestination.WEEKLY_SUMMARY, isHomeVisible = true)
 
         assertEquals(Screen.CheckIn, screen)
     }
@@ -107,17 +106,17 @@ class LaunchActionRuleTest {
     }
 
     @Test
-    fun `pre-outing action pushes the pre-outing when Home shows the daily checks`() {
-        val screen = LaunchActionRule.screenFor(ACTION_PRE_OUTING, HomeDestination.DAILY_CHECKS, isHomeVisible = true)
+    fun `pre-outing action pushes the pre-outing when Home shows the past outings`() {
+        val screen = LaunchActionRule.screenFor(ACTION_PRE_OUTING, HomeDestination.PAST_OUTINGS, isHomeVisible = true)
 
         assertEquals(Screen.PreOuting, screen)
     }
 
     @Test
-    fun `weekly summary action opens the summary when Home shows the daily checks`() {
+    fun `weekly summary action opens the summary when Home shows the past outings`() {
         val screen = LaunchActionRule.screenFor(
             ACTION_WEEKLY_SUMMARY,
-            HomeDestination.DAILY_CHECKS,
+            HomeDestination.PAST_OUTINGS,
             isHomeVisible = true,
         )
 
@@ -135,7 +134,7 @@ class LaunchActionRuleTest {
     @Test
     fun `the actions of the live notification open the live outing, where Home shows it or on top`() {
         val onHome = LIVE_OUTING_ACTIONS.map { LaunchActionRule.screenFor(it, HomeDestination.LIVE_OUTING, true) }
-        val onTop = LIVE_OUTING_ACTIONS.map { LaunchActionRule.screenFor(it, HomeDestination.DAILY_CHECKS, true) }
+        val onTop = LIVE_OUTING_ACTIONS.map { LaunchActionRule.screenFor(it, HomeDestination.PAST_OUTINGS, true) }
 
         assertEquals(List(3) { Screen.Home }, onHome)
         assertEquals(List(3) { Screen.PreOuting }, onTop)
