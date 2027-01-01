@@ -18,7 +18,7 @@ private const val ACTION_LOG_DRINK = "com.emm.mybest.ACTION_LOG_DRINK"
 private const val ACTION_DISMISS = "com.emm.mybest.ACTION_DISMISS_LIVE_NOTIFICATION"
 private const val EXTRA_APP_DAY = "app_day"
 
-class LiveNotificationReceiver : BroadcastReceiver(), KoinComponent {
+class OutingNotificationReceiver : BroadcastReceiver(), KoinComponent {
 
     private val appScope: CoroutineScope by inject(named(APP_SCOPE_NAME))
     private val logDrink: LogDrinkFromNotificationUseCase by inject()
@@ -51,7 +51,7 @@ class LiveNotificationReceiver : BroadcastReceiver(), KoinComponent {
             intentOf(context, ACTION_DISMISS).putExtra(EXTRA_APP_DAY, appDay.toString())
 
         private fun intentOf(context: Context, action: String): Intent =
-            Intent(context, LiveNotificationReceiver::class.java)
+            Intent(context, OutingNotificationReceiver::class.java)
                 .setAction(action)
                 .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
     }
