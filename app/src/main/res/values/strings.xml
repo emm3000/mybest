@@ -524,6 +524,9 @@
     <string name="past_outing_torn_description">%1$s, %2$s, te pasaste.</string>
     <string name="won_night_band">En casa</string>
     <string name="won_night_description">%1$s, en casa.</string>
+    <string name="past_outings_empty_go_out">Sal.</string>
+    <string name="past_outings_empty_without_regrets">Sin arrepentirte.</string>
+    <string name="past_outings_empty_body">Antes de salir te pones un límite de plata, tragos y hora. En la noche lo ves sin desbloquear el celular. Al llegar sabes cómo cerraste.</string>
     <string name="ticket_money">Gasto máximo</string>
     <string name="ticket_drinks">Tragos</string>
     <string name="ticket_return_time">Vuelvo a las</string>
