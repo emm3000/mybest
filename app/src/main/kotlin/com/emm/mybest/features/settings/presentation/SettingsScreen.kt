@@ -18,9 +18,6 @@ import com.emm.mybest.features.settings.presentation.backup.BackupFileNames
 import com.emm.mybest.features.settings.presentation.backup.BackupRow
 import com.emm.mybest.features.settings.presentation.goals.GoalInputSheet
 import com.emm.mybest.features.settings.presentation.goals.GoalsSection
-import com.emm.mybest.features.settings.presentation.links.CaptureRow
-import com.emm.mybest.features.settings.presentation.links.DebtsRow
-import com.emm.mybest.features.settings.presentation.links.PurchaseGoalRow
 import com.emm.mybest.features.settings.presentation.reminders.ReminderPicker
 import com.emm.mybest.features.settings.presentation.reminders.RemindersSection
 import com.emm.mybest.ui.components.AtelierAppBar
@@ -34,10 +31,7 @@ import org.koin.compose.koinInject
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    onDebtsClick: () -> Unit,
-    onPurchaseGoalClick: () -> Unit,
-    onCaptureClick: () -> Unit,
-    bottomBar: @Composable () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -50,26 +44,23 @@ fun SettingsScreen(
     state.goals.draft?.let { draft -> GoalInputSheet(draft = draft, onIntent = viewModel::onIntent) }
     Scaffold(
         modifier = modifier,
-        topBar = { SettingsAppBar() },
+        topBar = { SettingsAppBar(onBack = onBack) },
         snackbarHost = { HSnackbarHost(snackbarHostState) },
-        bottomBar = bottomBar,
     ) { paddingValues ->
         SettingsBody(
             state = state,
             newExportName = backupFileNames::newExportName,
             onIntent = viewModel::onIntent,
-            onDebtsClick = onDebtsClick,
-            onPurchaseGoalClick = onPurchaseGoalClick,
-            onCaptureClick = onCaptureClick,
             modifier = Modifier.padding(paddingValues),
         )
     }
 }
 
 @Composable
-private fun SettingsAppBar() {
+private fun SettingsAppBar(onBack: () -> Unit) {
     AtelierAppBar(
         title = stringResource(R.string.settings_title),
+        onBack = onBack,
         actions = {
             MicroLabel(
                 text = stringResource(R.string.settings_app_label),
@@ -85,9 +76,6 @@ private fun SettingsBody(
     state: SettingsState,
     newExportName: () -> String,
     onIntent: (SettingsIntent) -> Unit,
-    onDebtsClick: () -> Unit,
-    onPurchaseGoalClick: () -> Unit,
-    onCaptureClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -98,9 +86,6 @@ private fun SettingsBody(
         SettingsHero()
         Hairline()
         GoalsSection(rows = state.goalRows, onIntent = onIntent)
-        DebtsRow(debts = state.debts, onClick = onDebtsClick)
-        PurchaseGoalRow(purchaseGoal = state.purchaseGoal, onClick = onPurchaseGoalClick)
-        CaptureRow(capture = state.capture, onClick = onCaptureClick)
         RemindersSection(reminders = state.reminders, onIntent = onIntent)
         BackupRow(newExportName = newExportName, onIntent = onIntent)
         Hairline()

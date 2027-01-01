@@ -50,7 +50,7 @@ class EntryViewModelScopeTest {
         composeRule.setContent {
             val state = rememberNavigationState(
                 startRoute = Screen.Home,
-                topLevelRoutes = setOf(Screen.Home, Screen.History),
+                topLevelRoutes = setOf(Screen.Home, Screen.More),
             )
             navigator = remember { Navigator(state) }
             val provider = remember { probeEntryProvider() }
@@ -105,15 +105,15 @@ class EntryViewModelScopeTest {
 
     @Test
     fun tabSwitch_keepsTheEntryViewModel() {
-        navigate(Screen.History)
+        navigate(Screen.More)
         navigate(Screen.PhotoViewer("A"))
         val firstInstance = instanceText()
 
         navigate(Screen.Home)
         composeRule.onNodeWithText(HOME_TEXT).assertExists()
-        navigate(Screen.History)
+        navigate(Screen.More)
 
-        composeRule.onNodeWithText(HISTORY_TEXT).assertDoesNotExist()
+        composeRule.onNodeWithText(MORE_TEXT).assertDoesNotExist()
         composeRule.onNodeWithText("A").assertExists()
         composeRule.onNodeWithText(firstInstance).assertExists()
     }
@@ -134,11 +134,11 @@ class EntryViewModelScopeTest {
 private const val INSTANCE_TAG = "instance"
 private const val INSTANCE_PREFIX = "instance #"
 private const val HOME_TEXT = "home"
-private const val HISTORY_TEXT = "history"
+private const val MORE_TEXT = "more"
 
 private fun probeEntryProvider(): (NavKey) -> NavEntry<NavKey> = entryProvider {
     entry<Screen.Home> { Text(HOME_TEXT) }
-    entry<Screen.History> { Text(HISTORY_TEXT) }
+    entry<Screen.More> { Text(MORE_TEXT) }
     entry<Screen.PhotoViewer> { key ->
         EntryProbe(koinViewModel { parametersOf(key.initialPhotoId) })
     }

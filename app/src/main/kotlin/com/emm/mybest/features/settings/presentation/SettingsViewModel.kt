@@ -8,7 +8,6 @@ import com.emm.mybest.core.flow.effectFlow
 import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
 import com.emm.mybest.features.settings.presentation.goals.GoalEditor
 import com.emm.mybest.features.settings.presentation.goals.toGoalRows
-import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
 import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
 import com.emm.mybest.features.settings.presentation.reminders.toRemindersState
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,7 +21,6 @@ class SettingsViewModel(
     private val goalEditor: GoalEditor,
     private val reminderEditor: ReminderEditor,
     private val backupTransfer: BackupTransfer,
-    linkRowsSource: LinkRowsSource,
     appVersionName: String = BuildConfig.VERSION_NAME,
     appVersionCode: Int = BuildConfig.VERSION_CODE,
 ) : ViewModel() {
@@ -35,14 +33,10 @@ class SettingsViewModel(
     val state: StateFlow<SettingsState> = combine(
         goalEditor.goals,
         reminderEditor.openReminder,
-        linkRowsSource.observe(),
-    ) { goals, openReminder, linkRows ->
+    ) { goals, openReminder ->
         SettingsState(
             goals = goals,
             goalRows = goals.setup.toGoalRows(),
-            debts = linkRows.debts,
-            purchaseGoal = linkRows.purchaseGoal,
-            capture = linkRows.capture,
             reminders = goals.setup.toRemindersState(),
             openReminder = openReminder,
             appVersionLabel = appVersionLabel,

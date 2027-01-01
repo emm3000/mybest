@@ -148,10 +148,7 @@ class HomeViewModelTest {
         val viewModel = buildViewModel()
         advanceUntilIdle()
 
-        assertEquals(
-            listOf(HomeShortcut.PRE_OUTING, HomeShortcut.WEEKLY_SUMMARY),
-            viewModel.state.value.shortcuts,
-        )
+        assertEquals(listOf(HomeShortcut.PRE_OUTING), viewModel.state.value.shortcuts)
     }
 
     @Test

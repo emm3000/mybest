@@ -13,7 +13,7 @@ class NavigatorTest {
     private val state = NavigationState(
         startRoute = Screen.Home,
         topLevelRoute = mutableStateOf(Screen.Home),
-        backStacks = listOf(Screen.Home, Screen.History).associateWith { NavBackStack<NavKey>(it) },
+        backStacks = TOP_LEVEL_SCREENS.associateWith { NavBackStack<NavKey>(it) },
     )
     private val navigator = Navigator(state)
 
@@ -31,6 +31,7 @@ class NavigatorTest {
 
     @Test
     fun `the result of an outing cut over Historia goes back to Diario and leaves no wristband behind`() {
+        navigator.navigate(Screen.More)
         navigator.navigate(Screen.History)
         navigator.navigate(Screen.PreOuting)
 
@@ -38,7 +39,7 @@ class NavigatorTest {
         navigator.goBack()
 
         assertEquals(Screen.Home to true, state.topLevelRoute to navigator.isStartRouteShown)
-        assertEquals(listOf(Screen.History), stackOf(Screen.History))
+        assertEquals(listOf(Screen.More), stackOf(Screen.More))
     }
 
     @Test
@@ -63,16 +64,17 @@ class NavigatorTest {
 
     @Test
     fun `the result of a check-in takes the place of its form, so Back goes where the form was opened`() {
+        navigator.navigate(Screen.More)
         navigator.navigate(Screen.History)
         navigator.navigate(Screen.CheckIn)
 
         navigator.replace(Screen.CheckIn, RESULT)
-        assertEquals(listOf(Screen.History, RESULT), stackOf(Screen.History))
+        assertEquals(listOf(Screen.More, Screen.History, RESULT), stackOf(Screen.More))
 
         navigator.goBack()
 
-        assertEquals(Screen.History, state.topLevelRoute)
-        assertEquals(listOf(Screen.History), stackOf(Screen.History))
+        assertEquals(Screen.More, state.topLevelRoute)
+        assertEquals(listOf(Screen.More, Screen.History), stackOf(Screen.More))
     }
 
     @Test
@@ -87,13 +89,14 @@ class NavigatorTest {
 
     @Test
     fun `closing the form of a check-in twice over Historia stays in Historia`() {
+        navigator.navigate(Screen.More)
         navigator.navigate(Screen.History)
         navigator.navigate(Screen.CheckIn)
 
         repeat(2) { navigator.close(Screen.CheckIn) }
 
-        assertEquals(Screen.History, state.topLevelRoute)
-        assertEquals(listOf(Screen.History), stackOf(Screen.History))
+        assertEquals(Screen.More, state.topLevelRoute)
+        assertEquals(listOf(Screen.More, Screen.History), stackOf(Screen.More))
     }
 
     @Test

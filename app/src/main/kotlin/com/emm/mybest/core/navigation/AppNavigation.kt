@@ -38,12 +38,7 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 
-private val TOP_LEVEL_SCREENS = setOf(
-    Screen.Home,
-    Screen.WeeklySummary,
-    Screen.History,
-    Screen.Settings,
-)
+internal val TOP_LEVEL_SCREENS = setOf(Screen.Home, Screen.More)
 
 @Composable
 fun AppNavigation(
@@ -99,6 +94,7 @@ internal fun rememberBottomBar(current: Screen, navigator: Navigator): @Composab
 
 private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey> = entryProvider {
     homeEntry(navigator)
+    moreEntry(navigator)
     entry<Screen.AddWeight> {
         val viewModel: AddWeightViewModel = koinViewModel()
         AddWeightScreen(
@@ -127,8 +123,8 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         val viewModel: HistoryViewModel = koinViewModel()
         HistoryScreen(
             viewModel = viewModel,
+            onBack = { navigator.close(Screen.History) },
             onSeePhotosClick = { navigator.navigateFrom(Screen.History, Screen.Photos) },
-            bottomBar = rememberBottomBar(Screen.History, navigator),
             modifier = Modifier,
         )
     }
@@ -143,10 +139,7 @@ private fun appEntryProvider(navigator: Navigator): (NavKey) -> NavEntry<NavKey>
         val viewModel: SettingsViewModel = koinViewModel()
         SettingsScreen(
             viewModel = viewModel,
-            onDebtsClick = { navigator.navigateFrom(Screen.Settings, Screen.Debts) },
-            onPurchaseGoalClick = { navigator.navigateFrom(Screen.Settings, Screen.PurchaseGoal) },
-            onCaptureClick = { navigator.navigateFrom(Screen.Settings, Screen.NotificationCapture) },
-            bottomBar = rememberBottomBar(Screen.Settings, navigator),
+            onBack = { navigator.close(Screen.Settings) },
             modifier = Modifier,
         )
     }
