@@ -16,6 +16,7 @@ import com.emm.mybest.testing.FixedClock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -52,4 +53,12 @@ internal fun TestScope.act(viewModel: CheckInViewModel, vararg intents: CheckInI
     intents.forEach(viewModel::onIntent)
     advanceUntilIdle()
     return viewModel.state.value
+}
+
+internal fun TestScope.openedResults(viewModel: CheckInViewModel): List<Long> {
+    val opened = mutableListOf<Long>()
+    val screen = backgroundScope.launch { viewModel.resultToOpen.serveEach { opened += it } }
+    runCurrent()
+    screen.cancel()
+    return opened
 }

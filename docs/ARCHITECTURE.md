@@ -37,7 +37,7 @@ Each back stack entry has its own saved state and ViewModel store, so a ViewMode
 
 A notification or launcher shortcut starts `MainActivity` with an action from `NavigationActions.kt`. `LaunchActionRule` picks the screen and makes sure an action runs once. It also picks the panel or the cut that an action of the live notification opens.
 
-An effect is lost when its screen is gone. Two one-shot events cross that gap as a `PendingRequest`, which waits until the screen in front serves it: the result after a cut, which the root of the app opens because the saved check-in takes the live outing off Diario, and the prompt of a launch action, which the live outing opens once it is on screen.
+An effect is lost when its screen is gone. Three one-shot events cross that gap as a `PendingRequest`, which waits until a screen serves it: the result after a cut, which the root of the app opens because the saved check-in takes the live outing off Diario; the result after a check-in, which its ViewModel holds so that a rotation during the save does not lose it; and the prompt of a launch action, which the live outing opens once it is on screen.
 
 ## Time
 

@@ -96,15 +96,25 @@ class CheckInViewModelTest {
         val viewModel = checkInViewModel(repository)
         stateOf(viewModel)
 
-        viewModel.effect.test {
-            act(viewModel, *answerPlanned, CheckInIntent.OnSaveClick)
-            assertEquals(CheckInEffect.OpenResult(PLANNED.id), awaitItem())
-        }
+        act(viewModel, *answerPlanned, CheckInIntent.OnSaveClick)
+
+        assertEquals(listOf(PLANNED.id), openedResults(viewModel))
 
         assertEquals(
             CheckIn(Money(260_00), 5, LocalTime(1, 40), mood = 2),
             repository.observeAll().first().single().checkIn,
         )
+    }
+
+    @Test
+    fun `a result saved while no screen listens waits for the next one, which takes it once`() = runTest {
+        val viewModel = checkInViewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
+        stateOf(viewModel)
+
+        act(viewModel, *answerPlanned, CheckInIntent.OnSaveClick)
+
+        assertEquals(listOf(PLANNED.id), openedResults(viewModel))
+        assertEquals(emptyList<Long>(), openedResults(viewModel))
     }
 
     @Test
@@ -154,11 +164,10 @@ class CheckInViewModelTest {
         val viewModel = checkInViewModel(FakeOutingRepository(initialOutings = listOf(OLDER_UNPLANNED, PLANNED)))
         stateOf(viewModel)
 
-        viewModel.effect.test {
-            val next = act(viewModel, *answerUnplanned, CheckInIntent.OnSaveClick)
-            assertEquals(CheckInEffect.OpenResult(OLDER_UNPLANNED.id), awaitItem())
-            assertEquals("VIE · 23 OCT" to CheckInForm(), next.dayLabel to next.form)
-        }
+        val next = act(viewModel, *answerUnplanned, CheckInIntent.OnSaveClick)
+
+        assertEquals(listOf(OLDER_UNPLANNED.id), openedResults(viewModel))
+        assertEquals("VIE · 23 OCT" to CheckInForm(), next.dayLabel to next.form)
     }
 
     @Test
@@ -168,14 +177,10 @@ class CheckInViewModelTest {
         stateOf(viewModel)
         act(viewModel, *answerPlanned)
 
-        viewModel.effect.test {
-            viewModel.onIntent(CheckInIntent.OnSaveClick)
-            viewModel.onIntent(CheckInIntent.OnSaveClick)
-            advanceUntilIdle()
-            assertEquals(CheckInEffect.OpenResult(PLANNED.id), awaitItem())
-            expectNoEvents()
-        }
+        viewModel.onIntent(CheckInIntent.OnSaveClick)
+        viewModel.onIntent(CheckInIntent.OnSaveClick)
 
+        assertEquals(listOf(PLANNED.id), openedResults(viewModel))
         assertEquals(1, repository.saveCheckInCalls)
     }
 
