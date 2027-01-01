@@ -2,6 +2,7 @@ package com.emm.mybest.di
 
 import androidx.test.platform.app.InstrumentationRegistry
 import com.emm.mybest.domain.usecase.goal.KeepOutingLeftoverUseCase
+import com.emm.mybest.domain.usecase.goal.ObserveOutingLeftoverUseCase
 import com.emm.mybest.domain.usecase.outing.CutWristbandUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
@@ -31,7 +32,8 @@ class OutingGraphTest {
     }
 
     @Test
-    fun the_app_graph_resolves_the_use_case_that_keeps_a_leftover() {
+    fun the_app_graph_resolves_the_use_cases_of_a_leftover() {
+        assertNotNull(appGraph.koin.get<ObserveOutingLeftoverUseCase>())
         assertNotNull(appGraph.koin.get<KeepOutingLeftoverUseCase>())
     }
 }

@@ -78,6 +78,7 @@ import com.emm.mybest.domain.usecase.debts.SaveDebtUseCase
 import com.emm.mybest.domain.usecase.goal.AddGoalContributionUseCase
 import com.emm.mybest.domain.usecase.goal.KeepOutingLeftoverUseCase
 import com.emm.mybest.domain.usecase.goal.ObserveGoalProgressUseCase
+import com.emm.mybest.domain.usecase.goal.ObserveOutingLeftoverUseCase
 import com.emm.mybest.domain.usecase.goal.SavePurchaseGoalUseCase
 import com.emm.mybest.domain.usecase.history.GetHistoryUseCase
 import com.emm.mybest.domain.usecase.history.GetLogbookUseCase
@@ -325,6 +326,7 @@ val appModule = module {
     factory { SavePurchaseGoalUseCase(get()) }
     factory { AddGoalContributionUseCase(get(), get()) }
     factory { KeepOutingLeftoverUseCase(get(), get()) }
+    factory { ObserveOutingLeftoverUseCase(get(), get()) }
     factory { LinkRowsSource(get(), get(), get()) }
     factory { PurchaseGoalUseCases(get(), get(), get(), get(), get()) }
     viewModel { PurchaseGoalViewModel(get()) }
