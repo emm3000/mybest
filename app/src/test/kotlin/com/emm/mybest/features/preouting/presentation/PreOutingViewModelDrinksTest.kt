@@ -63,6 +63,7 @@ class PreOutingViewModelDrinksTest {
     fun `choosing a price logs the drink and closes the panel`() = runTest {
         val viewModel = openLiveOuting()
         send(viewModel, PreOutingIntent.OnDrinkClick)
+        advanceTimeBy(1.seconds)
 
         viewModel.tap(PreOutingIntent.OnAmountClick(Money(25_00)))
 
@@ -115,6 +116,7 @@ class PreOutingViewModelDrinksTest {
     fun `a second tap on a price before the panel closes logs one drink`() = runTest {
         val viewModel = openLiveOuting()
         send(viewModel, PreOutingIntent.OnDrinkClick)
+        advanceTimeBy(1.seconds)
 
         viewModel.tap(
             PreOutingIntent.OnAmountClick(Money(25_00)),
@@ -129,6 +131,7 @@ class PreOutingViewModelDrinksTest {
     fun `a drink tapped while the first price is being saved logs at that price`() = runTest {
         val viewModel = openLiveOuting()
         send(viewModel, PreOutingIntent.OnDrinkClick)
+        advanceTimeBy(1.seconds)
 
         expenses.writeTime = 2.seconds
         viewModel.tap(PreOutingIntent.OnAmountClick(Money(25_00)))
@@ -143,6 +146,7 @@ class PreOutingViewModelDrinksTest {
     fun `closing the panel logs nothing`() = runTest {
         val viewModel = openLiveOuting()
         send(viewModel, PreOutingIntent.OnDrinkClick)
+        advanceTimeBy(1.seconds)
 
         viewModel.tap(PreOutingIntent.OnAmountDismiss, PreOutingIntent.OnAmountClick(Money(25_00)))
 

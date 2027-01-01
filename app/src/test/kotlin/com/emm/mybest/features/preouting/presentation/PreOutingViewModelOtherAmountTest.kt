@@ -233,6 +233,7 @@ class PreOutingViewModelOtherAmountTest {
             liveOuting(viewModel).otherAmount,
         )
         expenses.failure = null
+        advanceTimeBy(1.seconds)
         send(viewModel, logButtonClick(viewModel))
         assertNull(liveOuting(viewModel).askedAmount)
         assertEquals(listOf(DRINK_AT_25, Money(8_20) to false), logged)
