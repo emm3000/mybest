@@ -38,7 +38,7 @@ adb -s $S shell am start -n $PKG/.MainActivity
 
 ## Clock
 
-The device clock is the only time source: `di/AppModule.kt` binds `Clock.System`, and there is no debug override. The time zone is read once per process, and waits inside the app do not react to a clock jump.
+The device clock is the only time source: `di/AppModule.kt` binds `Clock.System`, and there is no debug override. The app day follows a change of time zone at once; reminder times in Ajustes read it once per process. Waits inside the app do not react to a clock jump.
 
 **After every clock or time-zone change, force-stop and relaunch:** `adb -s $S shell am force-stop $PKG`. Only the cases that test a live rollover (A-001, C-007) skip this and wait in real time.
 
@@ -92,15 +92,22 @@ Each reminder is unique periodic work named `pre_outing_reminder_friday`, `pre_o
 | W3 | List queued work: `adb -s $S shell am broadcast -a androidx.work.diagnostics.REQUEST_DIAGNOSTICS -p $PKG`, then `adb -s $S logcat -d -s WM-DiagnosticsWrkr`. Tags read `reminder-time:<HH:MM>@<zone>` | Proven |
 | W4 | Open the screen a notification opens: `adb -s $S shell am start -f 0x20000000 -n $PKG/.MainActivity -a com.emm.mybest.<ACTION>` with `ACTION_PRE_OUTING`, `ACTION_CHECK_IN`, `ACTION_DEBTS`, `ACTION_ADD_WEIGHT`, `ACTION_ADD_PHOTO` or `ACTION_WEEKLY_SUMMARY`. During a live outing, also `ACTION_DRINK_PRICE`, `ACTION_OTHER_EXPENSE` and `ACTION_CUT_WRISTBAND` | Proven. Tests the routing, not the worker. The flag is `FLAG_ACTIVITY_SINGLE_TOP`, which the notifications use: without it a second activity opens over the first |
 
-See what was posted with `adb -s $S shell dumpsys notification --noredact` (look for `pkg=com.emm.mybest`). Open the shade with `adb -s $S shell cmd statusbar expand-notifications`. Channels: `weight_reminder`, `pre_outing_reminder`, `check_in_reminder`, `photo_reminder`, `debt_reminder`, `live_outing`.
+See what was posted with `adb -s $S shell dumpsys notification --noredact` (look for `pkg=com.emm.mybest`). Open the shade with `adb -s $S shell cmd statusbar expand-notifications`. Channels: `weight_reminder`, `pre_outing_reminder`, `check_in_reminder`, `photo_reminder`, `debt_reminder`, `live_outing`, `return_reminder`.
 
 `uiautomator dump` fails while the countdown of the live notification is on screen: take its coordinates from a screenshot.
 
-A reboot puts the emulator back on the host's clock. To test one during a live outing, plan it on the real app day.
+A reboot puts the emulator back on the host's clock and on the time zone of its boot flag. To test one during a live outing, plan it on the real app day. Before 05:00, boot with a zone where it is already later.
 
-The system removes the live notification after an elapsed time, counted from its last update, so moving the clock past 05:00 does not remove it. Set the clock first, let the app post it, and wait.
+Moving the clock past 05:00 makes the app remove the live notification. To see the system remove it without the app, set the clock first, let the app post it, and wait.
 
 Revoke the permission with `adb -s $S shell pm revoke $PKG android.permission.POST_NOTIFICATIONS`.
+
+### Return reminder
+
+It is an alarm of `AlarmManager`, not a job. A force-stop drops it, and opening the app sets it again. The system can take some seconds to finish a force-stop, so list the alarm before you go on. Kill the process with `adb -s $S shell am kill $PKG`, which keeps it.
+
+- List it: `adb -s $S shell dumpsys alarm`, and look for `ACTION_UPDATE_RETURN_REMINDER`. It is set for half of the time left until the last minutes, so its time is not the time of the reminder.
+- Force Doze: `adb -s $S shell dumpsys battery unplug`, screen off, then `adb -s $S shell dumpsys deviceidle force-idle`. Check it with `adb -s $S shell dumpsys deviceidle get deep`, which must say `IDLE` until the end. Undo it with `dumpsys deviceidle unforce` and `dumpsys battery reset`.
 
 ## Notification capture
 
