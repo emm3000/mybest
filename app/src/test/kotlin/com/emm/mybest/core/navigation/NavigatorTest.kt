@@ -42,6 +42,15 @@ class NavigatorTest {
     }
 
     @Test
+    fun `a screen already on top is not opened twice`() {
+        navigator.navigate(Screen.PreOuting)
+
+        navigator.navigate(Screen.PreOuting)
+
+        assertEquals(listOf(Screen.Home, Screen.PreOuting), stackOf(Screen.Home))
+    }
+
+    @Test
     fun `the result of an outing cut over another screen of Diario goes back to Diario`() {
         navigator.navigate(Screen.AddWeight)
         navigator.navigate(Screen.PreOuting)
