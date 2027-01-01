@@ -3,6 +3,8 @@ package com.emm.mybest.core.datetime
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MutableClock
 import com.emm.mybest.testing.VirtualTimeClock
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -18,6 +20,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -109,6 +112,15 @@ class AppDayClockTest {
     }
 
     @Test
+    fun `observeToday emits the new app day that began while the collector was busy`() = runTest {
+        val clock = AppDayClock(VirtualTimeClock(lima(FRIDAY, 23), this), LIMA)
+
+        val days = clock.observeToday().onEach { delay(7.hours) }.take(2).toList()
+
+        assertEquals(listOf(FRIDAY, SATURDAY), days)
+    }
+
+    @Test
     fun `observeToday completes when the clock did not advance`() = runTest {
         val days = clockAt(lima(FRIDAY, 23)).observeToday().toList()
 
@@ -149,6 +161,44 @@ class AppDayClockTest {
     }
 
     @Test
+    fun `a time of an app day before 05_00 falls on the next date`() {
+        val clock = clockAt(lima(FRIDAY, 12))
+
+        assertEquals(lima(FRIDAY, 23, 30), clock.instantOf(FRIDAY, LocalTime(23, 30)))
+        assertEquals(lima(SATURDAY, 2), clock.instantOf(FRIDAY, LocalTime(2, 0)))
+    }
+
+    @Test
+    fun `observeMinutes emits now and at the start of each minute`() = runTest {
+        val start = lima(FRIDAY, 23, 58)
+        val clock = AppDayClock(VirtualTimeClock(start + 40.seconds, this), LIMA)
+
+        val instants = clock.observeMinutes().take(3).toList()
+
+        assertEquals(listOf(start + 40.seconds, lima(FRIDAY, 23, 59), lima(SATURDAY, 0)), instants)
+    }
+
+    @Test
+    fun `observeMinutes emits at once when the app returns after the phone slept`() = runTest {
+        val systemClock = MutableClock(lima(FRIDAY, 23))
+        val clock = AppDayClock(systemClock, LIMA)
+        val instants = mutableListOf<Instant>()
+        backgroundScope.launch { clock.observeMinutes().toList(instants) }
+        runCurrent()
+
+        systemClock.instant = lima(SATURDAY, 1, 40)
+        clock.noticeReturn()
+        runCurrent()
+
+        assertEquals(listOf(lima(FRIDAY, 23), lima(SATURDAY, 1, 40)), instants)
+    }
+
+    @Test
+    fun `observeMinutes completes when the clock did not advance`() = runTest {
+        assertEquals(listOf(lima(FRIDAY, 23)), clockAt(lima(FRIDAY, 23)).observeMinutes().toList())
+    }
+
+    @Test
     fun `observeLocalDateTime emits at each listed time`() = runTest {
         val clock = AppDayClock(VirtualTimeClock(lima(FRIDAY, 11, 30), this), LIMA)
 
@@ -171,6 +221,21 @@ class AppDayClockTest {
         val times = clock.observeLocalDateTime(listOf(NOON, EVENING)).take(2).toList()
 
         assertEquals(LocalDateTime(2026, 10, 24, 12, 0), times.last())
+    }
+
+    @Test
+    fun `observeLocalDateTime emits at once when the app returns after the phone slept`() = runTest {
+        val systemClock = MutableClock(lima(FRIDAY, 11))
+        val clock = AppDayClock(systemClock, LIMA)
+        val times = mutableListOf<LocalDateTime>()
+        backgroundScope.launch { clock.observeLocalDateTime(listOf(NOON)).toList(times) }
+        runCurrent()
+
+        systemClock.instant = lima(FRIDAY, 19)
+        clock.noticeReturn()
+        runCurrent()
+
+        assertEquals(listOf(LocalDateTime(2026, 10, 23, 11, 0), LocalDateTime(2026, 10, 23, 19, 0)), times)
     }
 
     @Test

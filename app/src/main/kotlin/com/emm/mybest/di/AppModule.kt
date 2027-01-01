@@ -94,6 +94,7 @@ import com.emm.mybest.domain.usecase.onboarding.ObserveOnboardingCompletedUseCas
 import com.emm.mybest.domain.usecase.onboarding.SetOnboardingCompletedUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
+import com.emm.mybest.domain.usecase.outing.ObserveMinutesToReturnUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveOutingResultUseCase
 import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.photo.DeletePhotoUseCase
@@ -205,6 +206,7 @@ val appModule = module {
     factory { LogOutingExpenseUseCase(get(), get(), get()) }
     factory { UndoLastOutingExpenseUseCase(get(), get(), get()) }
     factory { ObserveLiveOutingUseCase(get(), get(), get()) }
+    factory { ObserveMinutesToReturnUseCase(get()) }
 
     single { get<AppDatabase>().debtDao() }
     single { get<AppDatabase>().purchaseGoalDao() }
