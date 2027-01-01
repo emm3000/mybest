@@ -241,8 +241,8 @@ class HomeViewModelTest {
     @Test
     fun `a pending outing adds the check-in shortcut`() = runTest {
         val outing = Outing(1, FRIDAY, OutingKind.PLANNED, Limits(Money(150_00), 4, LocalTime(1, 30)), checkIn = null)
-        val viewModel =
-            buildViewModel(HomeUseCasesFixture(outings = FakeOutingRepository(initialOutings = listOf(outing))))
+        val fixture = HomeUseCasesFixture(outings = FakeOutingRepository(initialOutings = listOf(outing)))
+        val viewModel = buildViewModel(fixture, FixedClock(SATURDAY_MORNING))
         advanceUntilIdle()
 
         assertEquals(HomeShortcut.entries, viewModel.state.value.shortcuts)

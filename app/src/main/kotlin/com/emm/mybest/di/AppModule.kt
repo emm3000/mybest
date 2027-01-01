@@ -234,7 +234,7 @@ val appModule = module {
     factory { ObserveWeekProgressUseCase(get(), get()) }
     factory { ToggleDailyCheckUseCase(get()) }
     factory { RecordDailyCheckUseCase(get()) }
-    factory { ObserveHasPendingCheckInUseCase(get()) }
+    factory { ObserveHasPendingCheckInUseCase(get(), get()) }
     factory { HomeUseCases(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { ResolveHomeDestinationUseCase(get(), get(), get()) }
 
