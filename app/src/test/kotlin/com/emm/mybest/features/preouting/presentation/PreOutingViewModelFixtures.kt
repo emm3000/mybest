@@ -1,5 +1,6 @@
 package com.emm.mybest.features.preouting.presentation
 
+import androidx.lifecycle.SavedStateHandle
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.CheckIn
@@ -142,6 +143,7 @@ internal fun preOutingViewModel(
     clock: AppDayClock = AppDayClock(FixedClock(eveningOf(scenario.today)), LIMA),
     timeSource: TimeSource = TestTimeSource(),
     resultRequest: OutingResultRequest = OutingResultRequest(),
+    savedState: SavedStateHandle = SavedStateHandle(),
 ): PreOutingViewModel {
     val setup = FakeSetupRepository(scenario.setup)
     val transaction = FakeOutingTransaction()
@@ -171,8 +173,11 @@ internal fun preOutingViewModel(
             CurrentPrompt(timeSource),
         ),
         resultRequest = resultRequest,
+        chosenLimits = ChosenLimits(savedState),
     )
 }
+
+internal fun SavedStateHandle.afterProcessDeath() = SavedStateHandle(keys().associateWith { key -> get<Any>(key) })
 
 internal fun TestScope.open(viewModel: PreOutingViewModel): PreOutingViewModel {
     backgroundScope.launch { viewModel.state.collect {} }

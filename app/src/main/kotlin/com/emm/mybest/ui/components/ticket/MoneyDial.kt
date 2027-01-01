@@ -2,7 +2,6 @@ package com.emm.mybest.ui.components.ticket
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.core.money.MoneyLimitScale
@@ -31,10 +30,5 @@ internal class MoneyDial(initialMoney: Money) {
     companion object {
         const val FIRST_NOTCH = 1f
         val LAST_NOTCH = MoneyLimitScale.HIGHEST.cents.toFloat() / MoneyLimitScale.STEP.cents
-
-        val Saver = Saver<MoneyDial, Long>(
-            save = { it.money.cents },
-            restore = { MoneyDial(Money(it)) },
-        )
     }
 }

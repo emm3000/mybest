@@ -12,8 +12,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -34,13 +34,13 @@ import com.emm.mybest.core.money.formatPenWithoutZeroCents
 import com.emm.mybest.ui.components.wristband.FittedNumber
 import com.emm.mybest.ui.theme.WristbandInk
 import com.emm.mybest.ui.theme.WristbandType
-import kotlinx.coroutines.flow.collectIndexed
+import kotlinx.coroutines.flow.drop
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 @Composable
 internal fun MoneyCell(initialMoney: Money, onMoneyChange: (Money) -> Unit, modifier: Modifier = Modifier) {
-    val dial = rememberSaveable(saver = MoneyDial.Saver) { MoneyDial(initialMoney) }
+    val dial = remember { MoneyDial(initialMoney) }
     val notchWidth = with(LocalDensity.current) { NOTCH_WIDTH.toPx() }
     val scrollState = rememberScrollableState { delta -> -dial.turnBy(-delta / notchWidth) * notchWidth }
     val label = stringResource(R.string.ticket_money)
@@ -73,8 +73,8 @@ private fun ReportMoney(dial: MoneyDial, onMoneyChange: (Money) -> Unit) {
     val haptic = LocalHapticFeedback.current
     val currentOnMoneyChange by rememberUpdatedState(onMoneyChange)
     LaunchedEffect(dial) {
-        snapshotFlow { dial.money }.collectIndexed { index, money ->
-            if (index > 0) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        snapshotFlow { dial.money }.drop(1).collect { money ->
+            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
             currentOnMoneyChange(money)
         }
     }

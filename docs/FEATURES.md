@@ -55,6 +55,7 @@ Check tickets:
 ## Limits screen (`preouting`)
 
 - Asks "¿Hasta dónde hoy?" on the limits ticket: money, drinks and return time. They start from the last planned outing, each moved to the nearest value offered. With no planned outing, they start on the fixed values of `OfferedLimits.firstTime`.
+- What the user changes on the ticket stays until the screen is closed or the app day ends, also when the system kills the app.
 - Below the ticket, one context line for the money on the dial: the outing goes over the monthly limit, its share of the purchase goal or that it already pays it, or its share of the nearest installment. With none of them, a prompt opens the purchase goal.
 - "Ponerme la pulsera" plans the outing with the limits on the ticket.
 - "Hoy me quedo en casa" appears only on Friday and Saturday app days. The won night keeps the estimated outing cost of that moment.

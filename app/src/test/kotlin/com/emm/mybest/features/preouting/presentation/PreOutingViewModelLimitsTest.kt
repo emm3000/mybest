@@ -52,15 +52,6 @@ class PreOutingViewModelLimitsTest {
     }
 
     @Test
-    fun `the starting amount the dial reports is not a change by the user`() = runTest {
-        val viewModel = open(preOutingViewModel(outings))
-
-        send(viewModel, PreOutingIntent.OnMoneyChange(FIRST_TIME_LIMITS.money))
-
-        assertEquals(FIRST_TIME_LIMITS, undecided(viewModel)?.limits)
-    }
-
-    @Test
     fun `limits left on the ticket do not reach the next app day`() = runTest {
         val viewModel = preOutingViewModel(
             outings,
