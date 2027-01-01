@@ -2,6 +2,7 @@ package com.emm.mybest.features.debts.presentation
 
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.core.money.formatPen
+import com.emm.mybest.core.money.toInputText
 import com.emm.mybest.domain.models.Debt
 import com.emm.mybest.domain.models.DebtListItem
 import com.emm.mybest.domain.validation.DebtDraft
@@ -41,12 +42,6 @@ internal fun DebtFormState.withValue(field: DebtFormField, value: String): DebtF
         DebtFormField.PAYMENT_DAY -> copy(paymentDay = value)
     }
     return edited.copy(errors = emptySet())
-}
-
-private fun Money.toInputText(): String {
-    val soles = cents / Money.CENTS_PER_SOL
-    val remainder = cents % Money.CENTS_PER_SOL
-    return if (remainder == 0L) soles.toString() else "%d.%02d".format(soles, remainder)
 }
 
 private fun parseBalance(input: String): Money? {

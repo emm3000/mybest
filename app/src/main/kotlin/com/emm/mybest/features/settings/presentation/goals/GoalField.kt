@@ -3,6 +3,7 @@ package com.emm.mybest.features.settings.presentation.goals
 import androidx.annotation.StringRes
 import com.emm.mybest.R
 import com.emm.mybest.core.money.Money
+import com.emm.mybest.core.money.toInputText
 import com.emm.mybest.domain.models.DailyCheckType
 import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.domain.validation.WeightInputValidator
@@ -32,18 +33,12 @@ internal val GoalField.labelRes: Int
 internal fun GoalField.inputIn(setup: Setup): String = when (this) {
     GoalField.TARGET_WEIGHT -> setup.targetWeightKg?.toString()?.removeSuffix(".0")
     GoalField.MONTHLY_OUTING_LIMIT -> setup.monthlyOutingLimit?.toString()
-    GoalField.TYPICAL_OUTING_COST -> setup.typicalOutingCost?.toInput()
+    GoalField.TYPICAL_OUTING_COST -> setup.typicalOutingCost?.toInputText()
     GoalField.WEEKLY_GYM -> setup.weeklyTargets[DailyCheckType.GYM]?.toString()
     GoalField.WEEKLY_DIET -> setup.weeklyTargets[DailyCheckType.DIET]?.toString()
     GoalField.WEEKLY_ENGLISH -> setup.weeklyTargets[DailyCheckType.ENGLISH]?.toString()
     GoalField.WEEKLY_ALCOHOL -> setup.weeklyTargets[DailyCheckType.ALCOHOL]?.toString()
 }.orEmpty()
-
-private fun Money.toInput(): String {
-    val soles = cents / Money.CENTS_PER_SOL
-    val fraction = cents % Money.CENTS_PER_SOL
-    return if (fraction == 0L) "$soles" else "$soles.%02d".format(fraction)
-}
 
 internal fun GoalField.withInputOrNull(setup: Setup, input: String): Setup? = when (this) {
     GoalField.TARGET_WEIGHT -> setup.withTargetWeight(input)

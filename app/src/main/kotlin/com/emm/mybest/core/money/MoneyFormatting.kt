@@ -16,3 +16,5 @@ fun Money.formatPen(): String {
 }
 
 fun Money.formatPenWithoutZeroCents(): String = formatPen().removeSuffix(".00")
+
+fun Money.toInputText(): String = formatPenWithoutZeroCents().removePrefix("$PEN_SYMBOL ").replace(",", "")
