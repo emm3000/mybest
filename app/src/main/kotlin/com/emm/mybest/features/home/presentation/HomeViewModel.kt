@@ -87,7 +87,10 @@ class HomeViewModel(
             is HomeIntent.AnswerAlcohol -> answerAlcohol(intent.hasDrunk)
             HomeIntent.DefineWeeklyTarget -> _effect.tryEmit(HomeEffect.NavigateToSettings)
             HomeIntent.ShowDailyChecks -> showDailyChecks()
-            HomeIntent.Resume -> resumes.update { it + 1 }
+            HomeIntent.Resume -> {
+                appDayClock.noticeReturn()
+                resumes.update { it + 1 }
+            }
         }
     }
 

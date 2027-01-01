@@ -11,6 +11,7 @@ Covers daily checks, weigh-ins, photos, the calendar, notification capture and r
 | C-005 | 02:00 counts for the previous day | P0 | E | S-C0, Clock Tue 2026-11-10 02:00 | Tap Dieta; then K13; Historia tap Mon 9 and Tue 10 | Mon 9 detail shows Dieta "Sí"; Tue 10 Dieta unchecked (§2, ADR 0003) | C-005 |
 | C-006 | 04:58 vs 05:00 | P1 | E | S-C0, K5 | Tap Inglés at 04:58; set Sat 05:00; relaunch | Inglés belongs to Fri 6; Sat shows "HOY · 0 DE 4" | — |
 | C-007 | Live rollover at 05:00 | P2 | E | S-C0, K5, Diario open | Wait 3 min real time | Diario resets to the new day without relaunch | — |
+| C-059 | New day after returning to the app | P0 | E | S-C0, K1 | 1) Tap Gym, go to the launcher, note `pidof $PKG` 2) Set Thu 2026-11-05 09:00 with M1, no force-stop 3) Reopen, note `pidof $PKG` 4) Tap Dieta; Historia tap Wed 4 and Thu 5 | Same process in 1) and 3); Diario reopens on "HOY · 0 DE 4"; Thu 5 has Dieta "Sí" and Wed 4 keeps Gym "Sí" (ADR 0003) | — |
 | C-008 | Week runs Monday to Sunday | P2 | E | S-C0 | Gym at K11 (Mon 03:00) and at K12 | K11 tap counts in week Nov 2–8; K12 tap starts the new week "1/4" | — |
 | C-009 | Fast repeated toggles | P3 | X | S-C0 | Tap Gym 5 times fast | Final state checked (odd count); History day matches | — |
 | C-010 | Check labels for accessibility | P3 | X | S-C0 | uiautomator dump of the checks | Each check exposes its label text and a checkable state; NO/SÍ are selectable | — |
