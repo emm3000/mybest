@@ -44,8 +44,8 @@ private const val PAGER_INITIAL = PAGER_COUNT / 2
 @Composable
 fun HistoryScreen(
     viewModel: HistoryViewModel,
+    onBack: () -> Unit,
     onSeePhotosClick: () -> Unit,
-    bottomBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -75,10 +75,7 @@ fun HistoryScreen(
     Scaffold(
         modifier = modifier,
         containerColor = AtelierBackground,
-        topBar = {
-            AtelierAppBar(title = stringResource(R.string.history_title))
-        },
-        bottomBar = bottomBar,
+        topBar = { AtelierAppBar(title = stringResource(R.string.history_title), onBack = onBack) },
         snackbarHost = { if (state.dayDetail == null) HSnackbarHost(snackbarHostState) },
     ) { padding ->
         HistoryPagerContent(

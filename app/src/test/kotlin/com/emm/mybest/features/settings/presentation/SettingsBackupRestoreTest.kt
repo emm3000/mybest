@@ -6,15 +6,9 @@ import com.emm.mybest.domain.usecase.ExportDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.ObserveSetupUseCase
 import com.emm.mybest.domain.usecase.RestoreDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.UpdateSetupUseCase
-import com.emm.mybest.domain.usecase.capture.ObserveCaptureSummaryUseCase
-import com.emm.mybest.domain.usecase.debts.ObserveDebtSummaryUseCase
 import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
 import com.emm.mybest.features.settings.presentation.goals.GoalEditor
-import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
 import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
-import com.emm.mybest.testing.FakeDebtRepository
-import com.emm.mybest.testing.FakeNotificationCaptureRepository
-import com.emm.mybest.testing.FakePurchaseGoalRepository
 import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.MainDispatcherRule
 import io.mockk.coEvery
@@ -55,11 +49,6 @@ class SettingsBackupRestoreTest {
                     coEvery { this@mockk.invoke(any()) } returns restoreResult
                 },
                 appRestarter = appRestarter,
-            ),
-            linkRowsSource = LinkRowsSource(
-                ObserveDebtSummaryUseCase(FakeDebtRepository()),
-                FakePurchaseGoalRepository(),
-                ObserveCaptureSummaryUseCase(FakeNotificationCaptureRepository()),
             ),
         )
     }

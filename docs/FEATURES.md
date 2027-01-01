@@ -6,9 +6,9 @@ Each screen lives in `features/<name>/presentation/`, under `app/src/main/kotlin
 
 ## Getting around
 
-The app opens on Diario, with nothing to set first. There are four tabs: Diario, Resumen, Historia and Ajustes. Every other screen opens on top of a tab.
+The app opens on Diario, with nothing to set first. There are two tabs: Diario and Más. Every other screen opens on top of the tab in use, without the bottom bar, and Back returns to what was there.
 
-A notification opens its own screen: limits, live outing, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
+A notification opens its own screen, once: limits, live outing, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
 
 ## Diario (`home`)
 
@@ -22,9 +22,9 @@ The Home tab picks what to show:
 | 18:00–05:00 on a Sunday app day | Weekly summary |
 | Any other time | Daily checks |
 
-"Ver mis checks de hoy" leaves the picked screen for the daily checks.
+"Ver mis checks de hoy" leaves the picked screen for the daily checks. The weekly summary has no back arrow here.
 
-The daily checks view has the check tickets, shortcuts, the next installment, and the latest weight and photo. Shortcuts to the limits screen and the weekly summary are always there; the one to the check-in only when an outing of an earlier app day is pending.
+The daily checks view has the check tickets, shortcuts, the next installment, and the latest weight and photo. The shortcut to the limits screen is always there; the one to the check-in only when an outing of an earlier app day is pending.
 
 Check tickets:
 
@@ -102,6 +102,10 @@ Shown once per outing, a while before its return time, so the user can ask for a
 - The result is a screen of its own, after the check-in and after a cut. "Listo" and Back close it: after a cut they go to Diario, after a check-in to where its form was opened.
 - "Ahora no" leaves the outing pending.
 
+## Más (`more`)
+
+The list of the other screens: Resumen, Historia, Peso, Fotos, Deudas, Meta de compra, Captura de notificaciones and Ajustes. Three rows also show a value: how many debts there are and their total, the name and price of the goal, and whether capture is on and for how many apps.
+
 ## Resumen (`summary`)
 
 One Monday to Sunday week: outings, limits kept, relapses and return time, checks against targets, weight and money. Two buttons move between weeks. A past week shows today's debt balance and labels it so.
@@ -139,7 +143,7 @@ Trunk and face photos taken with the system camera, in one timeline per type. Th
 
 ## Ajustes (`settings`)
 
-Goals and limits, reminder times, the weigh-in day, the photo reminder switch and backup. Rows open debts, the purchase goal and notification capture. Any value can be cleared.
+Goals and limits, reminder times, the weigh-in day, the photo reminder switch and backup. Any value can be cleared.
 
 ## Notification capture (`capture`)
 

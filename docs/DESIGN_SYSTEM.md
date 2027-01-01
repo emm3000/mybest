@@ -48,7 +48,7 @@ In `ui/components/`:
 | `HAlertDialog` | Confirm or cancel; `isDangerous` makes the confirm button red |
 | `HBottomSheet` | Modal bottom sheet |
 | `HSnackbarHost`, `HSnackbar` | Snackbars |
-| `HBottomNavigationBar` | The four tabs. The labels share one size and shrink together until all fit on one line |
+| `HBottomNavigationBar` | The two tabs, Diario and Más |
 | `LimitRow`, `LimitInput`, `LimitTimeValue` | Rows for money, drinks and return time, in the check-in |
 | `LimitOutcomeState.message()` | The sentence for a kept or exceeded limit |
 | `ReminderTimePickerDialog` | Time picker, used for reminders and return times |

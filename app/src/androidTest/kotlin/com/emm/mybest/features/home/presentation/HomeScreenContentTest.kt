@@ -18,7 +18,7 @@ class HomeScreenContentTest {
             AtelierTheme {
                 HomeScreenContent(
                     state = HomeState(isLoading = true),
-                    callbacks = HomeCallbacks({}, {}, {}, {}, {}, {}),
+                    callbacks = HomeCallbacks({}, {}, {}, {}),
                     onIntent = {},
                 )
             }

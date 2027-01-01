@@ -1,24 +1,29 @@
-package com.emm.mybest.features.settings.presentation.links
+package com.emm.mybest.features.more.presentation
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.emm.mybest.core.flow.SUBSCRIPTION_TIMEOUT_MS
 import com.emm.mybest.core.money.formatPen
 import com.emm.mybest.domain.repository.PurchaseGoalRepository
 import com.emm.mybest.domain.usecase.capture.ObserveCaptureSummaryUseCase
 import com.emm.mybest.domain.usecase.debts.ObserveDebtSummaryUseCase
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 
-class LinkRowsSource(
-    private val observeDebtSummary: ObserveDebtSummaryUseCase,
-    private val purchaseGoalRepository: PurchaseGoalRepository,
-    private val observeCaptureSummary: ObserveCaptureSummaryUseCase,
-) {
+class MoreViewModel(
+    observeDebtSummary: ObserveDebtSummaryUseCase,
+    purchaseGoalRepository: PurchaseGoalRepository,
+    observeCaptureSummary: ObserveCaptureSummaryUseCase,
+) : ViewModel() {
 
-    internal fun observe(): Flow<LinkRowsState> = combine(
+    val state: StateFlow<MoreState> = combine(
         observeDebtSummary(),
         purchaseGoalRepository.observeGoal(),
         observeCaptureSummary(),
     ) { debtSummary, purchaseGoal, captureSummary ->
-        LinkRowsState(
+        MoreState(
             debts = DebtsRowState(
                 count = debtSummary.count,
                 totalLabel = debtSummary.totalBalance.formatPen().takeIf { debtSummary.count > 0 },
@@ -32,11 +37,9 @@ class LinkRowsSource(
                 selectedAppCount = captureSummary.selectedAppCount,
             ),
         )
-    }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
+        initialValue = MoreState(),
+    )
 }
-
-internal data class LinkRowsState(
-    val debts: DebtsRowState,
-    val purchaseGoal: PurchaseGoalRowState,
-    val capture: CaptureRowState,
-)

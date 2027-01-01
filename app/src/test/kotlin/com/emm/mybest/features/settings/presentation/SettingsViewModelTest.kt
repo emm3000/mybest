@@ -3,8 +3,6 @@ package com.emm.mybest.features.settings.presentation
 import app.cash.turbine.test
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.DailyCheckType
-import com.emm.mybest.domain.models.Debt
-import com.emm.mybest.domain.models.PurchaseGoal
 import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.domain.repository.AppRestarter
 import com.emm.mybest.domain.repository.BackupRepository.ExportResult
@@ -13,27 +11,18 @@ import com.emm.mybest.domain.usecase.ExportDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.ObserveSetupUseCase
 import com.emm.mybest.domain.usecase.RestoreDatabaseBackupUseCase
 import com.emm.mybest.domain.usecase.UpdateSetupUseCase
-import com.emm.mybest.domain.usecase.capture.ObserveCaptureSummaryUseCase
-import com.emm.mybest.domain.usecase.debts.ObserveDebtSummaryUseCase
 import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
 import com.emm.mybest.features.settings.presentation.goals.GoalDraft
 import com.emm.mybest.features.settings.presentation.goals.GoalEditor
 import com.emm.mybest.features.settings.presentation.goals.GoalField
 import com.emm.mybest.features.settings.presentation.goals.GoalInputError
-import com.emm.mybest.features.settings.presentation.links.DebtsRowState
-import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
-import com.emm.mybest.features.settings.presentation.links.PurchaseGoalRowState
 import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
 import com.emm.mybest.features.settings.presentation.reminders.ReminderField
-import com.emm.mybest.testing.FakeDebtRepository
-import com.emm.mybest.testing.FakeNotificationCaptureRepository
-import com.emm.mybest.testing.FakePurchaseGoalRepository
 import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.MainDispatcherRule
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
@@ -54,8 +43,6 @@ class SettingsViewModelTest {
         versionName: String = "1.0",
         versionCode: Int = 1,
         setupRepository: FakeSetupRepository = FakeSetupRepository(),
-        debtRepository: FakeDebtRepository = FakeDebtRepository(),
-        purchaseGoalRepository: FakePurchaseGoalRepository = FakePurchaseGoalRepository(),
     ): SettingsViewModel = SettingsViewModel(
         goalEditor = GoalEditor(
             ObserveSetupUseCase(setupRepository),
@@ -69,11 +56,6 @@ class SettingsViewModelTest {
             exportDatabaseBackupUseCase = exportUseCase,
             restoreDatabaseBackupUseCase = restoreUseCase,
             appRestarter = mockk<AppRestarter>(relaxUnitFun = true),
-        ),
-        linkRowsSource = LinkRowsSource(
-            ObserveDebtSummaryUseCase(debtRepository),
-            purchaseGoalRepository,
-            ObserveCaptureSummaryUseCase(FakeNotificationCaptureRepository()),
         ),
         appVersionName = versionName,
         appVersionCode = versionCode,
@@ -94,28 +76,6 @@ class SettingsViewModelTest {
             assertEquals("v1.0 · 1", item.appVersionLabel)
             cancelAndIgnoreRemainingEvents()
         }
-    }
-
-    @Test
-    fun `state exposes the debt summary`() = runTest {
-        stubDefaults()
-        val debts = listOf(Debt(1, "Tarjeta", Money(320_000), Money(42_000), paymentDay = 15))
-        val viewModel = buildViewModel(debtRepository = FakeDebtRepository(debts))
-
-        val debtsState = viewModel.state.first { it.debts.count > 0 }.debts
-
-        assertEquals(DebtsRowState(count = 1, totalLabel = "S/ 3,200.00"), debtsState)
-    }
-
-    @Test
-    fun `state exposes the purchase goal name and price`() = runTest {
-        stubDefaults()
-        val repository = FakePurchaseGoalRepository(PurchaseGoal("Zapatillas", Money(450_00)))
-        val viewModel = buildViewModel(purchaseGoalRepository = repository)
-
-        val goalState = viewModel.state.first { it.purchaseGoal.name != null }.purchaseGoal
-
-        assertEquals(PurchaseGoalRowState(name = "Zapatillas", priceLabel = "S/ 450.00"), goalState)
     }
 
     @Test

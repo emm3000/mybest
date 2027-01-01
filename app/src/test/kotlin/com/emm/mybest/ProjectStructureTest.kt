@@ -32,7 +32,7 @@ class ProjectStructureTest {
         "core/coroutines" to 1,
         "core/datetime" to 10,
         "core/money" to 5,
-        "core/navigation" to 24,
+        "core/navigation" to 23,
         "core/permission" to 2,
         "data" to 2,
         "data/capture" to 1,

@@ -35,8 +35,6 @@ private fun rememberHomeCallbacks(navigator: Navigator): HomeCallbacks =
         HomeCallbacks(
             onWeightClick = { navigator.navigateFrom(Screen.Home, Screen.AddWeight) },
             onPhotoClick = { navigator.navigateFrom(Screen.Home, Screen.Photos) },
-            onSettingsClick = { navigator.navigateFrom(Screen.Home, Screen.Settings) },
-            onHistoryClick = { navigator.navigateFrom(Screen.Home, Screen.History) },
             onShortcutClick = { shortcut -> navigator.navigateFrom(Screen.Home, shortcut.screen()) },
             onInstallmentClick = { navigator.navigateFrom(Screen.Home, Screen.Debts) },
         )
@@ -45,7 +43,6 @@ private fun rememberHomeCallbacks(navigator: Navigator): HomeCallbacks =
 private fun HomeShortcut.screen(): Screen = when (this) {
     HomeShortcut.PRE_OUTING -> Screen.PreOuting
     HomeShortcut.CHECK_IN -> Screen.CheckIn
-    HomeShortcut.WEEKLY_SUMMARY -> Screen.WeeklySummary
 }
 
 @Composable
@@ -67,9 +64,9 @@ private fun HomeRoutedContent(destination: HomeDestination, onClose: () -> Unit,
             modifier = Modifier,
         )
         HomeDestination.WEEKLY_SUMMARY -> SummaryScreen(
-            koinViewModel(),
-            summaryCallbacks(navigator, shown = Screen.Home),
-            onClose,
+            viewModel = koinViewModel(),
+            callbacks = summaryCallbacks(navigator, shown = Screen.Home),
+            onBack = null,
             modifier = Modifier,
         )
         HomeDestination.DAILY_CHECKS -> Unit

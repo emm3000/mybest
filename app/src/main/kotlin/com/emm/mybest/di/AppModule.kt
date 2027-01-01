@@ -163,6 +163,7 @@ import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
 import com.emm.mybest.features.history.presentation.notes.NoteEditor
 import com.emm.mybest.features.home.presentation.HomeUseCases
 import com.emm.mybest.features.home.presentation.HomeViewModel
+import com.emm.mybest.features.more.presentation.MoreViewModel
 import com.emm.mybest.features.photo.presentation.ComparePhotosViewModel
 import com.emm.mybest.features.photo.presentation.PhotosViewModel
 import com.emm.mybest.features.photo.presentation.viewer.PhotoViewerViewModel
@@ -176,7 +177,6 @@ import com.emm.mybest.features.settings.presentation.SettingsViewModel
 import com.emm.mybest.features.settings.presentation.backup.BackupFileNames
 import com.emm.mybest.features.settings.presentation.backup.BackupTransfer
 import com.emm.mybest.features.settings.presentation.goals.GoalEditor
-import com.emm.mybest.features.settings.presentation.links.LinkRowsSource
 import com.emm.mybest.features.settings.presentation.reminders.ReminderEditor
 import com.emm.mybest.features.summary.presentation.SummaryViewModel
 import com.emm.mybest.features.weight.presentation.AddWeightViewModel
@@ -355,7 +355,7 @@ val appModule = module {
     viewModel { (initialPhotoId: String) -> PhotoViewerViewModel(initialPhotoId, get(), get()) }
     factory { BackupFileNames(Clock.System, TimeZone.currentSystemDefault()) }
     factory { BackupTransfer(get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get()) }
 
     factory { ObserveDebtListUseCase(get(), get()) }
     factory { ObserveDebtSummaryUseCase(get()) }
@@ -369,7 +369,7 @@ val appModule = module {
     factory { AddGoalContributionUseCase(get(), get()) }
     factory { KeepOutingLeftoverUseCase(get(), get()) }
     factory { ObserveOutingLeftoverUseCase(get(), get()) }
-    factory { LinkRowsSource(get(), get(), get()) }
+    viewModel { MoreViewModel(get(), get(), get()) }
     factory { PurchaseGoalUseCases(get(), get(), get(), get(), get()) }
     viewModel { PurchaseGoalViewModel(get()) }
 

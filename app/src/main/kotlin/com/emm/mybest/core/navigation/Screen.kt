@@ -9,6 +9,9 @@ sealed interface Screen : NavKey {
     data object Home : Screen
 
     @Serializable
+    data object More : Screen
+
+    @Serializable
     data object AddWeight : Screen
 
     @Serializable
