@@ -22,6 +22,7 @@ import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.navigation.AppNavigation
 import com.emm.mybest.core.navigation.LaunchActionRule
 import com.emm.mybest.core.permission.NotificationPermissionRule
+import com.emm.mybest.domain.reminder.ReminderRecovery
 import com.emm.mybest.ui.theme.AtelierTheme
 import org.koin.android.ext.android.inject
 
@@ -30,6 +31,7 @@ class MainActivity : ComponentActivity() {
     private var intentAction by mutableStateOf<String?>(null)
     private var wasNotificationPermissionRequested = false
     private val appDayClock: AppDayClock by inject()
+    private val reminderRecovery: ReminderRecovery by inject()
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) {}
@@ -65,6 +67,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         appDayClock.noticeReturn()
+        reminderRecovery.noticeReturn()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

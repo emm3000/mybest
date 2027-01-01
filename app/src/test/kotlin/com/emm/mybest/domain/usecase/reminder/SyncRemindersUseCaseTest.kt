@@ -4,11 +4,15 @@ import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.domain.reminder.CheckInReminderScheduler
 import com.emm.mybest.domain.reminder.DebtReminderScheduler
 import com.emm.mybest.domain.reminder.PreOutingReminderScheduler
+import com.emm.mybest.domain.reminder.ReminderRecovery
 import com.emm.mybest.domain.reminder.ReminderScheduler
 import com.emm.mybest.domain.reminder.ReminderSchedulers
 import com.emm.mybest.domain.reminder.WeekendReminderSchedulers
 import com.emm.mybest.domain.reminder.WeightReminderScheduler
+import com.emm.mybest.domain.repository.SetupRepository
 import com.emm.mybest.testing.FakeSetupRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -24,9 +28,13 @@ private val MORNING = LocalTime(10, 0)
 
 private abstract class RecordingScheduler : ReminderScheduler {
     val calls = mutableListOf<LocalTime?>()
+    val recovered = mutableListOf<LocalTime>()
+    var failure: Exception? = null
 
-    override suspend fun schedule(time: LocalTime) {
+    override suspend fun schedule(time: LocalTime, isJobLost: Boolean) {
+        failure?.let { throw it }
         calls += time
+        if (isJobLost) recovered += time
     }
 
     override suspend fun cancel() {
@@ -42,9 +50,11 @@ private class RecordingDebtScheduler : RecordingScheduler(), DebtReminderSchedul
 
 private class RecordingWeightScheduler : WeightReminderScheduler {
     val calls = mutableListOf<Pair<DayOfWeek, LocalTime>?>()
+    val recovered = mutableListOf<Pair<DayOfWeek, LocalTime>>()
 
-    override suspend fun schedule(day: DayOfWeek, time: LocalTime) {
+    override suspend fun schedule(day: DayOfWeek, time: LocalTime, isJobLost: Boolean) {
         calls += day to time
+        if (isJobLost) recovered += day to time
     }
 
     override suspend fun cancel() {
@@ -54,6 +64,22 @@ private class RecordingWeightScheduler : WeightReminderScheduler {
 
 private val WEIGH_IN = Setup(weighInDay = DayOfWeek.FRIDAY, weighInReminderTime = MORNING)
 
+private val EVERY_REMINDER = WEIGH_IN.copy(
+    preOutingReminderTime = EVENING,
+    checkInReminderTime = MORNING,
+    debtReminderTime = LATE_EVENING,
+)
+
+private class SetupUnreadableOnce(private val repository: FakeSetupRepository) : SetupRepository by repository {
+    private var reads = 0
+    private val remindersOfOneSync = 4
+
+    override fun observe(): Flow<Setup> = flow {
+        if (reads++ < remindersOfOneSync) error("the setup cannot be read")
+        repository.observe().collect(::emit)
+    }
+}
+
 class SyncRemindersUseCaseTest {
 
     private val repository = FakeSetupRepository()
@@ -62,13 +88,23 @@ class SyncRemindersUseCaseTest {
     private val weighIn = RecordingWeightScheduler()
     private val debt = RecordingDebtScheduler()
 
-    private fun TestScope.startSync() {
+    private val recovery = ReminderRecovery { true }
+    private val logged = mutableListOf<Throwable>()
+
+    private fun TestScope.startSync(setups: SetupRepository = repository) {
         backgroundScope.launch {
             SyncRemindersUseCase(
-                repository,
+                setups,
                 ReminderSchedulers(WeekendReminderSchedulers(preOuting, checkIn), weighIn, debt),
+                recovery,
+                logged::add,
             )()
         }
+        runCurrent()
+    }
+
+    private fun TestScope.returnToTheApp() {
+        recovery.noticeReturn()
         runCurrent()
     }
 
@@ -202,5 +238,96 @@ class SyncRemindersUseCaseTest {
         save(Setup(debtReminderTime = null))
 
         assertEquals(listOf<LocalTime?>(null, MORNING, null), debt.calls)
+    }
+
+    @Test
+    fun `a recovery brings back the job of every reminder that is on`() = runTest {
+        startSync()
+        save(EVERY_REMINDER)
+        recovery.request()
+
+        returnToTheApp()
+
+        assertEquals(listOf(EVENING), preOuting.recovered)
+        assertEquals(listOf(MORNING), checkIn.recovered)
+        assertEquals(listOf(DayOfWeek.FRIDAY to MORNING), weighIn.recovered)
+        assertEquals(listOf(LATE_EVENING), debt.recovered)
+    }
+
+    @Test
+    fun `a recovery gives no job to a reminder that is off`() = runTest {
+        startSync()
+        save(EVERY_REMINDER.copy(debtReminderTime = null, weighInReminderTime = null))
+        recovery.request()
+
+        returnToTheApp()
+
+        assertEquals(listOf(EVENING), preOuting.recovered)
+        assertEquals(emptyList<LocalTime>(), debt.recovered)
+        assertEquals(emptyList<Pair<DayOfWeek, LocalTime>>(), weighIn.recovered)
+    }
+
+    @Test
+    fun `coming back again after a recovery schedules nothing`() = runTest {
+        startSync()
+        save(EVERY_REMINDER)
+        recovery.request()
+        returnToTheApp()
+        val callsAfterRecovery = preOuting.calls.toList()
+
+        returnToTheApp()
+
+        assertEquals(listOf(EVENING), preOuting.recovered)
+        assertEquals(callsAfterRecovery, preOuting.calls)
+    }
+
+    @Test
+    fun `a reminder that cannot be scheduled is logged and the others still get theirs`() = runTest {
+        val diskFull = IllegalStateException("disk is full")
+        preOuting.failure = diskFull
+        startSync()
+
+        save(EVERY_REMINDER)
+
+        assertEquals(listOf<Throwable>(diskFull), logged)
+        assertEquals(MORNING, checkIn.calls.last())
+        assertEquals(DayOfWeek.FRIDAY to MORNING, weighIn.calls.last())
+        assertEquals(LATE_EVENING, debt.calls.last())
+    }
+
+    @Test
+    fun `a reminder that could not be scheduled follows its next change of time`() = runTest {
+        preOuting.failure = IllegalStateException("disk is full")
+        startSync()
+        save(Setup(preOutingReminderTime = EVENING))
+        preOuting.failure = null
+
+        save(Setup(preOutingReminderTime = LATE_EVENING))
+
+        assertEquals(listOf<LocalTime?>(null, LATE_EVENING), preOuting.calls)
+    }
+
+    @Test
+    fun `a reminder that could not be scheduled is tried again when the app comes back`() = runTest {
+        preOuting.failure = IllegalStateException("disk is full")
+        startSync()
+        save(Setup(preOutingReminderTime = EVENING))
+        preOuting.failure = null
+
+        returnToTheApp()
+
+        assertEquals(listOf(EVENING), preOuting.recovered)
+    }
+
+    @Test
+    fun `a setup that cannot be read is logged and read again when the app comes back`() = runTest {
+        repository.save(EVERY_REMINDER)
+        startSync(SetupUnreadableOnce(repository))
+        assertEquals(List(4) { "the setup cannot be read" }, logged.map { it.message })
+
+        returnToTheApp()
+
+        assertEquals(listOf<LocalTime?>(EVENING), preOuting.calls)
+        assertEquals(listOf<LocalTime?>(LATE_EVENING), debt.calls)
     }
 }

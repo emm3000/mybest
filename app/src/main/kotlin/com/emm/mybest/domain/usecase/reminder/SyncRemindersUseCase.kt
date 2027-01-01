@@ -1,12 +1,16 @@
 package com.emm.mybest.domain.usecase.reminder
 
+import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.domain.models.Setup
+import com.emm.mybest.domain.reminder.ReminderRecovery
 import com.emm.mybest.domain.reminder.ReminderScheduler
 import com.emm.mybest.domain.reminder.ReminderSchedulers
 import com.emm.mybest.domain.repository.SetupRepository
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
 
@@ -16,33 +20,49 @@ import kotlinx.datetime.LocalTime
 class SyncRemindersUseCase(
     private val setupRepository: SetupRepository,
     private val schedulers: ReminderSchedulers,
+    private val recovery: ReminderRecovery,
+    private val logFailure: (Throwable) -> Unit,
 ) {
 
     /**
      * Never returns: schedules or cancels each reminder whenever its time changes, including the first emission at
-     * app start.
+     * app start, and starts over when a recovery starts.
      */
-    suspend operator fun invoke() = coroutineScope {
-        launch { sync(Setup::preOutingReminderTime, schedulers.weekend.preOuting) }
-        launch { sync(Setup::checkInReminderTime, schedulers.weekend.checkIn) }
-        launch { syncWeighIn() }
-        launch { sync(Setup::debtReminderTime, schedulers.debt) }
+    suspend operator fun invoke() {
+        recovery.starts.map { true }.onStart { emit(false) }.collectLatest { areJobsLost -> syncAll(areJobsLost) }
     }
 
-    private suspend fun sync(field: (Setup) -> LocalTime?, scheduler: ReminderScheduler) {
-        setupRepository.observe().map(field).distinctUntilChanged().collect { time ->
-            if (time == null) scheduler.cancel() else scheduler.schedule(time)
+    private suspend fun syncAll(areJobsLost: Boolean) = coroutineScope {
+        launch { sync(Setup::preOutingReminderTime, schedulers.weekend.preOuting, areJobsLost) }
+        launch { sync(Setup::checkInReminderTime, schedulers.weekend.checkIn, areJobsLost) }
+        launch { syncWeighIn(areJobsLost) }
+        launch { sync(Setup::debtReminderTime, schedulers.debt, areJobsLost) }
+    }
+
+    private suspend fun sync(field: (Setup) -> LocalTime?, scheduler: ReminderScheduler, isJobLost: Boolean) =
+        applyEachChange(field) { time ->
+            if (time == null) scheduler.cancel() else scheduler.schedule(time, isJobLost)
         }
+
+    private suspend fun syncWeighIn(isJobLost: Boolean) =
+        applyEachChange({ it.weighInDay to it.weighInReminderTime }) { (day, time) ->
+            if (day == null || time == null) {
+                schedulers.weighIn.cancel()
+            } else {
+                schedulers.weighIn.schedule(day, time, isJobLost)
+            }
+        }
+
+    private suspend fun <T> applyEachChange(field: (Setup) -> T, apply: suspend (T) -> Unit) {
+        attempt {
+            setupRepository.observe().map(field).distinctUntilChanged().collect { value ->
+                attempt { apply(value) }.onFailure(::recoverLater)
+            }
+        }.onFailure(::recoverLater)
     }
 
-    private suspend fun syncWeighIn() {
-        setupRepository.observe().map { it.weighInDay to it.weighInReminderTime }.distinctUntilChanged()
-            .collect { (day, time) ->
-                if (day == null || time == null) {
-                    schedulers.weighIn.cancel()
-                } else {
-                    schedulers.weighIn.schedule(day, time)
-                }
-            }
+    private fun recoverLater(failure: Throwable) {
+        logFailure(failure)
+        recovery.request()
     }
 }

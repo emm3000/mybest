@@ -4,6 +4,8 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import com.emm.mybest.domain.reminder.ReminderDelays
 import com.emm.mybest.testing.FixedClock
+import com.emm.mybest.testing.failedOperation
+import com.emm.mybest.testing.succeededOperation
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -30,13 +32,14 @@ class CheckInReminderSchedulerImplTest {
     )
 
     init {
-        every { workManager.enqueueUniquePeriodicWork(capture(names), any(), capture(requests)) } returns mockk()
+        every { workManager.cancelUniqueWork(any()) } returns succeededOperation()
+        every { workManager.enqueueUniquePeriodicWork(capture(names), any(), capture(requests)) } returns succeededOperation()
         every { workManager.getWorkInfosForUniqueWorkFlow(CHECK_IN_REMINDER_WORK_NAME) } returns flowOf(emptyList())
     }
 
     @Test
     fun `schedules the check-in worker daily under its own work name`() = runTest {
-        scheduler.schedule(LocalTime(10, 0))
+        scheduler.schedule(LocalTime(10, 0), isJobLost = false)
 
         assertEquals(listOf(CHECK_IN_REMINDER_WORK_NAME), names)
         assertEquals(CheckInReminderWorker::class.java.name, requests.single().workSpec.workerClassName)
@@ -47,5 +50,16 @@ class CheckInReminderSchedulerImplTest {
         scheduler.cancel()
 
         verify(exactly = 1) { workManager.cancelUniqueWork(CHECK_IN_REMINDER_WORK_NAME) }
+    }
+
+    @Test
+    fun `a reminder that cannot be cancelled throws its cause`() = runTest {
+        every {
+            workManager.cancelUniqueWork(CHECK_IN_REMINDER_WORK_NAME)
+        } returns failedOperation(IllegalStateException("disk is full"))
+
+        val failure = runCatching { scheduler.cancel() }.exceptionOrNull()
+
+        assertEquals("disk is full", failure?.message)
     }
 }

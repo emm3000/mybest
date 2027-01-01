@@ -12,11 +12,16 @@ class CheckInReminderSchedulerImpl(
     private val reminderDelays: ReminderDelays,
 ) : CheckInReminderScheduler {
 
-    override suspend fun schedule(time: LocalTime) {
-        workManager.scheduleDailyReminder<CheckInReminderWorker>(CHECK_IN_REMINDER_WORK_NAME, time, reminderDelays)
+    override suspend fun schedule(time: LocalTime, isJobLost: Boolean) {
+        workManager.scheduleDailyReminder<CheckInReminderWorker>(
+            CHECK_IN_REMINDER_WORK_NAME,
+            time,
+            reminderDelays,
+            isJobLost,
+        )
     }
 
     override suspend fun cancel() {
-        workManager.cancelUniqueWork(CHECK_IN_REMINDER_WORK_NAME)
+        workManager.cancelReminder(CHECK_IN_REMINDER_WORK_NAME)
     }
 }
