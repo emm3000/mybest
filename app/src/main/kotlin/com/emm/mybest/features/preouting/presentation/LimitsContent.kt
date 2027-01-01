@@ -148,6 +148,12 @@ private fun LimitsContentWeekdayPreview() {
     LimitsOnFriday(ContextLine.GoalShare("Zapatillas", percent = 25), outingNumber = 2, canStayIn = false)
 }
 
+@Preview(widthDp = 914, heightDp = 411)
+@Composable
+private fun LimitsContentLandscapePreview() {
+    LimitsOnFriday(ContextLine.GoalPrompt)
+}
+
 @Preview(fontScale = 2f)
 @Composable
 private fun LimitsContentLargeFontPreview() {
