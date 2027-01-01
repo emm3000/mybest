@@ -25,6 +25,7 @@ import com.emm.mybest.data.SetupRepositoryImpl
 import com.emm.mybest.data.WeightRepositoryImpl
 import com.emm.mybest.data.capture.InstalledAppsRepositoryImpl
 import com.emm.mybest.data.capture.NotificationAccessCheckerImpl
+import com.emm.mybest.data.media.ArrivalImageFilesImpl
 import com.emm.mybest.data.media.PhotoCaptureFilesImpl
 import com.emm.mybest.data.media.PhotoFileNames
 import com.emm.mybest.data.outing.OutingExpenseRepositoryImpl
@@ -37,6 +38,7 @@ import com.emm.mybest.data.reminder.PreOutingReminderSchedulerImpl
 import com.emm.mybest.data.reminder.ReminderNotifier
 import com.emm.mybest.data.reminder.WeightReminderSchedulerImpl
 import com.emm.mybest.data.withAppMigrations
+import com.emm.mybest.domain.media.ArrivalImageFiles
 import com.emm.mybest.domain.media.PhotoCaptureFiles
 import com.emm.mybest.domain.outing.LiveOutingNotifier
 import com.emm.mybest.domain.outing.NotificationDismissals
@@ -311,6 +313,7 @@ val appModule = module {
     factory { PreOutingDecisionUseCases(get(), get(), get()) }
     viewModel { PreOutingViewModel(get(), get(), get(), get()) }
 
+    single<ArrivalImageFiles> { ArrivalImageFilesImpl(androidContext(), get()) }
     single<PhotoCaptureFiles> {
         PhotoCaptureFilesImpl(androidContext(), PhotoFileNames(Clock.System, TimeZone.currentSystemDefault()), get())
     }
@@ -365,7 +368,7 @@ val appModule = module {
     factory { ObserveOutingResultUseCase(get(), get(), get(), get()) }
     factory { CheckInUseCases(get(), get(), get(), get()) }
     viewModel { CheckInViewModel(get()) }
-    viewModel { (outingId: Long) -> OutingResultViewModel(outingId, get(), get(), get()) }
+    viewModel { (outingId: Long) -> OutingResultViewModel(outingId, get(), get(), get(), get()) }
 
     factory { ObserveWeekOutingsUseCase(get()) }
     factory { ObserveWeekRelapsesUseCase(get(), get()) }

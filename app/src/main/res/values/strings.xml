@@ -356,6 +356,10 @@
     <string name="outing_result_keep_leftover">Guardar para %1$s</string>
     <string name="outing_result_leftover_kept">Guardados. Llevas %1$s de %2$s para %3$s.</string>
     <string name="outing_result_keep_failed">No se pudo guardar lo que te sobró. Intenta de nuevo.</string>
+    <string name="outing_result_share_arrival">Avisar que llegué</string>
+    <string name="outing_result_share_failed">No se pudo compartir la imagen. Intenta de nuevo.</string>
+    <string name="arrival_card_title">Ya llegué\na casa</string>
+    <string name="arrival_share_text">Ya llegué a casa, %1$s.</string>
     <plurals name="outing_result_returned">
         <item quantity="one">Volviste en %1$d día.</item>
         <item quantity="other">Volviste en %1$d días.</item>

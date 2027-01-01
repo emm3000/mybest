@@ -18,6 +18,7 @@ internal fun OutingResult.toState(leftover: OutingLeftover): OutingResultState =
     leftover = leftover.toStateOrNull(),
     marks = limits?.toMarks(checkIn).orEmpty(),
     costliestHour = costliestHour?.toLabels(),
+    arrivalTimeLabel = arrivalToShare?.formatTwelveHourClock(),
 )
 
 private fun OutingResult.toHeadline(): ResultHeadline {
