@@ -170,7 +170,7 @@ A fixture is an exported backup edited with `sqlite3` on the host, so it always 
 3. Push `fx.db` to Downloads and scan it (see [Other device controls](#other-device-controls)).
 4. "+ Importar" and pick `fx.db`. The app relaunches itself after about 1.5 s. Or replace the database directly, as above.
 
-Column facts: dates are `YYYY-MM-DD`; money is in cents; times are minutes since midnight (02:00 = 120); a pending outing has `spent_cents` and `mood` NULL; `is_done` 1 on `ALCOHOL` means drank; `weigh_in_day` is the ISO number (Monday = 1).
+Column facts: dates are `YYYY-MM-DD`; money is in cents; times are minutes since midnight (02:00 = 120); a pending outing has `spent_cents` NULL; `mood` is NULL when pending or left out; `is_done` 1 on `ALCOHOL` means drank; `weigh_in_day` is the ISO number (Monday = 1).
 
 Every fixture except FX-V9 and FX-HASH starts with `setup.sql`:
 

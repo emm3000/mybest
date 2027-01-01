@@ -128,24 +128,24 @@ class CheckInViewModelTest {
     }
 
     @Test
-    fun `save is enabled only when all four planned inputs are set`() = runTest {
+    fun `save is enabled once spend, drinks and return time are set, without a mood`() = runTest {
         val viewModel = viewModel(FakeOutingRepository(initialOutings = listOf(PLANNED)))
         stateOf(viewModel)
 
-        val partial = act(viewModel, *answerPlanned.copyOfRange(0, 3))
+        val partial = act(viewModel, *answerPlanned.copyOfRange(0, 2))
         assertFalse(partial.canSave)
 
-        val complete = act(viewModel, answerPlanned.last())
+        val complete = act(viewModel, answerPlanned[2])
         assertTrue(complete.canSave)
         assertEquals("01:40", complete.returnTimeLabel)
     }
 
     @Test
-    fun `an unplanned outing needs only the spend and the mood`() = runTest {
+    fun `an unplanned outing needs only the spend`() = runTest {
         val viewModel = viewModel(FakeOutingRepository(initialOutings = listOf(UNPLANNED)))
         stateOf(viewModel)
 
-        val state = act(viewModel, CheckInIntent.OnSpentChange("90"), CheckInIntent.OnMoodSelect(3))
+        val state = act(viewModel, CheckInIntent.OnSpentChange("90"))
 
         assertNull(state.limits)
         assertTrue(state.canSave)

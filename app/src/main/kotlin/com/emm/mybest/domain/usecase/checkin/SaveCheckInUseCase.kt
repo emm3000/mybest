@@ -10,11 +10,6 @@ class SaveCheckInUseCase(
     private val outingRepository: OutingRepository,
 ) {
 
-    /**
-     * Stores [draft] as the check-in of [outing]. Nothing is stored when the mood is outside 1 to 5, the spend is
-     * missing or negative, or a planned outing lacks its drinks or return time. An unplanned outing keeps only the
-     * spend and the mood.
-     */
     suspend operator fun invoke(outing: Outing, draft: CheckInDraft): SaveCheckInResult {
         rejection(outing.kind, draft)?.let { return it }
         val checkIn = draft.toCheckIn(outing.kind) ?: return SaveCheckInResult.MissingSpend
@@ -26,7 +21,7 @@ class SaveCheckInUseCase(
         commonRejection(draft) ?: plannedRejection(kind, draft)
 
     private fun commonRejection(draft: CheckInDraft): SaveCheckInResult? = when {
-        draft.mood !in CHECK_IN_MOOD_RANGE -> SaveCheckInResult.InvalidMood
+        draft.mood != null && draft.mood !in CHECK_IN_MOOD_RANGE -> SaveCheckInResult.InvalidMood
         draft.totalSpent == null -> SaveCheckInResult.MissingSpend
         draft.totalSpent.isNegative -> SaveCheckInResult.NegativeSpend
         else -> null
@@ -41,7 +36,6 @@ class SaveCheckInUseCase(
 
     private fun CheckInDraft.toCheckIn(kind: OutingKind): CheckIn? {
         val spent = totalSpent ?: return null
-        val mood = mood ?: return null
         val isPlanned = kind == OutingKind.PLANNED
         return CheckIn(spent, drinks.takeIf { isPlanned }, returnTime.takeIf { isPlanned }, mood)
     }

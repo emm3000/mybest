@@ -56,6 +56,13 @@ class OutingMappersTest {
     }
 
     @Test
+    fun `an outing with its spend saved and no mood is read back as closed`() {
+        val entity = OutingEntity(id = 7, appDay = FRIDAY, kind = OutingKind.UNPLANNED, spentCents = 15_050)
+
+        assertEquals(false, entity.toDomain().isPendingCheckIn)
+    }
+
+    @Test
     fun `an unplanned outing pending its check-in round-trips through the entity`() {
         val outing = Outing(id = 3, appDay = FRIDAY, kind = OutingKind.UNPLANNED, limits = null, checkIn = null)
 
