@@ -119,11 +119,11 @@ class HomeViewModel(
             _state.value.today == appDayClock.today()
 
     private fun toggle(type: DailyCheckType) {
-        viewModelScope.launch { useCases.toggleDailyCheck(_state.value.today, type) }
+        viewModelScope.launch { useCases.toggleDailyCheck(appDayClock.today(), type) }
     }
 
     private fun answerAlcohol(hasDrunk: Boolean) {
-        viewModelScope.launch { useCases.recordDailyCheck(_state.value.today, DailyCheckType.ALCOHOL, hasDrunk) }
+        viewModelScope.launch { useCases.recordDailyCheck(appDayClock.today(), DailyCheckType.ALCOHOL, hasDrunk) }
     }
 
     private fun observeInputs(today: LocalDate): Flow<HomeInputs> = combine(
