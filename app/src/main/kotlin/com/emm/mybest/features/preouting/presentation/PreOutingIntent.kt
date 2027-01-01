@@ -29,5 +29,6 @@ sealed interface PreOutingIntent {
     sealed interface CutIntent : LiveOutingIntent
     data object OnArrivedClick : CutIntent
     data object OnCutDismiss : CutIntent
+    data object OnNotYetClick : CutIntent
     data object OnWristbandCut : CutIntent
 }

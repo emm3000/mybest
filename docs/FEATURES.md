@@ -57,7 +57,7 @@ Check tickets:
 - The last drink or other expense logged is shown with "Deshacer", which removes it. Undoing the only drink asks the price again.
 - For a moment after a panel closes, the buttons under it ignore taps, so a slow double tap does nothing more. For a moment after it opens, "Cerrar" and a tap outside are ignored too, so that tap does not close it. Back always closes it.
 - The buttons stay in sight below the rest, which scrolls when it does not fit.
-- "Ya llegué a casa" opens the cut: the user drags down the line across the wristband. Letting go past the middle finishes the cut; before it, the wristband goes back. TalkBack offers it as one action, "Cortar". "Todavía no" and Back leave the outing live.
+- "Ya llegué a casa" opens the cut: the user drags down the line across the wristband. Letting go past the middle finishes the cut; before it, the wristband goes back. TalkBack offers it as one action, "Cortar". "Todavía no" and Back leave the outing live. Back does it at once; "Todavía no" is ignored for a moment after the cut opens, so a double tap does not close it.
 - The cut saves the check-in and opens the result. The spend is the sum of the logged expenses, the drinks are counted, and the return time is that moment. There is no mood. With nothing logged, it saves no spend and no drinks.
 - A cut in the daytime saves no return time, because no return limit falls there.
 - If 05:00 passes before the cut, nothing is saved and the check-in asks about the outing.

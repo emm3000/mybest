@@ -69,6 +69,10 @@ class LiveOutingLog(
     private suspend fun applyCutIntent(intent: PreOutingIntent.CutIntent): PreOutingEffect? = when (intent) {
         PreOutingIntent.OnArrivedClick -> changeWithPromptClosed { open(LiveOutingPrompt.Cut) }
         PreOutingIntent.OnCutDismiss -> {
+            prompt.close()
+            null
+        }
+        PreOutingIntent.OnNotYetClick -> {
             prompt.closeUnlessJustOpened()
             null
         }
