@@ -15,6 +15,8 @@ import com.emm.mybest.domain.usecase.note.UpdateNoteUseCase
 import com.emm.mybest.domain.usecase.weight.DeleteWeightByDateUseCase
 import com.emm.mybest.domain.validation.NoteValidationError
 import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
+import com.emm.mybest.features.history.presentation.notes.NoteEditor
+import com.emm.mybest.features.history.presentation.notes.NoteEditorState
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
 import io.mockk.coEvery
@@ -70,7 +72,7 @@ class HistoryViewModelNoteTest {
             getLogbook,
             mockk<DeleteWeightByDateUseCase>(relaxed = true),
             PhotoEditor(mockk(relaxed = true), mockk()),
-            HistoryNoteUseCases(addNote, updateNote, deleteNote),
+            NoteEditor(addNote, updateNote, deleteNote),
             CLOCK,
         )
     }

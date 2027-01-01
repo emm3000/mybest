@@ -27,6 +27,7 @@ import com.emm.mybest.features.history.presentation.daydetail.DayDetailState
 import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
 import com.emm.mybest.features.history.presentation.daydetail.PhotoRowState
 import com.emm.mybest.features.history.presentation.daydetail.WonNightDetailState
+import com.emm.mybest.features.history.presentation.notes.NoteEditor
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
 import com.emm.mybest.ui.components.LimitOutcomeState
@@ -82,7 +83,7 @@ class HistoryViewModelDayStateTest {
             getLogbook,
             mockk<DeleteWeightByDateUseCase>(),
             PhotoEditor(mockk(), mockk()),
-            HistoryNoteUseCases(mockk(), mockk(), mockk()),
+            NoteEditor(mockk(), mockk(), mockk()),
             clock,
         )
     }

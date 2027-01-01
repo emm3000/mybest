@@ -10,6 +10,7 @@ import com.emm.mybest.domain.usecase.photo.ReplacePhotoResult
 import com.emm.mybest.domain.usecase.photo.ReplacePhotoUseCase
 import com.emm.mybest.domain.usecase.weight.DeleteWeightByDateUseCase
 import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
+import com.emm.mybest.features.history.presentation.notes.NoteEditor
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
 import io.mockk.coEvery
@@ -50,7 +51,7 @@ class HistoryViewModelPhotoTest {
             getLogbook,
             mockk<DeleteWeightByDateUseCase>(relaxed = true),
             PhotoEditor(deletePhoto, replacePhoto),
-            HistoryNoteUseCases(mockk(), mockk(), mockk()),
+            NoteEditor(mockk(), mockk(), mockk()),
             CLOCK,
         )
     }

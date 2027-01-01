@@ -23,6 +23,9 @@ import com.emm.mybest.R
 import com.emm.mybest.domain.media.PhotoCaptureFiles
 import com.emm.mybest.domain.models.ProgressPhoto
 import com.emm.mybest.features.history.presentation.daydetail.DayDetail
+import com.emm.mybest.features.history.presentation.notes.NoteDeleteDialog
+import com.emm.mybest.features.history.presentation.notes.NoteEditorSheet
+import com.emm.mybest.features.history.presentation.notes.NoteEditorState
 import com.emm.mybest.ui.components.AtelierAppBar
 import com.emm.mybest.ui.components.HBottomSheet
 import com.emm.mybest.ui.components.HSnackbarHost
@@ -90,7 +93,7 @@ fun HistoryScreen(
 }
 
 @Composable
-private fun NoteEditorOverlay(editor: NoteEditorState, onIntent: (HistoryIntent) -> Unit) {
+private fun NoteEditorOverlay(editor: NoteEditorState, onIntent: (HistoryIntent.NoteIntent) -> Unit) {
     NoteEditorSheet(editor = editor, onIntent = onIntent)
     if (editor.isConfirmingDelete) NoteDeleteDialog(onIntent = onIntent)
 }

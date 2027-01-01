@@ -19,6 +19,7 @@ import com.emm.mybest.domain.usecase.photo.DeletePhotoUseCase
 import com.emm.mybest.domain.usecase.weight.DeleteWeightByDateUseCase
 import com.emm.mybest.features.history.presentation.daydetail.PhotoEditor
 import com.emm.mybest.features.history.presentation.logbook.toState
+import com.emm.mybest.features.history.presentation.notes.NoteEditor
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.MainDispatcherRule
 import io.mockk.coVerify
@@ -54,7 +55,7 @@ class HistoryViewModelTest {
     private val getLogbookUseCase = mockk<GetLogbookUseCase>()
     private val deleteWeightByDate = mockk<DeleteWeightByDateUseCase>(relaxed = true)
     private val deletePhoto = mockk<DeletePhotoUseCase>(relaxed = true)
-    private val noteUseCases = HistoryNoteUseCases(
+    private val noteEditor = NoteEditor(
         mockk<AddNoteUseCase>(),
         mockk<UpdateNoteUseCase>(),
         mockk<DeleteNoteUseCase>(),
@@ -96,7 +97,7 @@ class HistoryViewModelTest {
             getLogbookUseCase,
             deleteWeightByDate,
             PhotoEditor(deletePhoto, mockk()),
-            noteUseCases,
+            noteEditor,
             appDayClock,
         )
     }
@@ -335,7 +336,7 @@ class HistoryViewModelTest {
             getLogbookUseCase,
             deleteWeightByDate,
             PhotoEditor(deletePhoto, mockk()),
-            noteUseCases,
+            noteEditor,
             mayAppDayClock,
         )
 
