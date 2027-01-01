@@ -45,7 +45,7 @@ internal data class HomeUseCasesFixture(
             ObserveTonightUseCase(outings, appDayClock),
             appDayClock,
         ),
-        observeHasPendingCheckIn = ObserveHasPendingCheckInUseCase(outings),
+        observeHasPendingCheckIn = ObserveHasPendingCheckInUseCase(outings, appDayClock),
         observeNextInstallment = ObserveNearestInstallmentUseCase(
             ObserveInstallmentInputsUseCase(debts, appDayClock),
             GetEstimatedOutingCostUseCase(setupRepository, outings),

@@ -27,7 +27,7 @@ The Home tab picks what to show:
 
 "Ver mis checks de hoy" leaves the picked screen for the daily checks.
 
-The daily checks view has the four checks, the week against the targets, shortcuts, the next installment, and the latest weight and photo. Shortcuts to the limits screen and the weekly summary are always there; the one to the check-in only when an outing is pending. Gym, diet and English toggle with one tap. Alcohol is a NO/SÍ question where SÍ means the user drank.
+The daily checks view has the four checks, the week against the targets, shortcuts, the next installment, and the latest weight and photo. Shortcuts to the limits screen and the weekly summary are always there; the one to the check-in only when an outing of an earlier app day is pending. Gym, diet and English toggle with one tap. Alcohol is a NO/SÍ question where SÍ means the user drank.
 
 ## Limits screen (`preouting`)
 
