@@ -10,4 +10,4 @@ import kotlinx.datetime.LocalDate
 fun OutingRepository.observeLiveOutingOn(appDay: LocalDate): Flow<Outing?> =
     observeRange(appDay, appDay).map { outings -> outings.firstOrNull { it.isLive() } }
 
-private fun Outing.isLive(): Boolean = kind == OutingKind.PLANNED && isPendingCheckIn
+fun Outing.isLive(): Boolean = kind == OutingKind.PLANNED && isPendingCheckIn

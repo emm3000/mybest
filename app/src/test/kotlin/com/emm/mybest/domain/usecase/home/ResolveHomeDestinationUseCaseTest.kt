@@ -2,6 +2,7 @@ package com.emm.mybest.domain.usecase.home
 
 import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
+import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.models.Outing
 import com.emm.mybest.domain.models.OutingKind
@@ -100,6 +101,20 @@ class ResolveHomeDestinationUseCaseTest {
         val repository = FakeOutingRepository(initialOutings = listOf(plannedOn(FRIDAY)))
 
         assertEquals(HomeDestination.CHECK_IN, destinationAt(SATURDAY, 5, repository))
+    }
+
+    @Test
+    fun `an outing closed by the cut is no longer live on its app day nor asked about the next morning`() = runTest {
+        val checkIn = CheckIn(Money(90_00), drinks = 2, LocalTime(23, 0), mood = null)
+        val repository = FakeOutingRepository(initialOutings = listOf(plannedOn(FRIDAY).copy(checkIn = checkIn)))
+
+        val destinations = listOf(
+            destinationAt(FRIDAY, 23, repository),
+            destinationAt(SATURDAY, 4, repository),
+            destinationAt(SATURDAY, 9, repository),
+        )
+
+        assertEquals(List(3) { HomeDestination.DAILY_CHECKS }, destinations)
     }
 
     @Test

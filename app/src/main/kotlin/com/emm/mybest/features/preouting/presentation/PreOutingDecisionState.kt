@@ -17,5 +17,6 @@ sealed interface PreOutingDecisionState {
         val canStayIn: Boolean,
     ) : PreOutingDecisionState
     data class Live(val outing: LiveOutingState) : PreOutingDecisionState
+    data class OutingClosed(val outingId: Long) : PreOutingDecisionState
     data class StayedIn(val nextOutingNumber: Long, val estimateLabel: String?) : PreOutingDecisionState
 }

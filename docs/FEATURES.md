@@ -32,7 +32,7 @@ The daily checks view has the four checks, the week against the targets, shortcu
 - Below the ticket, one context line for the money on the dial: the outing goes over the monthly limit, its share of the purchase goal, or its share of the nearest installment. With none of them, a prompt opens the purchase goal.
 - "Ponerme la pulsera" plans the outing with the limits on the ticket.
 - "Hoy me quedo en casa" appears only on Friday and Saturday app days. The won night keeps the estimated outing cost of that moment.
-- One decision per app day. Once it is made, the screen shows the live outing, or the won night with its estimate.
+- One decision per app day. Once it is made, the screen shows the live outing, the won night with its estimate, or, after the cut, that the outing is closed, with a button that opens its result.
 - Diario keeps showing the won night until "Ver mis checks de hoy", a restart of the app or the next app day.
 - The color is the one of the next outing.
 
