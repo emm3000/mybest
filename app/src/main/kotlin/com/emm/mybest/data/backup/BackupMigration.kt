@@ -25,6 +25,7 @@ internal fun migrateBackupCopy(
 }
 
 private fun openWithMigrations(context: Context, backupCopy: File) {
+    checkNotNull(readBackupIdentityHash(backupCopy)) { "The backup copy was not created by Room" }
     val migrating = Room.databaseBuilder(context, AppDatabase::class.java, backupCopy.path)
         .withAppMigrations()
         .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
