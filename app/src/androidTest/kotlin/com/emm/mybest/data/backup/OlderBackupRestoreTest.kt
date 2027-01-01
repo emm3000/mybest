@@ -25,7 +25,6 @@ import java.io.File
 import java.io.RandomAccessFile
 
 private const val RESTORE_COPY_PREFIX = "mybest-restore-"
-private const val FOREIGN_FILE_VERSION = 12
 private const val SQLITE_HEADER_END = 100L
 private const val CORRUPT_BYTES = 3996
 private const val CORRUPT_BYTE = 0xFF.toByte()
@@ -82,13 +81,16 @@ class OlderBackupRestoreTest {
     }
 
     @Test
-    fun a_sqlite_file_of_another_app_at_an_older_version_is_refused() {
-        editBackup { foreign ->
-            foreign.execSQL("CREATE TABLE t(x)")
-            foreign.version = FOREIGN_FILE_VERSION
-        }
+    fun a_sqlite_file_of_another_app_at_any_older_version_is_refused() {
+        (AppDatabase.V1_SCHEMA_VERSION until AppDatabase.SCHEMA_VERSION).forEach { version ->
+            deleteDatabaseFiles()
+            editBackup { foreign ->
+                foreign.execSQL("CREATE TABLE t(x)")
+                foreign.version = version
+            }
 
-        assertRefusedAndLiveDatabaseKept(RestoreResult.OtherSchemaVersion)
+            assertRefusedAndLiveDatabaseKept(RestoreResult.OtherSchemaVersion)
+        }
     }
 
     @Test
