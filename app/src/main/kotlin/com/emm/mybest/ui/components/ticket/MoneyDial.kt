@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import com.emm.mybest.core.money.Money
+import com.emm.mybest.core.money.MoneyLimitScale
 import kotlin.math.roundToInt
 
 internal class MoneyDial(initialMoney: Money) {
@@ -12,7 +13,7 @@ internal class MoneyDial(initialMoney: Money) {
     var position by mutableFloatStateOf(nearestNotch(initialMoney))
         private set
 
-    val money: Money get() = STEP * position.roundToInt()
+    val money: Money get() = MoneyLimitScale.STEP * position.roundToInt()
 
     fun turnBy(notches: Float): Float {
         val start = position
@@ -25,14 +26,11 @@ internal class MoneyDial(initialMoney: Money) {
     }
 
     private fun nearestNotch(money: Money): Float =
-        (money.cents.toFloat() / STEP.cents).roundToInt().toFloat().coerceIn(FIRST_NOTCH, LAST_NOTCH)
+        MoneyLimitScale.nearestTo(money).cents.toFloat() / MoneyLimitScale.STEP.cents
 
     companion object {
         const val FIRST_NOTCH = 1f
-        const val LAST_NOTCH = 200f
-        val STEP = Money(10 * Money.CENTS_PER_SOL)
-        val LOWEST = STEP * FIRST_NOTCH.toInt()
-        val HIGHEST = STEP * LAST_NOTCH.toInt()
+        val LAST_NOTCH = MoneyLimitScale.HIGHEST.cents.toFloat() / MoneyLimitScale.STEP.cents
 
         val Saver = Saver<MoneyDial, Long>(
             save = { it.money.cents },
