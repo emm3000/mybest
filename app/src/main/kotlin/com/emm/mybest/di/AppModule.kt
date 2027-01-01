@@ -89,6 +89,7 @@ import com.emm.mybest.domain.usecase.home.ResolveHomeDestinationUseCase
 import com.emm.mybest.domain.usecase.note.AddNoteUseCase
 import com.emm.mybest.domain.usecase.note.DeleteNoteUseCase
 import com.emm.mybest.domain.usecase.note.UpdateNoteUseCase
+import com.emm.mybest.domain.usecase.outing.CutWristbandUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveMinutesToReturnUseCase
@@ -203,6 +204,7 @@ val appModule = module {
     single<OutingExpenseRepository> { OutingExpenseRepositoryImpl(get()) }
     factory { LogOutingExpenseUseCase(get(), get(), get()) }
     factory { UndoLastOutingExpenseUseCase(get(), get(), get()) }
+    factory { CutWristbandUseCase(get(), get(), get()) }
     factory { ObserveLiveOutingUseCase(get(), get(), get()) }
     factory { ObserveMinutesToReturnUseCase(get()) }
     factory { LiveOutingLog(get(), get(), get(), get(), AmountPrompt()) }
