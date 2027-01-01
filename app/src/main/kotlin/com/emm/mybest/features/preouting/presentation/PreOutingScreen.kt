@@ -22,12 +22,11 @@ import kotlinx.coroutines.launch
 fun PreOutingScreen(
     viewModel: PreOutingViewModel,
     onOpenPurchaseGoal: () -> Unit,
-    onOpenOutingResult: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    PreOutingEffects(viewModel, snackbarHostState, onOpenPurchaseGoal, onOpenOutingResult)
+    PreOutingEffects(viewModel, snackbarHostState, onOpenPurchaseGoal)
     Box(modifier.fillMaxSize()) {
         PreOutingContent(state.decision, viewModel::onIntent)
         HSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).systemBarsPadding())
@@ -62,10 +61,8 @@ private fun PreOutingEffects(
     viewModel: PreOutingViewModel,
     snackbarHostState: SnackbarHostState,
     onOpenPurchaseGoal: () -> Unit,
-    onOpenOutingResult: (Long) -> Unit,
 ) {
     val currentOnOpenPurchaseGoal by rememberUpdatedState(onOpenPurchaseGoal)
-    val currentOnOpenOutingResult by rememberUpdatedState(onOpenOutingResult)
     val dayAlreadyDecidedMessage = stringResource(R.string.pre_outing_day_already_decided)
     val notWonNightDayMessage = stringResource(R.string.pre_outing_not_won_night_day)
     val actionFailedMessage = stringResource(R.string.pre_outing_action_failed)
@@ -73,7 +70,6 @@ private fun PreOutingEffects(
         viewModel.effect.collect { effect ->
             when (effect) {
                 PreOutingEffect.OpenPurchaseGoal -> currentOnOpenPurchaseGoal()
-                is PreOutingEffect.OpenOutingResult -> currentOnOpenOutingResult(effect.outingId)
                 PreOutingEffect.DayAlreadyDecided -> launch { snackbarHostState.showSnackbar(dayAlreadyDecidedMessage) }
                 PreOutingEffect.NotWonNightDay -> launch { snackbarHostState.showSnackbar(notWonNightDayMessage) }
                 PreOutingEffect.ActionFailed -> launch { snackbarHostState.showSnackbar(actionFailedMessage) }

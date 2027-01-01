@@ -4,6 +4,7 @@ import com.emm.mybest.core.datetime.AppDayClock
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.CheckIn
 import com.emm.mybest.domain.outing.OutingExpense
+import com.emm.mybest.features.preouting.presentation.cut.OutingResultRequest
 import com.emm.mybest.features.preouting.presentation.live.AskedAmount
 import com.emm.mybest.testing.FakeOutingExpenseRepository
 import com.emm.mybest.testing.FakeOutingRepository
@@ -30,7 +31,6 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val OUTING_ID = 1L
 private val DRINK = OutingExpense(Money(25_00), isDrink = true, loggedAt = eveningOf(FRIDAY))
-private val RESULT = PreOutingEffect.OpenOutingResult(OUTING_ID)
 
 class PreOutingViewModelCutTest {
 
@@ -40,10 +40,17 @@ class PreOutingViewModelCutTest {
     private val outings = GatedOutingRepository(FakeOutingRepository())
     private val stored = FakeOutingExpenseRepository()
     private val effects = mutableListOf<PreOutingEffect>()
+    private val resultRequest = OutingResultRequest()
+    private val openedResults = mutableListOf<Long>()
 
     private fun TestScope.effectsSoFar(): List<PreOutingEffect> {
         runCurrent()
         return effects
+    }
+
+    private fun TestScope.openedResultsSoFar(): List<Long> {
+        runCurrent()
+        return openedResults
     }
 
     private suspend fun savedCheckIn(): CheckIn? = outings.observeAll().first().first().checkIn
@@ -52,13 +59,23 @@ class PreOutingViewModelCutTest {
         outings.recordPlanned(FRIDAY, FIRST_TIME_LIMITS)
         logged.forEach { stored.add(OUTING_ID, it) }
         val expenses = SlowOutingExpenseRepository(stored)
-        val viewModel = preOutingViewModel(outings, expenses = expenses, timeSource = testTimeSource)
+        val viewModel = preOutingViewModel(
+            outings,
+            expenses = expenses,
+            timeSource = testTimeSource,
+            resultRequest = resultRequest,
+        )
         backgroundScope.launch { viewModel.effect.collect(effects::add) }
         return open(viewModel)
     }
 
+    private fun TestScope.openRequestedResults() {
+        backgroundScope.launch { resultRequest.serveEach(openedResults::add) }
+    }
+
     private suspend fun TestScope.openInvitation(vararg logged: OutingExpense): PreOutingViewModel {
         val viewModel = openLiveOuting(*logged)
+        openRequestedResults()
         send(viewModel, PreOutingIntent.OnArrivedClick)
         advanceTimeBy(1.seconds)
         return viewModel
@@ -72,7 +89,17 @@ class PreOutingViewModelCutTest {
         send(viewModel, PreOutingIntent.OnWristbandCut)
 
         assertEquals(CheckIn(Money(25_00), drinks = 1, LocalTime(21, 0), mood = null), savedCheckIn())
-        assertEquals(listOf<PreOutingEffect>(RESULT), effectsSoFar())
+        assertEquals(listOf(OUTING_ID), openedResultsSoFar())
+    }
+
+    @Test
+    fun `the result of a cut waits until someone can open it, and opens once`() = runTest {
+        val viewModel = openLiveOuting(DRINK)
+
+        send(viewModel, PreOutingIntent.OnWristbandCut)
+        openRequestedResults()
+
+        assertEquals(listOf(OUTING_ID), openedResultsSoFar())
     }
 
     @Test
@@ -83,7 +110,7 @@ class PreOutingViewModelCutTest {
 
         send(viewModel, PreOutingIntent.OnSeeResultClick)
 
-        assertEquals(listOf<PreOutingEffect>(RESULT, RESULT), effectsSoFar())
+        assertEquals(listOf(OUTING_ID, OUTING_ID), openedResultsSoFar())
     }
 
     @Test
@@ -176,7 +203,7 @@ class PreOutingViewModelCutTest {
         viewModel.onIntent(PreOutingIntent.OnWristbandCut)
         advanceUntilIdle()
 
-        assertEquals(listOf<PreOutingEffect>(RESULT), effectsSoFar())
+        assertEquals(listOf(OUTING_ID), openedResultsSoFar())
     }
 
     @Test
@@ -201,6 +228,7 @@ class PreOutingViewModelCutTest {
         assertEquals(SATURDAY, (viewModel.state.value.decision as? PreOutingDecisionState.Undecided)?.appDay)
         assertNull(savedCheckIn())
         assertEquals(emptyList<PreOutingEffect>(), effectsSoFar())
+        assertEquals(emptyList<Long>(), openedResultsSoFar())
     }
 
     @Test
@@ -217,7 +245,13 @@ class PreOutingViewModelCutTest {
     private suspend fun TestScope.openInvitationWithRunningClock(): PreOutingViewModel {
         outings.recordPlanned(FRIDAY, FIRST_TIME_LIMITS)
         val runningClock = AppDayClock(VirtualTimeClock(eveningOf(FRIDAY), this), LIMA)
-        val viewModel = preOutingViewModel(outings, clock = runningClock, timeSource = testTimeSource)
+        val viewModel = preOutingViewModel(
+            outings,
+            clock = runningClock,
+            timeSource = testTimeSource,
+            resultRequest = resultRequest,
+        )
+        openRequestedResults()
         backgroundScope.launch { viewModel.state.collect {} }
         backgroundScope.launch { viewModel.effect.collect(effects::add) }
         runCurrent()

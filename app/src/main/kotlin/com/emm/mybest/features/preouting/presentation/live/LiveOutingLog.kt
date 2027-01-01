@@ -2,8 +2,6 @@ package com.emm.mybest.features.preouting.presentation.live
 
 import com.emm.mybest.core.coroutines.attempt
 import com.emm.mybest.core.money.Money
-import com.emm.mybest.domain.usecase.outing.CutWristbandResult
-import com.emm.mybest.domain.usecase.outing.CutWristbandUseCase
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseResult
 import com.emm.mybest.domain.usecase.outing.LogOutingExpenseUseCase
 import com.emm.mybest.domain.usecase.outing.ObserveLiveOutingUseCase
@@ -11,6 +9,7 @@ import com.emm.mybest.domain.usecase.outing.ObserveMinutesToReturnUseCase
 import com.emm.mybest.domain.usecase.outing.UndoLastOutingExpenseUseCase
 import com.emm.mybest.features.preouting.presentation.PreOutingEffect
 import com.emm.mybest.features.preouting.presentation.PreOutingIntent
+import com.emm.mybest.features.preouting.presentation.cut.CutAndRequestResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -25,7 +24,7 @@ class LiveOutingLog(
     private val observeMinutesToReturn: ObserveMinutesToReturnUseCase,
     private val logExpense: LogOutingExpenseUseCase,
     private val undoLastExpense: UndoLastOutingExpenseUseCase,
-    private val cutWristband: CutWristbandUseCase,
+    private val cutAndRequestResult: CutAndRequestResult,
     private val prompt: CurrentPrompt,
 ) {
     private val changesInTapOrder = Mutex()
@@ -64,11 +63,8 @@ class LiveOutingLog(
     }
 
     private suspend fun cut(): PreOutingEffect? {
-        val result = attempt { cutWristband() }.onFailure { prompt.close() }.getOrThrow()
-        return when (result) {
-            is CutWristbandResult.Cut -> PreOutingEffect.OpenOutingResult(result.outingId)
-            CutWristbandResult.NoLiveOuting -> null
-        }
+        attempt { cutAndRequestResult() }.onFailure { prompt.close() }.getOrThrow()
+        return null
     }
 
     private suspend fun changeWithPromptClosed(block: suspend () -> PreOutingEffect?): PreOutingEffect? {

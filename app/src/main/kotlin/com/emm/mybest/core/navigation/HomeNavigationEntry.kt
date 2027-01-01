@@ -53,7 +53,6 @@ private fun HomeRoutedContent(destination: HomeDestination, onClose: () -> Unit,
         HomeDestination.LIVE_OUTING, HomeDestination.PRE_OUTING -> PreOutingScreen(
             viewModel = koinViewModel(),
             onOpenPurchaseGoal = { navigator.navigate(Screen.PurchaseGoal) },
-            onOpenOutingResult = { outingId -> navigator.openFromHome(Screen.OutingResult(outingId)) },
             modifier = Modifier,
         )
         HomeDestination.CHECK_IN -> CheckInScreen(
