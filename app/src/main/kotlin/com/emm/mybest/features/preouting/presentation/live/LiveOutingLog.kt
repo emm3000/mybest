@@ -26,7 +26,7 @@ class LiveOutingLog(
     private val logExpense: LogOutingExpenseUseCase,
     private val undoLastExpense: UndoLastOutingExpenseUseCase,
 ) {
-    private val outingAskedForPrice = MutableStateFlow<Long?>(null)
+    private val openPanel = MutableStateFlow<OpenPanel?>(null)
     private val changesInTapOrder = Mutex()
 
     fun observeOn(appDay: LocalDate): Flow<LiveOutingState> =
@@ -34,20 +34,30 @@ class LiveOutingLog(
 
     private fun observeState(appDay: LocalDate, outing: LiveOuting): Flow<LiveOutingState> = combine(
         observeMinutesToReturn(appDay, outing.limits.returnTime),
-        outingAskedForPrice,
-    ) { minutes, askedOuting -> outing.toState(appDay, minutes, isAskingPrice = askedOuting == outing.id) }
+        openPanel,
+    ) { minutes, panel -> outing.toState(appDay, minutes, panel?.takeIf { it.outingId == outing.id }?.askedAmount) }
 
     suspend fun applyIntent(intent: PreOutingIntent.LiveOutingIntent): PreOutingEffect? = when (intent) {
-        PreOutingIntent.OnDrinkClick -> change { logDrinkAtLastPrice() }
-        is PreOutingIntent.OnDrinkPriceClick -> logDrinkAtChosenPrice(intent.price)
-        PreOutingIntent.OnDrinkPriceDismiss -> {
-            outingAskedForPrice.value = null
-            null
-        }
-        PreOutingIntent.OnUndoClick -> change {
+        PreOutingIntent.OnDrinkClick -> changeWithPanelClosed { logDrinkAtLastPrice() }
+        PreOutingIntent.OnDrinkLongClick -> changeWithPanelClosed { ask(AskedAmount.DRINK_PRICE) }
+        PreOutingIntent.OnOtherExpenseClick -> changeWithPanelClosed { ask(AskedAmount.OTHER_EXPENSE) }
+        PreOutingIntent.OnUndoClick -> changeWithPanelClosed {
             undoLastExpense()
             null
         }
+        is PreOutingIntent.OnAmountClick -> logAskedAmount(intent.amount)
+        PreOutingIntent.OnAmountDismiss -> {
+            openPanel.value = null
+            null
+        }
+    }
+
+    private suspend fun changeWithPanelClosed(block: suspend () -> PreOutingEffect?): PreOutingEffect? =
+        change { if (isPanelOpen()) null else block() }
+
+    private suspend fun isPanelOpen(): Boolean {
+        val panel = openPanel.value ?: return false
+        return panel.outingId == observeLiveOuting().first()?.id
     }
 
     private suspend fun change(block: suspend () -> PreOutingEffect?): PreOutingEffect? = changesInTapOrder.withLock {
@@ -55,25 +65,28 @@ class LiveOutingLog(
     }
 
     private suspend fun logDrinkAtLastPrice(): PreOutingEffect? {
+        val price = observeLiveOuting().first()?.drinkPrice ?: return ask(AskedAmount.DRINK_PRICE)
+        return log(price, isDrink = true)
+    }
+
+    private suspend fun ask(amount: AskedAmount): PreOutingEffect? {
         val outing = observeLiveOuting().first() ?: return PreOutingEffect.ActionFailed
-        val price = outing.drinkPrice
-        if (price == null) {
-            outingAskedForPrice.value = outing.id
-            return null
-        }
-        return logDrink(price)
+        openPanel.value = OpenPanel(outing.id, amount)
+        return null
     }
 
-    private suspend fun logDrinkAtChosenPrice(price: Money): PreOutingEffect? {
-        if (outingAskedForPrice.value == null) return null
-        outingAskedForPrice.value = null
-        return change { logDrink(price) }
+    private suspend fun logAskedAmount(amount: Money): PreOutingEffect? {
+        val askedAmount = openPanel.value?.askedAmount ?: return null
+        openPanel.value = null
+        return change { log(amount, isDrink = askedAmount == AskedAmount.DRINK_PRICE) }
     }
 
-    private suspend fun logDrink(price: Money): PreOutingEffect? = when (logExpense(price, isDrink = true)) {
+    private suspend fun log(amount: Money, isDrink: Boolean): PreOutingEffect? = when (logExpense(amount, isDrink)) {
         LogOutingExpenseResult.Logged -> null
         LogOutingExpenseResult.NonPositiveAmount,
         LogOutingExpenseResult.NoLiveOuting,
         -> PreOutingEffect.ActionFailed
     }
 }
+
+private data class OpenPanel(val outingId: Long, val askedAmount: AskedAmount)

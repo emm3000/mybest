@@ -12,7 +12,9 @@ sealed interface PreOutingIntent {
 
     sealed interface LiveOutingIntent : PreOutingIntent
     data object OnDrinkClick : LiveOutingIntent
-    data class OnDrinkPriceClick(val price: Money) : LiveOutingIntent
-    data object OnDrinkPriceDismiss : LiveOutingIntent
+    data object OnDrinkLongClick : LiveOutingIntent
+    data object OnOtherExpenseClick : LiveOutingIntent
+    data class OnAmountClick(val amount: Money) : LiveOutingIntent
+    data object OnAmountDismiss : LiveOutingIntent
     data object OnUndoClick : LiveOutingIntent
 }

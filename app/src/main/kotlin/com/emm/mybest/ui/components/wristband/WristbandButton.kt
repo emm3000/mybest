@@ -4,7 +4,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +40,8 @@ fun WristbandButton(
     contentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onLongClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val isPressed by interactions.collectIsPressedAsState()
@@ -57,7 +59,13 @@ fun WristbandButton(
             }
             .heightIn(min = 64.dp)
             .background(containerColor, RoundedCornerShape(6.dp))
-            .clickable(interactionSource = interactions, indication = null, role = Role.Button) {
+            .combinedClickable(
+                interactionSource = interactions,
+                indication = null,
+                role = Role.Button,
+                onLongClickLabel = onLongClickLabel,
+                onLongClick = onLongClick,
+            ) {
                 haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                 onClick()
             }

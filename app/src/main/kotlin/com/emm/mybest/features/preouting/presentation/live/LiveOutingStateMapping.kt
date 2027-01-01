@@ -8,7 +8,7 @@ import com.emm.mybest.core.money.formatPenWithoutZeroCents
 import com.emm.mybest.domain.outing.LiveOuting
 import kotlinx.datetime.LocalDate
 
-internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, isAskingPrice: Boolean) = LiveOutingState(
+internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, askedAmount: AskedAmount?) = LiveOutingState(
     outingNumber = id,
     dayLabel = appDay.formatEsSpokenDate(),
     isOverMoney = moneyLeft.isNegative,
@@ -18,8 +18,9 @@ internal fun LiveOuting.toState(appDay: LocalDate, minutesToReturn: Int, isAskin
     drinksLeft = drinksLeft.coerceAtLeast(0),
     returnTimeLabel = limits.returnTime.formatTwelveHourClock(),
     advice = adviceAt(minutesToReturn),
-    lastDrinkPriceLabel = drinkPrice?.formatPenWithoutZeroCents(),
-    isAskingPrice = isAskingPrice,
+    drinkPriceLabel = drinkPrice?.formatPenWithoutZeroCents(),
+    lastExpense = expenses.lastOrNull()?.let { LastExpense(it.amount.formatPenWithoutZeroCents(), it.isDrink) },
+    askedAmount = askedAmount,
 )
 
 private fun LiveOuting.adviceAt(minutesToReturn: Int): ReturnAdvice = when {

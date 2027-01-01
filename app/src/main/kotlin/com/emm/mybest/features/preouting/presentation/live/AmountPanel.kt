@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -11,12 +12,15 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -42,9 +46,10 @@ import com.emm.mybest.ui.theme.WristbandColor
 import com.emm.mybest.ui.theme.WristbandInk
 import com.emm.mybest.ui.theme.WristbandType
 
-private val OFFERED_PRICES = listOf(10, 15, 20, 25, 30, 40).map { soles -> Money(soles * Money.CENTS_PER_SOL) }
-private const val PRICES_PER_ROW = 3
-private val PRICE_GAP = 12.dp
+private val DRINK_PRICES = offeredSoles(10, 15, 20, 25, 30, 40)
+private val OTHER_EXPENSES = offeredSoles(5, 10, 20, 30, 50, 100)
+private const val AMOUNTS_PER_ROW = 3
+private val AMOUNT_GAP = 12.dp
 private val PANEL_TOP_PADDING = 28.dp
 private val PANEL_BOTTOM_PADDING = 8.dp
 private val TITLE_BOTTOM_PADDING = 20.dp
@@ -55,23 +60,32 @@ private const val OPEN_DAMPING = 0.86f
 private const val OPEN_STIFFNESS = 420f
 
 @Composable
-internal fun BoxScope.DrinkPricePanel(
-    isOpen: Boolean,
+internal fun AmountPanel(
+    askedAmount: AskedAmount?,
     color: WristbandColor,
-    onPriceClick: (Money) -> Unit,
+    onAmountClick: (Money) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    BackHandler(enabled = isOpen, onBack = onDismiss)
-    AnimatedVisibility(isOpen, enter = fadeIn(tween(SCRIM_FADE_MS)), exit = fadeOut(tween(SCRIM_FADE_MS))) {
-        Scrim(onDismiss)
-    }
-    AnimatedVisibility(
-        visible = isOpen,
-        modifier = Modifier.align(Alignment.BottomCenter),
-        enter = slideInVertically(spring(OPEN_DAMPING, OPEN_STIFFNESS)) { height -> height },
-        exit = slideOutVertically(tween(CLOSE_MS)) { height -> height },
-    ) {
-        PriceChoices(color, onPriceClick, onDismiss)
+    val asked = updateTransition(askedAmount, label = "asked amount")
+    BackHandler(enabled = askedAmount != null, onBack = onDismiss)
+    Box(modifier.fillMaxSize()) {
+        asked.AnimatedVisibility(
+            visible = { it != null },
+            enter = fadeIn(tween(SCRIM_FADE_MS)),
+            exit = fadeOut(tween(SCRIM_FADE_MS)),
+        ) {
+            Scrim(onDismiss)
+        }
+        asked.AnimatedVisibility(
+            visible = { it != null },
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically(spring(OPEN_DAMPING, OPEN_STIFFNESS)) { height -> height },
+            exit = slideOutVertically(tween(CLOSE_MS)) { height -> height },
+        ) {
+            val shownAmount = asked.targetState ?: asked.currentState
+            if (shownAmount != null) AmountChoices(shownAmount, color, onAmountClick, onDismiss)
+        }
     }
 }
 
@@ -84,16 +98,22 @@ private fun Scrim(onDismiss: () -> Unit) {
             .clickable(
                 interactionSource = null,
                 indication = null,
-                onClickLabel = stringResource(R.string.live_outing_price_close),
+                onClickLabel = stringResource(R.string.live_outing_amount_close),
                 onClick = onDismiss,
             ),
     )
 }
 
 @Composable
-private fun PriceChoices(color: WristbandColor, onPriceClick: (Money) -> Unit, onDismiss: () -> Unit) {
+private fun AmountChoices(
+    askedAmount: AskedAmount,
+    color: WristbandColor,
+    onAmountClick: (Money) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .wristbandMaterial(color.fill)
             .clickable(interactionSource = null, indication = null) {}
@@ -107,23 +127,39 @@ private fun PriceChoices(color: WristbandColor, onPriceClick: (Money) -> Unit, o
             ),
     ) {
         BasicText(
-            text = stringResource(R.string.live_outing_price_title),
+            text = askedAmount.title(),
             modifier = Modifier.padding(bottom = TITLE_BOTTOM_PADDING).semantics { heading() },
             style = WristbandType.lead.copy(color = WristbandInk),
         )
-        OFFERED_PRICES.chunked(PRICES_PER_ROW).forEach { prices ->
-            Row(Modifier.padding(bottom = PRICE_GAP), horizontalArrangement = Arrangement.spacedBy(PRICE_GAP)) {
-                prices.forEach { price ->
+        askedAmount.offered().chunked(AMOUNTS_PER_ROW).forEach { amounts ->
+            Row(
+                modifier = Modifier.padding(bottom = AMOUNT_GAP).height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(AMOUNT_GAP),
+            ) {
+                amounts.forEach { amount ->
                     WristbandButton(
-                        text = price.formatPenWithoutZeroCents(),
+                        text = amount.formatPenWithoutZeroCents(),
                         containerColor = color.ground,
                         contentColor = Color.White,
-                        onClick = { onPriceClick(price) },
-                        modifier = Modifier.weight(1f),
+                        onClick = { onAmountClick(amount) },
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
             }
         }
-        QuietButton(stringResource(R.string.live_outing_price_close), WristbandInk, onDismiss)
+        QuietButton(stringResource(R.string.live_outing_amount_close), WristbandInk, onDismiss)
     }
 }
+
+@Composable
+private fun AskedAmount.title(): String = when (this) {
+    AskedAmount.DRINK_PRICE -> stringResource(R.string.live_outing_price_title)
+    AskedAmount.OTHER_EXPENSE -> stringResource(R.string.live_outing_other_expense_title)
+}
+
+private fun AskedAmount.offered(): List<Money> = when (this) {
+    AskedAmount.DRINK_PRICE -> DRINK_PRICES
+    AskedAmount.OTHER_EXPENSE -> OTHER_EXPENSES
+}
+
+private fun offeredSoles(vararg soles: Int): List<Money> = soles.map { Money(it * Money.CENTS_PER_SOL) }

@@ -3,11 +3,17 @@ package com.emm.mybest.features.preouting.presentation.live
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.emm.mybest.core.money.Money
 import com.emm.mybest.features.preouting.presentation.PreOutingIntent
 import org.junit.Assert.assertEquals
@@ -30,8 +36,15 @@ class LiveOutingContentTest {
         drinksLeft = 3,
         returnTimeLabel = "2:00",
         advice = ReturnAdvice.TimeLeft("4 h"),
-        lastDrinkPriceLabel = null,
-        isAskingPrice = false,
+        drinkPriceLabel = null,
+        lastExpense = null,
+        askedAmount = null,
+    )
+    private val oneDrinkLogged = nothingLogged.copy(
+        moneyLeftOrOver = Money(95_00),
+        drinksLeft = 2,
+        drinkPriceLabel = "S/ 25",
+        lastExpense = LastExpense("S/ 25", isDrink = true),
     )
     private val intents = mutableListOf<PreOutingIntent>()
     private var outing by mutableStateOf(nothingLogged)
@@ -42,25 +55,57 @@ class LiveOutingContentTest {
     }
 
     @Test
-    fun undoIsOfferedOnlyWithADrinkLogged() {
+    fun undoIsOfferedOnlyWithAnExpenseLogged() {
         composeTestRule.onNodeWithText("Deshacer").assertDoesNotExist()
         composeTestRule.onNodeWithText("Trago").assertHasClickAction()
 
-        outing = nothingLogged.copy(moneyLeftOrOver = Money(95_00), drinksLeft = 2, lastDrinkPriceLabel = "S/ 25")
+        outing = oneDrinkLogged
 
         composeTestRule.onNodeWithText("Trago S/ 25").assertHasClickAction()
+        composeTestRule.onNodeWithText("Trago anotado, S/ 25").assertExists()
         composeTestRule.onNodeWithText("Deshacer").performClick()
         composeTestRule.runOnIdle { assertEquals(listOf(PreOutingIntent.OnUndoClick), intents) }
+    }
+
+    @Test
+    fun undoNamesAnotherExpense() {
+        outing = oneDrinkLogged.copy(lastExpense = LastExpense("S/ 10", isDrink = false))
+
+        composeTestRule.onNodeWithText("Gasto anotado, S/ 10").assertExists()
+        composeTestRule.onNodeWithText("Trago S/ 25").assertExists()
+    }
+
+    @Test
+    fun aLongClickOnTheDrinkOffersToChangeItsPrice() {
+        outing = oneDrinkLogged
+
+        composeTestRule.onNodeWithText("Trago S/ 25")
+            .assert(hasLongClickLabel("Cambiar el precio del trago"))
+            .performTouchInput { longClick() }
+
+        composeTestRule.runOnIdle { assertEquals(listOf(PreOutingIntent.OnDrinkLongClick), intents) }
     }
 
     @Test
     fun aPriceIsChosenInThePanel() {
         composeTestRule.onNodeWithText("S/ 25").assertDoesNotExist()
 
-        outing = nothingLogged.copy(isAskingPrice = true)
+        outing = nothingLogged.copy(askedAmount = AskedAmount.DRINK_PRICE)
+        composeTestRule.onNodeWithText("¿Cuánto cuesta el trago aquí?").assertExists()
         composeTestRule.onNodeWithText("S/ 25").performClick()
 
-        composeTestRule.runOnIdle { assertEquals(listOf(PreOutingIntent.OnDrinkPriceClick(Money(25_00))), intents) }
+        composeTestRule.runOnIdle { assertEquals(listOf(PreOutingIntent.OnAmountClick(Money(25_00))), intents) }
+    }
+
+    @Test
+    fun theExpensePanelClosesWithoutChoosingAnAmount() {
+        outing = nothingLogged.copy(askedAmount = AskedAmount.OTHER_EXPENSE)
+        composeTestRule.onNodeWithText("¿Cuánto gastaste?").assertExists()
+        composeTestRule.onNodeWithText("S/ 100").assertHasClickAction()
+
+        composeTestRule.onNodeWithText("Cerrar").performClick()
+
+        composeTestRule.runOnIdle { assertEquals(listOf(PreOutingIntent.OnAmountDismiss), intents) }
     }
 
     @Test
@@ -68,5 +113,9 @@ class LiveOutingContentTest {
         outing = nothingLogged.copy(drinksLeft = 0)
 
         composeTestRule.onNodeWithContentDescription("No te quedan tragos. Hora de volver: 2:00.").assertExists()
+    }
+
+    private fun hasLongClickLabel(label: String) = SemanticsMatcher("long click label is '$label'") { node ->
+        node.config.getOrNull(SemanticsActions.OnLongClick)?.label == label
     }
 }

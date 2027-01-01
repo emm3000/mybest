@@ -59,8 +59,9 @@ class PreOutingViewModelLiveOutingTest {
             drinksLeft = 3,
             returnTimeLabel = "2:00",
             advice = ReturnAdvice.TimeLeft("5\u00A0h"),
-            lastDrinkPriceLabel = null,
-            isAskingPrice = false,
+            drinkPriceLabel = null,
+            lastExpense = null,
+            askedAmount = null,
         )
         assertEquals(expected, openWith())
     }
@@ -71,7 +72,7 @@ class PreOutingViewModelLiveOutingTest {
 
         assertEquals(Money(65_00), outing.moneyLeftOrOver)
         assertEquals(1, outing.drinksLeft)
-        assertEquals("S/ 30", outing.lastDrinkPriceLabel)
+        assertEquals("S/ 30", outing.drinkPriceLabel)
     }
 
     @Test
