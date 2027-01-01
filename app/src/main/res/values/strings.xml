@@ -533,4 +533,9 @@
         <item quantity="other">Te quedan %1$d tragos. Hora de volver: %2$s.</item>
     </plurals>
     <string name="wristband_description_no_drinks">No te quedan tragos. Hora de volver: %1$s.</string>
+    <string name="ticket_money">Gasto máximo</string>
+    <string name="ticket_drinks">Tragos</string>
+    <string name="ticket_return_time">Vuelvo a las</string>
+    <string name="ticket_step_down">%1$s, menos</string>
+    <string name="ticket_step_up">%1$s, más</string>
 </resources>
