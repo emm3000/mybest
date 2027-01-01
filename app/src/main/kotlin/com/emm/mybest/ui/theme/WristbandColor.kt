@@ -16,3 +16,4 @@ enum class WristbandColor(val fill: Color, val ground: Color) {
 }
 
 val WristbandInk = Color(0xFF14100C)
+val WristbandWhite = Color(0xFFF2F4F7)

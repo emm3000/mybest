@@ -40,6 +40,10 @@ _Avoid_: Payment, transaction, purchase
 The visual object of an outing: money left, drinks left as tear-off tabs and the return time.
 _Avoid_: Bracelet, band, ticket
 
+**Band**:
+The strip that stands for one past outing or won night in a list. Its length is the spend, and a torn end marks a relapse.
+_Avoid_: Wristband (the object of a live outing), card, row
+
 **Cut** (cortar la pulsera):
 Closing a live outing on arrival; it saves the check-in.
 _Avoid_: Finish, end, checkout
