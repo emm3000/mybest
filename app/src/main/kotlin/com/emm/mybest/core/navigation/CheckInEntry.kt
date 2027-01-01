@@ -26,7 +26,8 @@ internal fun EntryProviderScope<NavKey>.outingResultEntry(navigator: Navigator) 
         OutingResultScreen(
             viewModel = koinViewModel { parametersOf(key.outingId) },
             outingNumber = key.outingId,
-            onDone = { navigator.goBack() },
+            onDone = { navigator.ifShown(key) { goBack() } },
+            onOpenPurchaseGoal = { navigator.ifShown(key) { navigate(Screen.PurchaseGoal) } },
             modifier = Modifier,
         )
     }

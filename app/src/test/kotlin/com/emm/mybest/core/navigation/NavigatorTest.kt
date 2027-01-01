@@ -86,4 +86,28 @@ class NavigatorTest {
         assertEquals(Screen.History, state.topLevelRoute)
         assertEquals(listOf(Screen.History), stackOf(Screen.History))
     }
+
+    @Test
+    fun `two quick taps on the goal of a result open Meta de compra once`() {
+        navigator.openFromHome(RESULT)
+
+        repeat(2) { navigator.ifShown(RESULT) { navigate(Screen.PurchaseGoal) } }
+        assertEquals(listOf(Screen.Home, RESULT, Screen.PurchaseGoal), stackOf(Screen.Home))
+
+        navigator.goBack()
+        assertEquals(listOf(Screen.Home, RESULT), stackOf(Screen.Home))
+    }
+
+    @Test
+    fun `of two quick taps on a result, closing it and its goal, only the first counts`() {
+        navigator.openFromHome(RESULT)
+        navigator.ifShown(RESULT) { navigate(Screen.PurchaseGoal) }
+        navigator.ifShown(RESULT) { goBack() }
+        assertEquals(listOf(Screen.Home, RESULT, Screen.PurchaseGoal), stackOf(Screen.Home))
+
+        navigator.openFromHome(RESULT)
+        navigator.ifShown(RESULT) { goBack() }
+        navigator.ifShown(RESULT) { navigate(Screen.PurchaseGoal) }
+        assertEquals(listOf(Screen.Home), stackOf(Screen.Home))
+    }
 }
