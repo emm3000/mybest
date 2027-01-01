@@ -91,9 +91,9 @@ internal fun AmountPanel(
 }
 
 @Composable
-private fun Scrim(onCloseClick: () -> Unit) {
+private fun Scrim(onCloseClick: () -> Unit, modifier: Modifier = Modifier) {
     Spacer(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM_ALPHA))
             .clickable(
