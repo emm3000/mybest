@@ -3,7 +3,9 @@ package com.emm.mybest
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.util.Log
 import androidx.annotation.StringRes
+import androidx.work.Configuration
 import com.emm.mybest.core.coroutines.APP_SCOPE_NAME
 import com.emm.mybest.core.notification.CHECK_IN_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.DEBT_REMINDER_CHANNEL_ID
@@ -12,17 +14,22 @@ import com.emm.mybest.core.notification.PHOTO_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.PRE_OUTING_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.RETURN_REMINDER_CHANNEL_ID
 import com.emm.mybest.core.notification.WEIGHT_REMINDER_CHANNEL_ID
+import com.emm.mybest.core.storage.DiskFailureReportingExecutor
 import com.emm.mybest.di.appModule
 import com.emm.mybest.domain.usecase.outing.SyncLiveNotificationUseCase
 import com.emm.mybest.domain.usecase.outing.SyncReturnReminderUseCase
 import com.emm.mybest.domain.usecase.reminder.SyncRemindersUseCase
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
 import org.koin.core.qualifier.named
+
+private const val TAG = "MyBestApp"
 
 private data class ChannelSpec(
     val id: String,
@@ -70,7 +77,18 @@ private val CHANNEL_SPECS = listOf(
     ),
 )
 
-class MyBestApp : Application() {
+class MyBestApp : Application(), Configuration.Provider {
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setInitializationExceptionHandler { Log.e(TAG, "WorkManager failed its start-up check", it) }
+            .setTaskExecutor(
+                DiskFailureReportingExecutor(Dispatchers.Default.asExecutor()) {
+                    Log.e(TAG, "WorkManager lost a task to a disk failure", it)
+                },
+            )
+            .build()
+
     override fun onCreate() {
         super.onCreate()
         startKoin {
