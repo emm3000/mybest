@@ -15,8 +15,8 @@ paths:
 
 ## Theme and components
 
-- The design language is Atelier Dark: `AtelierTheme` (`ui/theme/Theme.kt`), tokens in `AtelierColors.kt`, `AtelierFonts.kt`, `Shape.kt`, `Type.kt`.
-- Use theme tokens and `ui/components/` (and `ui/components/atelier/` primitives such as `MicroLabel`, `DisplayNumber`, `Hairline`) before raw Material3. Hardcoded colors, dimensions and strings are not allowed in feature screens.
+- There are two looks. Which screens use which, with their tokens and components: [`docs/DESIGN_SYSTEM.md`](../../docs/DESIGN_SYSTEM.md).
+- Use theme tokens and `ui/components/` before raw Material3. Hardcoded colors, dimensions and strings are not allowed in feature screens.
 - A component used by two or more features moves to `ui/components/`. Changing a shared component or a theme token affects every screen: visually check each affected screen.
 
 ## Previews

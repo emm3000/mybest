@@ -1,18 +1,28 @@
-# Design system: Atelier Dark
+# Design system
 
-Dark only, editorial. Bone text on near-black, serif numbers, mono micro labels, hairline rules, square corners and one sage accent.
+The app has two looks, both dark.
+
+| Look | Screens |
+|---|---|
+| [Wristband](#wristband-look) | The home, the limits screen, the live outing and the result of an outing |
+| Atelier Dark | Every other screen, among them Más, Resumen and the check-in form, also when the app opens on one of them |
 
 The code is the source for every value. This file says what each token and component is for. The rules for writing UI are in [`.claude/rules/ui.md`](../.claude/rules/ui.md).
 
-## Principles
+`AtelierTheme` wraps the whole app and always applies the same colors; there is no light theme.
 
-- **One dark scheme.** `AtelierTheme` always applies the same colors; there is no light theme.
+## Atelier Dark
+
+Editorial. Bone text on near-black, serif numbers, mono micro labels, hairline rules, square corners and one sage accent. The principles, color, type and components in this section are for this look. The Wristband screens share two things with it: the snackbar (`HSnackbarHost`, in these colors) and Geist.
+
+### Principles
+
 - **Hierarchy from opacity.** Text is bone at different strengths, not different hues.
 - **Sage is the only accent.** It marks what is done, kept or selected, and the main action of a screen. Never use it for a problem.
 - **Error always comes with words.** It marks broken limits, relapses, invalid input and destructive actions, with text next to it. The calendar marks are the exception; they have a legend.
 - **Hairlines and square corners.** Dividers are 1 dp and every Material shape has a 0 dp radius. Two components differ: `HSwitch` is a pill, and the time picker has a rounded selection band and a shadow.
 
-## Color
+### Color
 
 Tokens are in `ui/theme/AtelierColors.kt`; `ui/theme/Theme.kt` maps them to the Material roles. Paths are relative to `app/src/main/kotlin/com/emm/mybest/`.
 
@@ -25,17 +35,17 @@ Tokens are in `ui/theme/AtelierColors.kt`; `ui/theme/Theme.kt` maps them to the 
 | `AtelierHairline` | Dividers |
 | `AtelierBackground` | Page |
 | `AtelierBackgroundSheet` | Time picker, one step above the page |
-| `AtelierBackgroundElevated` | Bottom sheets, dialogs, snackbars |
+| `AtelierBackgroundElevated` | Dialogs, snackbars and `HBottomSheet` by default. The sheets of Historia use the page color |
 | `AtelierDone` | The accent |
-| `AtelierWarm` | Won nights, relapse labels in the Logbook, and calls to set something |
+| `AtelierWarm` | Won nights, relapse labels in the Logbook, calls to set something, and "Ir al inicio" |
 
 The error color is private to `Theme.kt`: use `MaterialTheme.colorScheme.error`.
 
-## Type
+### Type
 
 Instrument Serif for numbers and headlines, Geist for copy, Geist Mono for uppercase micro labels. The full scale is in the KDoc of `ui/theme/Type.kt`.
 
-## Components
+### Components
 
 In `ui/components/`:
 
@@ -62,7 +72,7 @@ In `ui/components/atelier/`:
 | `Hairline` | 1 dp divider |
 | `AtelierCaret` | Decorative chevron |
 
-### Time picker
+#### Time picker
 
 Two behaviors in `ReminderTimePickerDialog.kt` are easy to break:
 
@@ -71,7 +81,7 @@ Two behaviors in `ReminderTimePickerDialog.kt` are easy to break:
 
 ## Wristband look
 
-The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the home, the limits screen, the live outing and the result of an outing use it; the others keep Atelier Dark.
+The look of the outing flow: one loud color on its own dark ground, a wide display font and woven material.
 
 Tokens, in `ui/theme/`:
 
@@ -96,7 +106,7 @@ Components, in `ui/components/wristband/`:
 |---|---|
 | `Wristband` | The outing as an object: its number, the return time and one tab per drink left. The caller picks its end, `WristbandEnd`: clean, a straight cut, or torn, an uneven edge with a pale border. Each tab that is torn while the wristband is on screen falls once; a tab that comes back does not. It reads the drinks left and the return time aloud. With a `WristbandCut` it can be cut in two. Its text ignores the font scale because its height is fixed |
 | `WristbandCut` | The state of a cut: how deep it is, how far apart the halves are and how much of the screen the color covers. The caller sends it the drag and the release, or finishes it at once for TalkBack. It reports the cut once, when the animation ends; `reset` makes the wristband whole again |
-| `FittedNumber` | One amount on one line, as large as the width allows. It ignores the font scale for the same reason. While an amount rolls, `sizedFor` holds the longest text, so the size does not jump |
+| `FittedNumber` | One amount on one line, as large as the width allows. It ignores the font scale because it is sized to the width. While an amount rolls, `sizedFor` holds the longest text, so the size does not jump |
 | `WristbandButton` | The main actions; the caller picks both colors |
 | `QuietButton` | The secondary action below them, text only |
 | `Modifier.wristbandMaterial` | The woven wristband color as the background of a card or a whole screen |
