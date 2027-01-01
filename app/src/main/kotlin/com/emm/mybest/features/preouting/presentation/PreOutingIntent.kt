@@ -27,6 +27,7 @@ sealed interface PreOutingIntent {
     data object OnAmountCloseClick : AmountIntent
     data object OnOtherAmountClick : AmountIntent
     data class OnOtherAmountChange(val input: String) : AmountIntent
+    data object OnOtherAmountKeyboardDone : AmountIntent
 
     sealed interface CutIntent : LiveOutingIntent
     data object OnArrivedClick : CutIntent

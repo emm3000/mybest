@@ -14,13 +14,14 @@ class CurrentPrompt(private val timeSource: TimeSource = TimeSource.Monotonic) {
     private val prompted = MutableStateFlow<Prompted?>(null)
     private var openedAt: TimeMark? = null
     private var closedAt: TimeMark? = null
+    private var keyboardDoneAt: TimeMark? = null
     private var lastClosed: Prompted? = null
 
     val askedAmount: AskedAmount? get() = prompted.value?.prompt?.askedAmount
 
     val hasTypedAmount: Boolean get() = prompted.value?.prompt is LiveOutingPrompt.OtherAmount
 
-    val hasJustOpened: Boolean get() = openedAt.isWithinADoubleTap()
+    val isIgnoringTaps: Boolean get() = openedAt.isWithinADoubleTap() || keyboardDoneAt.isWithinADoubleTap()
 
     val hasJustClosed: Boolean get() = closedAt.isWithinADoubleTap()
 
@@ -33,7 +34,7 @@ class CurrentPrompt(private val timeSource: TimeSource = TimeSource.Monotonic) {
     }
 
     fun openOtherAmount() {
-        if (hasJustOpened) return
+        if (isIgnoringTaps) return
         val shown = prompted.value ?: return
         val askedAmount = shown.prompt.askedAmount ?: return
         prompted.value = shown.copy(prompt = LiveOutingPrompt.OtherAmount(askedAmount, input = ""))
@@ -43,6 +44,10 @@ class CurrentPrompt(private val timeSource: TimeSource = TimeSource.Monotonic) {
         val shown = prompted.value ?: return
         val otherAmount = shown.prompt as? LiveOutingPrompt.OtherAmount ?: return
         prompted.value = shown.copy(prompt = otherAmount.copy(input = input))
+    }
+
+    fun markKeyboardDone() {
+        keyboardDoneAt = timeSource.markNow()
     }
 
     fun close() {
@@ -57,8 +62,8 @@ class CurrentPrompt(private val timeSource: TimeSource = TimeSource.Monotonic) {
         open(shown.outingId, shown.prompt)
     }
 
-    fun closeUnlessJustOpened() {
-        if (hasJustOpened) return
+    fun closeUnlessSecondTap() {
+        if (isIgnoringTaps) return
         close()
     }
 

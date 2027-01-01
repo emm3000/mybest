@@ -16,6 +16,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.emm.mybest.core.money.Money
@@ -144,6 +145,15 @@ class LiveOutingContentTest {
         composeTestRule.onNodeWithText("Anotar").assertIsEnabled().performClick()
 
         composeTestRule.runOnIdle { assertEquals(PreOutingIntent.OnAmountClick(Money(8_20)), intents.last()) }
+    }
+
+    @Test
+    fun theDoneOfTheKeyboardIsReported() {
+        outing = asking("8.20")
+
+        composeTestRule.onNodeWithText("Monto en soles").performImeAction()
+
+        composeTestRule.runOnIdle { assertEquals(PreOutingIntent.OnOtherAmountKeyboardDone, intents.last()) }
     }
 
     @Test
