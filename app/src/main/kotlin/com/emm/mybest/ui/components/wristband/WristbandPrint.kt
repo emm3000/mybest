@@ -43,8 +43,10 @@ internal class WristbandPrint(
         maxWidth = mainWidth * TIME_SHARE,
     )
     private val numerals = List(drinkLimit) { index ->
-        val largest = with(scope) { WristbandType.number(length = 6).copy(fontSize = MAX_NUMERAL_SIZE.toSp()) }
-        scope.fittedText(measurer, "${index + 1}", largest, maxWidth = tabWidth * NUMERAL_SHARE)
+        val numeral = "${index + 1}"
+        val style = WristbandType.number(fontLengthFor(numeral))
+        val largest = with(scope) { style.copy(fontSize = MAX_NUMERAL_SIZE.toSp()) }
+        scope.fittedText(measurer, numeral, largest, maxWidth = tabWidth * NUMERAL_SHARE)
     }
     private val drinkCaption = scope.caption(labels.drinkCaption)
         .takeIf { it.size.width < tabWidth * DRINK_CAPTION_SHARE }
@@ -135,3 +137,9 @@ internal class WristbandPrint(
         val GRAVITY = 1_700.dp
     }
 }
+
+internal fun fontLengthFor(numeral: String): Int =
+    if (numeral.length == 1) WIDE_FONT_LENGTH else NARROWEST_FONT_LENGTH
+
+private const val WIDE_FONT_LENGTH = 6
+private const val NARROWEST_FONT_LENGTH = 9
