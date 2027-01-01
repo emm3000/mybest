@@ -139,7 +139,7 @@ The capture list only shows apps with a launcher icon, so a test notification mu
 | Back | `adb -s $S shell input keyevent KEYCODE_BACK` |
 | Double tap | `adb -s $S shell "input tap X Y; input tap X Y"` in one call |
 | Permissions list | `adb -s $S shell dumpsys package $PKG`, section `requested permissions`; or `aapt2 dump permissions app/build/outputs/apk/debug/app-debug.apk` |
-| TalkBack | `adb -s $S shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService` (installed on this image, proven); or read `content-desc` and `text` in the dump |
+| TalkBack | `adb -s $S shell settings put secure enabled_accessibility_services com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService` (installed on this image, proven); or read `content-desc` and `text` in the dump. What it says: TalkBack settings > Advanced > Developer settings > Log output level > VERBOSE, then `Speaking fragment` in a running `adb -s $S logcat`. Swipe and tap with `adb -s $S emu event mouse X Y 0 1` (finger down or moved) and `... 0 0` (up), because `input swipe` and `input tap` skip TalkBack. `uiautomator dump` turns it off while it runs (proven) |
 | Almost full disk | `adb -s $S shell df -k /data`, then `adb -s $S shell fallocate -l <bytes> /data/local/tmp/fill` with the free bytes minus what must stay free; `adb -s $S shell rm /data/local/tmp/fill` when done. A file written on a full disk can look complete until a reboot: compare `ls -s` with its size |
 | Files for the picker | `adb -s $S push f /sdcard/Download/`, then `adb -s $S shell content call --uri content://media --method scan_volume --arg external_primary` (proven) |
 
@@ -207,6 +207,7 @@ INSERT OR REPLACE INTO purchase_goal (id, name, price_cents) VALUES (1, 'Zapatil
 | FX-A2PEND | Two pending outings, Wed 4 and Fri 6 Nov |
 | FX-AW | The week Nov 2–8 |
 | FX-C | FX-AW plus an unplanned outing on Mon 9 Nov |
+| FX-A60 | 60 checked-in outings, one every three days back from 9 Nov, the spend growing with the age |
 | FX-V9 | `base.db`, then `PRAGMA user_version = 9;` |
 | FX-HASH | `base.db`, then `UPDATE room_master_table SET identity_hash = 'qa-other-hash' WHERE id = 42;` |
 
@@ -239,6 +240,13 @@ INSERT INTO daily_weight (id, date, weight, note, created_at, updated_at) VALUES
 INSERT INTO debt_payment (debt_id, month, amount_cents) VALUES (1,'2026-11',40000);
 UPDATE debt SET balance_cents = 160000 WHERE id = 1;
 INSERT INTO goal_contribution (app_day, amount_cents) VALUES ('2026-11-05', 10000);
+```
+
+```sql
+-- FX-A60
+WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 59)
+INSERT INTO outing (app_day, kind, limit_money_cents, limit_drinks, limit_return_minutes, spent_cents, drinks, return_minutes, mood)
+  SELECT date('2026-11-09', (-3 * i) || ' days'), 'PLANNED', 10000, 3, 120, 4000 + 200 * i, 2, 90, NULL FROM n;
 ```
 
 ```sql

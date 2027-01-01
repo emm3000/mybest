@@ -6,30 +6,47 @@ Each screen lives in `features/<name>/presentation/`, under `app/src/main/kotlin
 
 ## Getting around
 
-The app opens on Diario, with nothing to set first. There are two tabs: Diario and Más. Every other screen opens on top of the tab in use, without the bottom bar, and Back returns to what was there.
+The app opens on the home, with nothing to set first. Every other screen opens on top of it, and Back returns to what was there. For a moment after a screen opens it ignores taps, so a double tap does nothing on the screen it opened. "Más" on the home lists the screens that are not part of an outing.
 
 A notification opens its own screen, once: limits, live outing, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
 
-## Diario (`home`)
+## Home (`home`)
 
-The Home tab picks what to show:
+The app can open on something else:
 
-| When | Shows |
+| When | Opens on |
 |---|---|
 | Any hour, during a live outing | Live outing |
 | 05:00–12:00, with a check-in to answer | Check-in |
-| 18:00–05:00 on a Friday or Saturday app day, with nothing decided | Limits screen |
 | 18:00–05:00 on a Sunday app day | Weekly summary |
-| Any other time | Daily checks |
+| Any other time | The home |
 
-"Ver mis checks de hoy" leaves the picked screen for the daily checks. The weekly summary has no back arrow here.
+Back leaves any of the three for the home, and so does "Ir al inicio" under the check-in and the summary. The app also leaves the check-in by itself once its outing is closed from another screen.
 
-The daily checks view has the check tickets, shortcuts, the next installment, and the latest weight and photo. The shortcut to the limits screen is always there; the one to the check-in only when an outing of an earlier app day is pending.
+Header:
+
+- The month of the app day with the spend of its closed outings, how many there were and how many ended clean.
+- The purchase goal and how much of its price is covered, when there is one.
+
+Past outings:
+
+- One band per closed outing and per won night, newest first. The longest band is the highest spend of the list.
+- A torn end is a relapse, for any of its reasons. A clean one is not.
+- A tap on an outing opens its result. A won night is not a button.
+- The bands slide in once, when the home opens. They stay still with animations off in the system.
+- With nothing to list, the promise of the app and a sample wristband take the place of the header and the bands.
+
+Below the bands, always in sight:
+
+- While a check-in waits, one line opens it: "Tienes una pulsera sin cerrar." for an outing that was not closed, or "¿Saliste anoche?" for a weekend evening without an answer.
+- A title over the checks. After a relapse it counts the days since then and says what makes the return; on the day of the return it says how many days it took. Otherwise it names the day, or "Los demás días" while the list is empty.
+- "Salgo hoy" opens the limits screen. During a live outing it is "Tu noche", which opens it. Once the app day has a closed outing or a won night there is no button.
+- With little height for the font size, such as in landscape, the line, the title and the checks scroll with the list and only the buttons stay.
 
 Check tickets:
 
 - Gym, Dieta and "No tomo", and Inglés when it has a weekly target. Without one, its past marks stay stored.
-- One tap marks today and a second one removes the mark. "No tomo" answers the alcohol check with no; without the mark the day is unanswered. Diario never records that the user drank: closing an outing does.
+- One tap marks today and a second one removes the mark. "No tomo" answers the alcohol check with no; without the mark the day is unanswered. The home never records that the user drank: closing an outing does.
 - Once an outing of today is closed with a drink, "No tomo" is off and a line below says why. During a live outing it can be tapped, and closing the outing with a drink replaces the answer.
 - Each ticket shows its week from Monday to Sunday. The counts against the weekly targets are in Resumen, and the targets in Ajustes.
 - With names too large for one row, the tickets go in pairs.
@@ -42,7 +59,6 @@ Check tickets:
 - "Ponerme la pulsera" plans the outing with the limits on the ticket.
 - "Hoy me quedo en casa" appears only on Friday and Saturday app days. The won night keeps the estimated outing cost of that moment.
 - One decision per app day. Once it is made, the screen shows the live outing, the won night with its estimate, or, after the cut, that the outing is closed, with a button that opens its result.
-- Diario keeps showing the won night until "Ver mis checks de hoy", a restart of the app or the next app day.
 - The color is the one of the next outing.
 
 ## Live outing (`preouting/live`)
@@ -100,7 +116,7 @@ Shown once per outing, a while before its return time, so the user can ask for a
 - The result marks money, drinks and return time as kept, broken or not recorded. An unplanned outing has no limits, so it shows only its spend ("Gastaste").
 - The result names the most expensive hour when expenses were logged in two or more hours and one of them has the highest sum alone.
 - After a cut that saved the return time, "Avisar que llegué" stays on the result until that app day ends. It opens the system share sheet with the text "Ya llegué a casa" and the time, and an image for other people: that sentence, the time, the day and the app's name, and no money, drinks, limits or goal. The image looks the same at any screen size and font scale. If it cannot be shared, a message says so and the result stays.
-- The result is a screen of its own, after the check-in and after a cut. "Listo" and Back close it: after a cut they go to Diario, after a check-in to where its form was opened.
+- The result is a screen of its own, after the check-in and after a cut. "Listo" and Back close it: after a cut they go to the home, after a check-in to where its form was opened.
 - "Ahora no" leaves the outing pending.
 
 ## Más (`more`)
@@ -125,7 +141,7 @@ Tapping a day or a row opens the day detail, where a weight can be deleted and a
 ## Debts (`debts`)
 
 - Add, edit and delete debts. "MARCAR CUOTA PAGADA" books the installment due next and lowers the balance; the button comes back once that due date has passed.
-- A debt with no balance reads "SALDADA" and is skipped by Diario, the limits screen and the reminder.
+- A debt with no balance reads "SALDADA" and is skipped by the limits screen and the reminder.
 
 ## Purchase goal (`goal`)
 

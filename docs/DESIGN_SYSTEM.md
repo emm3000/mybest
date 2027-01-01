@@ -48,7 +48,6 @@ In `ui/components/`:
 | `HAlertDialog` | Confirm or cancel; `isDangerous` makes the confirm button red |
 | `HBottomSheet` | Modal bottom sheet |
 | `HSnackbarHost`, `HSnackbar` | Snackbars |
-| `HBottomNavigationBar` | The two tabs, Diario and Más |
 | `LimitRow`, `LimitInput`, `LimitTimeValue` | Rows for money, drinks and return time, in the check-in |
 | `LimitOutcomeState.message()` | The sentence for a kept or exceeded limit |
 | `ReminderTimePickerDialog` | Time picker, used for reminders and return times |
@@ -72,7 +71,7 @@ Two behaviors in `ReminderTimePickerDialog.kt` are easy to break:
 
 ## Wristband look
 
-The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the limits screen, the live outing, the result of an outing and the check tickets of Diario use it; the others keep Atelier Dark.
+The look of the outing flow, next to Atelier Dark: one loud color on its own dark ground, a wide display font and woven material. Only the home, the limits screen, the live outing and the result of an outing use it; the others keep Atelier Dark.
 
 Tokens, in `ui/theme/`:
 
@@ -120,7 +119,7 @@ In `ui/components/pastouting/`, for the list of past outings:
 |---|---|
 | `PastOutingBand` | One past outing as a strip that opens it. The caller passes the highest spend shown, which sets the length, and the end: torn when the outing is a relapse. Color, tilt and edge come from the outing number, so they never change. Bands stack without spacing and overlap a little. The text ignores the font scale, as in `Wristband` |
 | `WonNightBand` | A won night in the same list: white, short, with a clean end, and not a button |
-| `PastOutingsEmptyState` | What the list shows with nothing in it: the promise of the app around a sample wristband, and a paragraph that follows the font scale. The caller scrolls it |
+| `PastOutingsEmptyState` | What the list shows with nothing in it: the promise of the app around a sample wristband, and a paragraph that follows the font scale. The caller scrolls it, and can move the sample wristband apart from the words with `wristbandModifier` |
 
 ## Splash and system bars
 
