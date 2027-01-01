@@ -98,6 +98,7 @@ One user, the owner. One Android device, Spanish (Peru), soles (PEN).
 A planned outing with no check-in yet is live during its own app day ([ADR 0006](adr/0006-live-outing-and-wristband.md)).
 
 - It is shown as a wristband with what is left: money, drinks and the return time. Its number and color come from the id of the outing.
+- While it is live, the app opens on it at any hour, before anything else.
 - One tap logs a drink or another expense, and the last one logged can be undone.
 - The price of a drink is the amount of the last drink logged in that outing. It is not stored apart.
 - A notification shows what is left on the lock screen and offers the same logging. Its actions work with the phone locked and the app process dead.

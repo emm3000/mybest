@@ -5,6 +5,7 @@ package com.emm.mybest.domain.usecase.home
  */
 enum class HomeDestination {
     DAILY_CHECKS,
+    LIVE_OUTING,
     PRE_OUTING,
     CHECK_IN,
     WEEKLY_SUMMARY,

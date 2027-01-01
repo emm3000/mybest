@@ -20,6 +20,7 @@ The Home tab picks what to show:
 
 | When | Shows |
 |---|---|
+| Any hour, during a live outing | Live outing |
 | 05:00–12:00, with a check-in to answer | Check-in |
 | 18:00–05:00 on a Friday or Saturday app day, with nothing decided | Limits screen |
 | 18:00–05:00 on a Sunday app day | Weekly summary |
