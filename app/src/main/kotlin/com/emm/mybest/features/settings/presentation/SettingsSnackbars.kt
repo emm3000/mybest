@@ -15,7 +15,6 @@ internal fun SettingsSnackbars(
 ) {
     val savedMessage = stringResource(R.string.settings_goal_saved)
     val saveFailedMessage = stringResource(R.string.settings_goal_save_failed)
-    val preferenceSaveFailedMessage = stringResource(R.string.settings_preference_save_failed)
     val backupMessages = mapOf(
         SettingsEffect.BackupExported to stringResource(R.string.settings_backup_exported),
         SettingsEffect.BackupExportFailed to stringResource(R.string.settings_backup_export_failed),
@@ -31,7 +30,6 @@ internal fun SettingsSnackbars(
     LaunchedEffect(Unit) {
         effects.collectLatest { effect ->
             val message = when (effect) {
-                is SettingsEffect.PreferenceSaveFailed -> preferenceSaveFailedMessage
                 is SettingsEffect.GoalSaved -> savedMessage
                 is SettingsEffect.GoalSaveFailed, is SettingsEffect.ReminderSaveFailed -> saveFailedMessage
                 is SettingsEffect.BackupExported,

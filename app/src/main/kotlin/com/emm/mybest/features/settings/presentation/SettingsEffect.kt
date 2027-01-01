@@ -1,7 +1,6 @@
 package com.emm.mybest.features.settings.presentation
 
 sealed class SettingsEffect {
-    object PreferenceSaveFailed : SettingsEffect()
     object GoalSaved : SettingsEffect()
     object GoalSaveFailed : SettingsEffect()
     object ReminderSaveFailed : SettingsEffect()

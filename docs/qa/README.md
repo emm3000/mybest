@@ -7,7 +7,7 @@ Manual test cases for the app, run on an emulator.
 | [emulator.md](emulator.md) | How to install, move the clock, fire reminders, capture notifications and load data |
 | [smoke.md](smoke.md) | P0 cases for a new build, and the R regression pass |
 | [suite-a-weekend.md](suite-a-weekend.md) | Outings, won nights, check-ins, relapses, weekly summary |
-| [suite-b-money.md](suite-b-money.md) | Onboarding, setup, debts, purchase goal, backup |
+| [suite-b-money.md](suite-b-money.md) | Setup, debts, purchase goal, backup |
 | [suite-c-body.md](suite-c-body.md) | Daily checks, weigh-ins, photos, calendar, capture, reminder settings |
 
 Start with the smoke cases. The three suites use separate data, so they can run in parallel with one emulator each.

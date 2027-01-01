@@ -19,29 +19,23 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.emm.mybest.core.datetime.AppDayClock
-import com.emm.mybest.core.navigation.AppRoot
+import com.emm.mybest.core.navigation.AppNavigation
 import com.emm.mybest.core.navigation.LaunchActionRule
 import com.emm.mybest.core.permission.NotificationPermissionRule
-import com.emm.mybest.features.onboarding.presentation.OnboardingGate
-import com.emm.mybest.features.onboarding.presentation.OnboardingViewModel
 import com.emm.mybest.ui.theme.AtelierTheme
 import org.koin.android.ext.android.inject
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
 
     private var intentAction by mutableStateOf<String?>(null)
     private var wasNotificationPermissionRequested = false
     private val appDayClock: AppDayClock by inject()
-    private val onboardingViewModel: OnboardingViewModel by viewModel()
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen().setKeepOnScreenCondition {
-            onboardingViewModel.state.value.gate == OnboardingGate.LOADING
-        }
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         window.isNavigationBarContrastEnforced = false
         wasNotificationPermissionRequested =
@@ -60,7 +54,7 @@ class MainActivity : ComponentActivity() {
             }
 
             AtelierTheme {
-                AppRoot(
+                AppNavigation(
                     intentAction = intentAction,
                     onConsumeAction = { intentAction = null },
                 )

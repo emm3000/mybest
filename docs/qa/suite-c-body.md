@@ -59,7 +59,7 @@ Covers daily checks, weigh-ins, photos, the calendar, notification capture and r
 | C-049 | Picker survives rotation | P3 | X | S0 | Open a reminder picker; rotate | Picker still open or cleanly closed; no crash | — |
 | C-050 | Notifications permission revoked | P2 | X | C-046 setup | `pm revoke` POST_NOTIFICATIONS; W2 | No notification; no crash | — |
 | C-051 | Changing a reminder time replaces it | P3 | F | C-046 | Change HORA DE PESAJE to 11:00; W3 | One `weight_reminder` with tag `reminder-time:TUESDAY 11:00@America/Lima` | — |
-| C-052 | Reinstall over existing data | P1 | X | S-C0 with weights and checks | `installDebug` again (no clear) | All data kept; no onboarding | — |
+| C-052 | Reinstall over existing data | P1 | X | S-C0 with weights and checks | `installDebug` again (no clear) | All data kept | — |
 | C-053 | Edge-to-edge and nav modes | P2 | X | S-C0 | Gesture nav then 3-button nav: Diario, Historia, Pesaje with keyboard | No content under the status or navigation bar; bottom tabs above the system bar; keyboard does not cover the save button | C-053 |
 | C-054 | Process death on a tab | P3 | X | S-C0 on Historia | [process death](emulator.md#other-device-controls) | Relaunch without crash; data shown | — |
 | C-055 | Restore without photo files | P2 | E | B-style export with photos, then `pm clear`, import | Open Fotos, Historia | No crash; missing images show a placeholder (backup holds only the DB) | — |

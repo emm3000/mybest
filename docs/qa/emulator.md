@@ -17,7 +17,7 @@ avdmanager create avd -n Medium_Phone_5554 -k "system-images;android-36;google_a
 emulator -avd Medium_Phone_5554 -port 5554 -no-window -no-audio -gpu host -no-snapshot-save -timezone America/Lima &
 adb -s $S shell getprop sys.boot_completed      # wait for 1 before anything else
 ANDROID_SERIAL=$S ./gradlew :app:installDebug   # without ANDROID_SERIAL it installs on every device
-adb -s $S shell pm clear $PKG                   # fresh state; onboarding shows again
+adb -s $S shell pm clear $PKG                   # fresh state
 adb -s $S shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 adb -s $S shell am start -n $PKG/.MainActivity
 ```
@@ -153,7 +153,7 @@ Data entered through the UI. For data over several days, repeat the action at ea
 
 | Seed | Steps |
 |---|---|
-| S0 | `pm clear`, grant POST_NOTIFICATIONS, launch, "Omitir" |
+| S0 | `pm clear`, grant POST_NOTIFICATIONS, launch |
 | S-A0 | S0. Ajustes: "COSTO TÍPICO DE UNA SALIDA" 100, "LÍMITE DE SALIDAS AL MES" 4, GYM 4, DIETA 5, INGLÉS 3, ALCOHOL 2. Deudas: "Banco", saldo 2000, cuota 400, día 15. Meta de compra: "Zapatillas", 450 |
 | S-A1 | S-A0. At K3, set S/ 100, 3 and 2:00 on the limits screen, then "Ponerme la pulsera". Leaves a planned outing pending on Fri 6 Nov |
 | S-B0 | S0 |

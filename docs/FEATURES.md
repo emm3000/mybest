@@ -6,13 +6,9 @@ Each screen lives in `features/<name>/presentation/`, under `app/src/main/kotlin
 
 ## Getting around
 
-Onboarding shows until it is finished or skipped. After it there are four tabs: Diario, Resumen, Historia and Ajustes. Every other screen opens on top of a tab.
+The app opens on Diario, with nothing to set first. There are four tabs: Diario, Resumen, Historia and Ajustes. Every other screen opens on top of a tab.
 
 A notification opens its own screen: limits, check-in, debts, weigh-in or photos. The launcher icon has shortcuts to the weigh-in and photos.
-
-## Onboarding (`onboarding`)
-
-Five steps: welcome, daily checks, outings, money, and weight with reminders. Each step can set its values on the spot. "Omitir" leaves at once, and Ajustes can replay it.
 
 ## Diario (`home`)
 
@@ -101,7 +97,7 @@ Trunk and face photos taken with the system camera, in one timeline per type. Th
 
 ## Ajustes (`settings`)
 
-Goals and limits, reminder times, the weigh-in day, the photo reminder switch, backup and the onboarding replay. Rows open debts, the purchase goal and notification capture. Any value can be cleared.
+Goals and limits, reminder times, the weigh-in day, the photo reminder switch and backup. Rows open debts, the purchase goal and notification capture. Any value can be cleared.
 
 ## Notification capture (`capture`)
 
@@ -111,7 +107,7 @@ Goals and limits, reminder times, the weigh-in day, the photo reminder switch, b
 
 ## Backup
 
-Exports and restores the database file from Ajustes. Photo files and the onboarding flag are not in it.
+Exports and restores the database file from Ajustes. Photo files are not in it.
 
 An export never overwrites: the name it proposes carries the date and time, and a file that already has content is refused and stays as it was. If an export fails, the file it started is deleted, or the user is asked to delete it when the app cannot.
 

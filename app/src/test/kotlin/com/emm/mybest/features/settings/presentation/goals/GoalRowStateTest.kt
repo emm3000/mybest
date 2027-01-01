@@ -5,8 +5,6 @@ import com.emm.mybest.core.money.Money
 import com.emm.mybest.domain.models.DailyCheckType
 import com.emm.mybest.domain.models.Setup
 import com.emm.mybest.features.settings.presentation.SettingsRowValue
-import com.emm.mybest.features.settings.presentation.onboarding.SetupSection
-import com.emm.mybest.features.settings.presentation.onboarding.toSectionRows
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -47,23 +45,6 @@ class GoalRowStateTest {
                 unset,
             ),
             setup.toGoalRows().map { it.value },
-        )
-    }
-
-    @Test
-    fun `every section with fields keeps exactly its own rows in its own order`() {
-        val sectionRows = Setup().toGoalRows().toSectionRows()
-
-        SetupSection.entries.filter { it.fields.isNotEmpty() }.forEach { section ->
-            assertEquals(section.fields, sectionRows.getValue(section).map { it.field })
-        }
-    }
-
-    @Test
-    fun `a section without fields has no rows`() {
-        assertEquals(
-            emptyList<GoalRowState>(),
-            Setup().toGoalRows().toSectionRows().getValue(SetupSection.MONEY),
         )
     }
 }
