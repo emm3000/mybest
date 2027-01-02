@@ -78,10 +78,19 @@ Version 10 is the v1 schema. Only older databases are recreated; every later cha
 1. `MyBestApp` starts `SyncRemindersUseCase`, which watches the reminder times in the setup.
 2. When a time changes it calls a scheduler: the contract is in `domain/reminder/`, the WorkManager version in `data/reminder/`.
 3. When the work runs, the worker posts the notification. The check-in, debt and photo reminders first ask a use case in `domain/usecase/reminder/` whether they still apply.
+4. After showing it, the worker asks `ReminderWorkScheduler` for its next date: the next time the hour of Ajustes comes round, in the time zone of the phone. `ReminderHour` computes it from the local day and hour, so neither a late run nor daylight saving moves it.
+
+WorkManager alone would count one period from the end of each run, and every delay would stay. That is the date a run keeps when it fails before step 4. So each sync compares the stored date with the hour:
+
+- A reminder that is due or running is left alone: its own run sets the next date.
+- A date less than a minute after its hour is on time and stays, because Ajustes has no seconds. Any other goes back to the first hour since the last run. If that hour has passed, the reminder was missed and it is shown now.
+- A date set in another time zone moves to the next time the hour comes round in the current one.
+
+The sync runs when the process starts, when a time changes, and when the app comes to the front in another time zone. A change of zone also starts a dead process, because `OutingNotificationReceiver` hears it. WorkManager never starts a reminder less than 15 minutes after its last run: when the hour comes sooner than that, only that run is late.
 
 `MyBestApp` gives WorkManager its `Configuration`, and the manifest removes the default initializer. WorkManager then starts when `SyncRemindersUseCase` or a system job first asks for it, always after Koin. If its start-up check finds the disk full, the failure is logged and the process goes on. `DiskFailureReportingExecutor` does the same for a system job that starts with the disk full, which that check does not cover. Either one can leave reminders without a system job while the database of WorkManager still says that they are scheduled.
 
-So both failures, and an enqueue that fails, request a `ReminderRecovery`. It starts when `MainActivity` comes to the front with space to write, and `SyncRemindersUseCase` then starts over: a reminder that is still in the database gets its system job back with the same date, one that is not there is scheduled from now, and one that is off is cancelled. Without a request, coming to the front does nothing.
+So both failures request a `ReminderRecovery`, and so does a sync that cannot enqueue a reminder, cannot cancel one or cannot read the setup. It starts when `MainActivity` comes to the front with space to write, and `SyncRemindersUseCase` then starts over: a reminder that is still in the database gets its system job back with the date a sync would leave it, one that is not there is scheduled from now, and one that is off is cancelled. Without a request and in the same time zone, coming to the front does nothing.
 
 The return reminder is the exception: it happens once, at an exact moment of an outing, so it uses `AlarmManager` and not WorkManager.
 
