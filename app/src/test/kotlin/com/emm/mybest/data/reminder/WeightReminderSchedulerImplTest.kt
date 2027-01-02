@@ -59,7 +59,7 @@ class WeightReminderSchedulerImplTest {
 
     @Test
     fun `schedules one unique weekly work with the weight worker`() = runTest {
-        scheduler.schedule(DayOfWeek.FRIDAY, TEN, isJobLost = false)
+        scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
 
         val spec = requests.single().workSpec
         assertEquals(listOf(WEIGHT_REMINDER_WORK_NAME), names)
@@ -69,29 +69,29 @@ class WeightReminderSchedulerImplTest {
 
     @Test
     fun `on the weigh-in day before the time it waits until that time`() = runTest {
-        scheduler.schedule(DayOfWeek.FRIDAY, TEN, isJobLost = false)
+        scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
 
         assertEquals(HOURS_TO_LATER_TODAY, hoursOfDelay())
     }
 
     @Test
     fun `on the weigh-in day after the time it waits until next week`() = runTest {
-        scheduler.schedule(DayOfWeek.FRIDAY, EIGHT, isJobLost = false)
+        scheduler.schedule(DayOfWeek.FRIDAY, EIGHT, canJobBeLost = false)
 
         assertEquals(HOURS_TO_EARLIER_TODAY_NEXT_WEEK, hoursOfDelay())
     }
 
     @Test
     fun `waits until the next weigh-in day`() = runTest {
-        scheduler.schedule(DayOfWeek.SUNDAY, NINE, isJobLost = false)
+        scheduler.schedule(DayOfWeek.SUNDAY, NINE, canJobBeLost = false)
 
         assertEquals(HOURS_TO_SUNDAY, hoursOfDelay())
     }
 
     @Test
     fun `cancels and re-enqueues so a changed day takes effect`() = runTest {
-        scheduler.schedule(DayOfWeek.FRIDAY, TEN, isJobLost = false)
-        scheduler.schedule(DayOfWeek.SUNDAY, NINE, isJobLost = false)
+        scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
+        scheduler.schedule(DayOfWeek.SUNDAY, NINE, canJobBeLost = false)
 
         assertEquals(List(2) { ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE }, policies)
         assertEquals(HOURS_TO_SUNDAY, hoursOfDelay())
@@ -101,7 +101,7 @@ class WeightReminderSchedulerImplTest {
     fun `does not enqueue when already scheduled on the same day and time`() = runTest {
         existingWork += workTagged(reminderDayTimeTag(DayOfWeek.FRIDAY, TEN, LIMA))
 
-        scheduler.schedule(DayOfWeek.FRIDAY, TEN, isJobLost = false)
+        scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
 
         assertTrue(names.isEmpty())
     }
@@ -110,7 +110,7 @@ class WeightReminderSchedulerImplTest {
     fun `re-enqueues work scheduled at the same time on another day`() = runTest {
         existingWork += workTagged(reminderDayTimeTag(DayOfWeek.MONDAY, TEN, LIMA))
 
-        scheduler.schedule(DayOfWeek.FRIDAY, TEN, isJobLost = false)
+        scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
 
         assertEquals(listOf(WEIGHT_REMINDER_WORK_NAME), names)
     }
@@ -119,7 +119,7 @@ class WeightReminderSchedulerImplTest {
     fun `replaces the untagged daily work`() = runTest {
         existingWork += workTagged()
 
-        scheduler.schedule(DayOfWeek.FRIDAY, TEN, isJobLost = false)
+        scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
 
         assertEquals(listOf(ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE), policies)
     }
@@ -133,7 +133,7 @@ class WeightReminderSchedulerImplTest {
             initialDelayMillis = STORED_DELAY_MILLIS,
         )
 
-        scheduler.schedule(DayOfWeek.FRIDAY, TEN, isJobLost = true)
+        scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = true)
 
         assertEquals(listOf(ExistingPeriodicWorkPolicy.UPDATE), policies)
         assertEquals(STORED_DELAY_MILLIS, requests.single().workSpec.initialDelay)

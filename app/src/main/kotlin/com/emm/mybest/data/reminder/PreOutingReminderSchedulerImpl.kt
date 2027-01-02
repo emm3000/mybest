@@ -23,9 +23,9 @@ class PreOutingReminderSchedulerImpl(
     private val reminderDelays: ReminderDelays,
 ) : PreOutingReminderScheduler {
 
-    override suspend fun schedule(time: LocalTime, isJobLost: Boolean) {
+    override suspend fun schedule(time: LocalTime, canJobBeLost: Boolean) {
         WORK_NAME_BY_DAY
-            .map { (day, workName) -> attempt { scheduleOn(day, workName, time, isJobLost) } }
+            .map { (day, workName) -> attempt { scheduleOn(day, workName, time, canJobBeLost) } }
             .forEach { it.getOrThrow() }
     }
 
@@ -35,11 +35,11 @@ class PreOutingReminderSchedulerImpl(
             .forEach { it.getOrThrow() }
     }
 
-    private suspend fun scheduleOn(day: DayOfWeek, workName: String, time: LocalTime, isJobLost: Boolean) {
+    private suspend fun scheduleOn(day: DayOfWeek, workName: String, time: LocalTime, canJobBeLost: Boolean) {
         val timeTag = reminderTimeTag(time, reminderDelays.timeZone)
         val untilNext = reminderDelays.untilNext(setOf(day), time)
         val request = PeriodicWorkRequestBuilder<PreOutingReminderWorker>(PERIOD_DAYS, TimeUnit.DAYS)
             .setInitialDelay(untilNext.inWholeMilliseconds, TimeUnit.MILLISECONDS)
-        workManager.keepReminderScheduled(workName, timeTag, request, isJobLost)
+        workManager.keepReminderScheduled(workName, timeTag, request, canJobBeLost)
     }
 }

@@ -72,14 +72,14 @@ class PreOutingReminderSchedulerImplTest {
 
     @Test
     fun `schedules one unique work for friday and one for saturday`() = runTest {
-        scheduler.schedule(REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
         assertEquals(listOf(PRE_OUTING_FRIDAY_WORK_NAME, PRE_OUTING_SATURDAY_WORK_NAME), names)
     }
 
     @Test
     fun `delays each work to the next occurrence of its day`() = runTest {
-        scheduler.schedule(REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
         assertEquals(HOURS_TO_FRIDAY_REMINDER, delayHours(PRE_OUTING_FRIDAY_WORK_NAME))
         assertEquals(HOURS_TO_SATURDAY_REMINDER, delayHours(PRE_OUTING_SATURDAY_WORK_NAME))
@@ -87,7 +87,7 @@ class PreOutingReminderSchedulerImplTest {
 
     @Test
     fun `repeats every seven days with the pre-outing worker`() = runTest {
-        scheduler.schedule(REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
         requests.forEach { request ->
             assertEquals(TimeUnit.DAYS.toMillis(7), request.workSpec.intervalDuration)
@@ -97,8 +97,8 @@ class PreOutingReminderSchedulerImplTest {
 
     @Test
     fun `cancels and re-enqueues so a changed time takes effect`() = runTest {
-        scheduler.schedule(REMINDER_TIME, isJobLost = false)
-        scheduler.schedule(LATER_REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
+        scheduler.schedule(LATER_REMINDER_TIME, canJobBeLost = false)
 
         assertEquals(List(4) { ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE }, policies)
         assertEquals(HOURS_TO_LATER_FRIDAY_REMINDER, delayHours(PRE_OUTING_FRIDAY_WORK_NAME))
@@ -106,7 +106,7 @@ class PreOutingReminderSchedulerImplTest {
 
     @Test
     fun `tags every work with its time`() = runTest {
-        scheduler.schedule(REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
         requests.forEach { request -> assertTrue(reminderTimeTag(REMINDER_TIME, LIMA) in request.tags) }
     }
@@ -115,7 +115,7 @@ class PreOutingReminderSchedulerImplTest {
     fun `does not enqueue a day that is already scheduled at the same time`() = runTest {
         existingWork[PRE_OUTING_FRIDAY_WORK_NAME] = workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED)
 
-        scheduler.schedule(REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
         assertEquals(listOf(PRE_OUTING_SATURDAY_WORK_NAME), names)
     }
@@ -124,7 +124,7 @@ class PreOutingReminderSchedulerImplTest {
     fun `does not enqueue a day whose work is running at the same time`() = runTest {
         existingWork[PRE_OUTING_FRIDAY_WORK_NAME] = workAt(REMINDER_TIME, WorkInfo.State.RUNNING)
 
-        scheduler.schedule(REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
         assertEquals(listOf(PRE_OUTING_SATURDAY_WORK_NAME), names)
     }
@@ -133,7 +133,7 @@ class PreOutingReminderSchedulerImplTest {
     fun `re-enqueues work scheduled at the same time in another time zone`() = runTest {
         existingWork[PRE_OUTING_FRIDAY_WORK_NAME] = workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED, MADRID)
 
-        scheduler.schedule(REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
         assertEquals(listOf(PRE_OUTING_FRIDAY_WORK_NAME, PRE_OUTING_SATURDAY_WORK_NAME), names)
         assertEquals(List(2) { ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE }, policies)
@@ -143,7 +143,7 @@ class PreOutingReminderSchedulerImplTest {
     fun `re-enqueues work scheduled at a different time`() = runTest {
         existingWork[PRE_OUTING_FRIDAY_WORK_NAME] = workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED)
 
-        scheduler.schedule(LATER_REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(LATER_REMINDER_TIME, canJobBeLost = false)
 
         assertEquals(listOf(PRE_OUTING_FRIDAY_WORK_NAME, PRE_OUTING_SATURDAY_WORK_NAME), names)
         assertEquals(List(2) { ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE }, policies)
@@ -153,7 +153,7 @@ class PreOutingReminderSchedulerImplTest {
     fun `enqueues again when the work with the same time is finished`() = runTest {
         existingWork[PRE_OUTING_FRIDAY_WORK_NAME] = workAt(REMINDER_TIME, WorkInfo.State.CANCELLED)
 
-        scheduler.schedule(REMINDER_TIME, isJobLost = false)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
         assertEquals(listOf(PRE_OUTING_FRIDAY_WORK_NAME, PRE_OUTING_SATURDAY_WORK_NAME), names)
     }
@@ -162,7 +162,7 @@ class PreOutingReminderSchedulerImplTest {
     fun `a day that lost its job gets it back and keeps its date`() = runTest {
         existingWork[PRE_OUTING_FRIDAY_WORK_NAME] = workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED)
 
-        scheduler.schedule(REMINDER_TIME, isJobLost = true)
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = true)
 
         val policyByName = names.zip(policies).toMap()
         assertEquals(ExistingPeriodicWorkPolicy.UPDATE, policyByName[PRE_OUTING_FRIDAY_WORK_NAME])
@@ -176,7 +176,7 @@ class PreOutingReminderSchedulerImplTest {
             workManager.enqueueUniquePeriodicWork(PRE_OUTING_FRIDAY_WORK_NAME, any(), any())
         } returns failedOperation(IllegalStateException("disk is full"))
 
-        val failure = runCatching { scheduler.schedule(REMINDER_TIME, isJobLost = false) }.exceptionOrNull()
+        val failure = runCatching { scheduler.schedule(REMINDER_TIME, canJobBeLost = false) }.exceptionOrNull()
 
         assertEquals("disk is full", failure?.message)
         assertEquals(listOf(PRE_OUTING_SATURDAY_WORK_NAME), names)

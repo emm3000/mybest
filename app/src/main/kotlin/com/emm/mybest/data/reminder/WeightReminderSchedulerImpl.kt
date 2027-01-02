@@ -16,12 +16,12 @@ class WeightReminderSchedulerImpl(
     private val reminderDelays: ReminderDelays,
 ) : WeightReminderScheduler {
 
-    override suspend fun schedule(day: DayOfWeek, time: LocalTime, isJobLost: Boolean) {
+    override suspend fun schedule(day: DayOfWeek, time: LocalTime, canJobBeLost: Boolean) {
         val timeTag = reminderDayTimeTag(day, time, reminderDelays.timeZone)
         val untilNext = reminderDelays.untilNext(setOf(day), time)
         val request = PeriodicWorkRequestBuilder<WeightReminderWorker>(PERIOD_DAYS, TimeUnit.DAYS)
             .setInitialDelay(untilNext.inWholeMilliseconds, TimeUnit.MILLISECONDS)
-        workManager.keepReminderScheduled(WEIGHT_REMINDER_WORK_NAME, timeTag, request, isJobLost)
+        workManager.keepReminderScheduled(WEIGHT_REMINDER_WORK_NAME, timeTag, request, canJobBeLost)
     }
 
     override suspend fun cancel() {

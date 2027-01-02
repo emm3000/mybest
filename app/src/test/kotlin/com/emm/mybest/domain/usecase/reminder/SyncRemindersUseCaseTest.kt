@@ -31,10 +31,10 @@ private abstract class RecordingScheduler : ReminderScheduler {
     val recovered = mutableListOf<LocalTime>()
     var failure: Exception? = null
 
-    override suspend fun schedule(time: LocalTime, isJobLost: Boolean) {
+    override suspend fun schedule(time: LocalTime, canJobBeLost: Boolean) {
         failure?.let { throw it }
         calls += time
-        if (isJobLost) recovered += time
+        if (canJobBeLost) recovered += time
     }
 
     override suspend fun cancel() {
@@ -52,9 +52,9 @@ private class RecordingWeightScheduler : WeightReminderScheduler {
     val calls = mutableListOf<Pair<DayOfWeek, LocalTime>?>()
     val recovered = mutableListOf<Pair<DayOfWeek, LocalTime>>()
 
-    override suspend fun schedule(day: DayOfWeek, time: LocalTime, isJobLost: Boolean) {
+    override suspend fun schedule(day: DayOfWeek, time: LocalTime, canJobBeLost: Boolean) {
         calls += day to time
-        if (isJobLost) recovered += day to time
+        if (canJobBeLost) recovered += day to time
     }
 
     override suspend fun cancel() {

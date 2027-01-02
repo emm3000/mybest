@@ -57,8 +57,8 @@ class DailyReminderWorkTest {
         }
     }
 
-    private suspend fun schedule(time: LocalTime, isJobLost: Boolean = false) =
-        workManager.scheduleDailyReminder<DailyTestWorker>(WORK_NAME, time, reminderDelays, isJobLost)
+    private suspend fun schedule(time: LocalTime, canJobBeLost: Boolean = false) =
+        workManager.scheduleDailyReminder<DailyTestWorker>(WORK_NAME, time, reminderDelays, canJobBeLost)
 
     private fun workAt(time: LocalTime, state: WorkInfo.State, zone: TimeZone = LIMA) =
         WorkInfo(UUID.randomUUID(), state, setOf(reminderTimeTag(time, zone)), initialDelayMillis = STORED_DELAY_MILLIS)
@@ -145,7 +145,7 @@ class DailyReminderWorkTest {
     fun `a reminder that lost its job gets it back and keeps its date`() = runTest {
         existingWork += workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED)
 
-        schedule(REMINDER_TIME, isJobLost = true)
+        schedule(REMINDER_TIME, canJobBeLost = true)
 
         assertEquals(listOf(ExistingPeriodicWorkPolicy.UPDATE), policies)
         assertEquals(STORED_DELAY_MILLIS, requests.single().workSpec.initialDelay)
@@ -154,7 +154,7 @@ class DailyReminderWorkTest {
 
     @Test
     fun `a reminder that lost its job and its record is scheduled from now`() = runTest {
-        schedule(REMINDER_TIME, isJobLost = true)
+        schedule(REMINDER_TIME, canJobBeLost = true)
 
         assertEquals(listOf(ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE), policies)
         assertEquals(HOURS_TO_REMINDER, TimeUnit.MILLISECONDS.toHours(requests.single().workSpec.initialDelay))

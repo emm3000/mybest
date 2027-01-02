@@ -37,13 +37,13 @@ class ReminderJobRecoveryTest {
 
     @Test
     fun a_reminder_whose_system_job_was_lost_gets_one_back_with_the_same_date() = runBlocking {
-        schedule(isJobLost = false)
+        schedule(canJobBeLost = false)
         val dateBefore = reminder().nextScheduleTimeMillis
         jobIds().forEach(jobs::cancel)
 
-        schedule(isJobLost = false)
+        schedule(canJobBeLost = false)
         assertEquals("jobs after a normal sync", 0, jobIds().size)
-        schedule(isJobLost = true)
+        schedule(canJobBeLost = true)
 
         assertEquals("jobs after a recovery", 1, jobIds().size)
         assertEquals(dateBefore, reminder().nextScheduleTimeMillis)
@@ -51,20 +51,20 @@ class ReminderJobRecoveryTest {
 
     @Test
     fun a_reminder_that_still_has_its_system_job_ends_a_recovery_with_one_and_the_same_date() = runBlocking {
-        schedule(isJobLost = false)
+        schedule(canJobBeLost = false)
         val dateBefore = reminder().nextScheduleTimeMillis
 
-        schedule(isJobLost = true)
+        schedule(canJobBeLost = true)
 
         assertEquals(1, jobIds().size)
         assertEquals(dateBefore, reminder().nextScheduleTimeMillis)
     }
 
-    private suspend fun schedule(isJobLost: Boolean) = workManager.scheduleDailyReminder<DebtReminderWorker>(
+    private suspend fun schedule(canJobBeLost: Boolean) = workManager.scheduleDailyReminder<DebtReminderWorker>(
         WORK_NAME,
         inThreeHours,
         ReminderDelays(Clock.System, timeZone),
-        isJobLost,
+        canJobBeLost,
     )
 
     private suspend fun reminder(): WorkInfo =

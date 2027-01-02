@@ -29,27 +29,27 @@ class SyncRemindersUseCase(
      * app start, and starts over when a recovery starts.
      */
     suspend operator fun invoke() {
-        recovery.starts.map { true }.onStart { emit(false) }.collectLatest { areJobsLost -> syncAll(areJobsLost) }
+        recovery.starts.map { true }.onStart { emit(false) }.collectLatest { canJobsBeLost -> syncAll(canJobsBeLost) }
     }
 
-    private suspend fun syncAll(areJobsLost: Boolean) = coroutineScope {
-        launch { sync(Setup::preOutingReminderTime, schedulers.weekend.preOuting, areJobsLost) }
-        launch { sync(Setup::checkInReminderTime, schedulers.weekend.checkIn, areJobsLost) }
-        launch { syncWeighIn(areJobsLost) }
-        launch { sync(Setup::debtReminderTime, schedulers.debt, areJobsLost) }
+    private suspend fun syncAll(canJobsBeLost: Boolean) = coroutineScope {
+        launch { sync(Setup::preOutingReminderTime, schedulers.weekend.preOuting, canJobsBeLost) }
+        launch { sync(Setup::checkInReminderTime, schedulers.weekend.checkIn, canJobsBeLost) }
+        launch { syncWeighIn(canJobsBeLost) }
+        launch { sync(Setup::debtReminderTime, schedulers.debt, canJobsBeLost) }
     }
 
-    private suspend fun sync(field: (Setup) -> LocalTime?, scheduler: ReminderScheduler, isJobLost: Boolean) =
+    private suspend fun sync(field: (Setup) -> LocalTime?, scheduler: ReminderScheduler, canJobBeLost: Boolean) =
         applyEachChange(field) { time ->
-            if (time == null) scheduler.cancel() else scheduler.schedule(time, isJobLost)
+            if (time == null) scheduler.cancel() else scheduler.schedule(time, canJobBeLost)
         }
 
-    private suspend fun syncWeighIn(isJobLost: Boolean) =
+    private suspend fun syncWeighIn(canJobBeLost: Boolean) =
         applyEachChange({ it.weighInDay to it.weighInReminderTime }) { (day, time) ->
             if (day == null || time == null) {
                 schedulers.weighIn.cancel()
             } else {
-                schedulers.weighIn.schedule(day, time, isJobLost)
+                schedulers.weighIn.schedule(day, time, canJobBeLost)
             }
         }
 
