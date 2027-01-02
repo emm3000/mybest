@@ -25,7 +25,7 @@ private val PRINT_MARGIN = 24.dp
 private val SECOND_STRIP_DROP = 12.dp
 private val BRAND_SIZE = 31.dp
 private val DAY_SIZE = 14.dp
-private const val BRAND_LENGTH = 5
+private const val BRAND_FONT_LENGTH = 5
 private const val PRINTED_STRIP_SHARE = 0.60f
 private const val SECOND_STRIP_SHARE = 0.29f
 
@@ -37,7 +37,7 @@ internal fun ArrivalBand(color: Color, seed: Long, dayLabel: String, modifier: M
         modifier.fillMaxWidth().height(BAND_HEIGHT).drawWithCache {
             val printed = WristbandStrip(this, color, size.width * PRINTED_STRIP_SHARE, WristbandEnd.CLEAN, seed)
             val second = WristbandStrip(this, color, size.width * SECOND_STRIP_SHARE, WristbandEnd.CLEAN, seed + 1)
-            val brandStyle = WristbandType.number(BRAND_LENGTH).copy(fontSize = BRAND_SIZE.toSp())
+            val brandStyle = WristbandType.number(BRAND_FONT_LENGTH).copy(fontSize = BRAND_SIZE.toSp())
             val brandText = measurer.measure(brand, brandStyle)
             val dayText = measurer.measure(dayLabel, WristbandType.label.copy(fontSize = DAY_SIZE.toSp()))
             val left = PRINT_MARGIN.toPx()
