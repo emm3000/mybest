@@ -14,7 +14,7 @@ internal enum class BackupMigration { MIGRATED, CORRUPT, OTHER_SCHEMA }
 internal fun migrateBackupCopy(
     context: Context,
     backupCopy: File,
-    migrate: (Context, File) -> Unit = ::openWithMigrations,
+    migrate: (Context, File) -> Unit = ::migrateAndClose,
 ): BackupMigration = try {
     migrate(context, backupCopy)
     BackupMigration.MIGRATED
@@ -24,7 +24,7 @@ internal fun migrateBackupCopy(
     BackupMigration.OTHER_SCHEMA
 }
 
-private fun openWithMigrations(context: Context, backupCopy: File) {
+private fun migrateAndClose(context: Context, backupCopy: File) {
     checkNotNull(readBackupIdentityHash(backupCopy)) { "The backup copy was not created by Room" }
     val migrating = Room.databaseBuilder(context, AppDatabase::class.java, backupCopy.path)
         .withAppMigrations()
