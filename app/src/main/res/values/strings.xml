@@ -332,7 +332,7 @@
         <item quantity="other">%1$d tragos. Tu hora de volver: %2$s.</item>
     </plurals>
     <string name="live_notification_no_drinks">Sin tragos. Tu hora de volver: %1$s.</string>
-    <string name="live_notification_drink_failed">No se anotó el trago. Intenta de nuevo.</string>
+    <string name="live_notification_drink_failed">No se anotó el trago.</string>
     <string name="live_notification_arrived">Ya llegué</string>
     <string name="return_reminder_channel_name">Hora de volver</string>
     <string name="return_reminder_channel_description">Aviso para pedir tu taxi antes de tu hora de volver</string>

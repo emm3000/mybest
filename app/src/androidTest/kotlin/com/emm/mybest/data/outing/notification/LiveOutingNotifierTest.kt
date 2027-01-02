@@ -104,7 +104,7 @@ class LiveOutingNotifierTest {
         val words = shownAfter(outingWith(DRINK), hasDrinkFailed = true).words()
 
         assertEquals(
-            listOf("Te quedan S/ 75", "No se anotó el trago. Intenta de nuevo.", "Trago S/ 25", "Otro gasto", "Ya llegué"),
+            listOf("Te quedan S/ 75", "No se anotó el trago.", "Trago S/ 25", "Otro gasto", "Ya llegué"),
             words,
         )
     }
