@@ -224,7 +224,7 @@ class PreOutingViewModelDrinksTest {
 
         outings.recordPlanned(SATURDAY, FIRST_TIME_LIMITS)
         systemClock.instant = eveningOf(SATURDAY)
-        clock.noticeReturn()
+        clock.noticeResume()
         runCurrent()
 
         assertEquals(2L to null, liveOutingNow(viewModel).run { outingNumber to askedAmount })

@@ -32,10 +32,10 @@ class AppDayClock(
 
     private val timeZone: TimeZone get() = currentTimeZone()
 
-    private val returns = MutableStateFlow(0)
+    private val resumes = MutableStateFlow(0)
 
-    fun noticeReturn() {
-        returns.update { it + 1 }
+    fun noticeResume() {
+        resumes.update { it + 1 }
     }
 
     /**
@@ -63,31 +63,31 @@ class AppDayClock(
 
     fun observeToday(): Flow<LocalDate> {
         val startOfNextDay = { now: Instant -> startOf(appDayOf(now).plus(1, DateTimeUnit.DAY)) }
-        return clock.observe(returns, startOfNextDay).map(::appDayOf).distinctUntilChanged()
+        return clock.observe(resumes, startOfNextDay).map(::appDayOf).distinctUntilChanged()
     }
 
-    fun observeMinutes(): Flow<Instant> = clock.observe(returns) { now ->
+    fun observeMinutes(): Flow<Instant> = clock.observe(resumes) { now ->
         Instant.fromEpochSeconds((now.epochSeconds / SECONDS_PER_MINUTE + 1) * SECONDS_PER_MINUTE)
     }
 
     fun observeLocalDateTime(at: List<LocalTime>): Flow<LocalDateTime> =
-        clock.observe(returns) { now -> at.nextAfter(now, timeZone) }.map(::localDateTimeOf)
+        clock.observe(resumes) { now -> at.nextAfter(now, timeZone) }.map(::localDateTimeOf)
 }
 
-private fun Clock.observe(returns: StateFlow<Int>, nextAfter: (Instant) -> Instant): Flow<Instant> = flow {
-    var seenReturns = returns.value
+private fun Clock.observe(resumes: StateFlow<Int>, nextAfter: (Instant) -> Instant): Flow<Instant> = flow {
+    var seenResumes = resumes.value
     var current = now()
     emit(current)
     while (true) {
-        val isReturned = returns.isChangedWithin(nextAfter(current) - now(), seenReturns)
-        if (!isReturned && now() == current) break
-        seenReturns = returns.value
+        val isResumed = resumes.awaitChangeWithin(nextAfter(current) - now(), seenResumes)
+        if (!isResumed && now() == current) break
+        seenResumes = resumes.value
         current = now()
         emit(current)
     }
 }
 
-private suspend fun Flow<Int>.isChangedWithin(timeout: Duration, seen: Int): Boolean =
+private suspend fun Flow<Int>.awaitChangeWithin(timeout: Duration, seen: Int): Boolean =
     withTimeoutOrNull(timeout.coerceAtLeast(Duration.ZERO)) { first { it != seen } } != null
 
 private fun List<LocalTime>.nextAfter(instant: Instant, timeZone: TimeZone): Instant {

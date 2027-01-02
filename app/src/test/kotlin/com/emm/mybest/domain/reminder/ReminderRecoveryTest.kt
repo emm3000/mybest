@@ -20,12 +20,12 @@ class ReminderRecoveryTest {
     }
 
     private fun TestScope.countStarts() {
-        recovery.isRecoveringOnReturn.filter { it }.onEach { starts++ }.launchIn(backgroundScope)
+        recovery.isRecoveringOnResume.filter { it }.onEach { starts++ }.launchIn(backgroundScope)
         runCurrent()
     }
 
     private fun TestScope.returnToTheApp() {
-        recovery.noticeReturn()
+        recovery.noticeResume()
         runCurrent()
     }
 
@@ -39,9 +39,9 @@ class ReminderRecoveryTest {
     }
 
     @Test
-    fun `every return says whether a recovery starts`() = runTest {
+    fun `every resume says whether a recovery starts`() = runTest {
         val answers = mutableListOf<Boolean>()
-        recovery.isRecoveringOnReturn.onEach(answers::add).launchIn(backgroundScope)
+        recovery.isRecoveringOnResume.onEach(answers::add).launchIn(backgroundScope)
         runCurrent()
         returnToTheApp()
         recovery.request()
@@ -65,7 +65,7 @@ class ReminderRecoveryTest {
     }
 
     @Test
-    fun `with the disk still full it waits for the next return with space`() = runTest {
+    fun `with the disk still full it waits for the next resume with space`() = runTest {
         countStarts()
         recovery.request()
         hasSpace = false

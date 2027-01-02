@@ -110,7 +110,7 @@ class SyncRemindersUseCaseTest {
     }
 
     private fun TestScope.returnToTheApp() {
-        recovery.noticeReturn()
+        recovery.noticeResume()
         runCurrent()
     }
 
@@ -314,7 +314,7 @@ class SyncRemindersUseCaseTest {
     }
 
     @Test
-    fun `a zone change and a recovery in the same return sync once and recover`() = runTest {
+    fun `a zone change and a recovery in the same resume sync once and recover`() = runTest {
         startSync()
         save(EVERY_REMINDER)
         timeZone = MADRID
