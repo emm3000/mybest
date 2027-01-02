@@ -7,7 +7,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.emm.mybest.domain.reminder.ReminderDelays
+import com.emm.mybest.domain.reminder.ReminderHour
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.failedOperation
 import com.emm.mybest.testing.succeededOperation
@@ -39,14 +39,14 @@ private class DailyTestWorker(context: Context, params: WorkerParameters) : Coro
     override suspend fun doWork(): Result = Result.success()
 }
 
-class DailyReminderWorkTest {
+class ReminderWorkSchedulerTest {
 
     private val workManager = mockk<WorkManager>(relaxed = true)
     private val names = mutableListOf<String>()
     private val policies = mutableListOf<ExistingPeriodicWorkPolicy>()
     private val requests = mutableListOf<PeriodicWorkRequest>()
     private val existingWork = mutableListOf<WorkInfo>()
-    private val reminderDelays = ReminderDelays(FixedClock(NINE_IN_THE_MORNING), LIMA)
+    private val scheduler = ReminderWorkScheduler(workManager, FixedClock(NINE_IN_THE_MORNING), LIMA)
 
     init {
         every {
@@ -58,10 +58,17 @@ class DailyReminderWorkTest {
     }
 
     private suspend fun schedule(time: LocalTime, canJobBeLost: Boolean = false) =
-        workManager.scheduleDailyReminder<DailyTestWorker>(WORK_NAME, time, reminderDelays, canJobBeLost)
+        scheduler.keepScheduled(reminderAt(time), canJobBeLost)
 
-    private fun workAt(time: LocalTime, state: WorkInfo.State, zone: TimeZone = LIMA) =
-        WorkInfo(UUID.randomUUID(), state, setOf(reminderTimeTag(time, zone)), initialDelayMillis = STORED_DELAY_MILLIS)
+    private fun reminderAt(time: LocalTime) =
+        ReminderWork(WORK_NAME, DailyTestWorker::class.java, ReminderHour.everyDay(time), "$time")
+
+    private fun workAt(time: LocalTime, state: WorkInfo.State, zone: TimeZone = LIMA) = WorkInfo(
+        UUID.randomUUID(),
+        state,
+        setOf("reminder-time:$time@${zone.id}"),
+        initialDelayMillis = STORED_DELAY_MILLIS,
+    )
 
     @Test
     fun `schedules one unique daily work with the given worker`() = runTest {
@@ -93,7 +100,7 @@ class DailyReminderWorkTest {
     fun `tags the work with its time`() = runTest {
         schedule(REMINDER_TIME)
 
-        assertTrue(reminderTimeTag(REMINDER_TIME, LIMA) in requests.single().tags)
+        assertTrue("reminder-time:10:00@America/Lima" in requests.single().tags)
     }
 
     @Test
@@ -149,7 +156,7 @@ class DailyReminderWorkTest {
 
         assertEquals(listOf(ExistingPeriodicWorkPolicy.UPDATE), policies)
         assertEquals(STORED_DELAY_MILLIS, requests.single().workSpec.initialDelay)
-        assertTrue(reminderTimeTag(REMINDER_TIME, LIMA) in requests.single().tags)
+        assertTrue("reminder-time:10:00@America/Lima" in requests.single().tags)
     }
 
     @Test

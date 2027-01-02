@@ -4,7 +4,6 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import com.emm.mybest.domain.reminder.ReminderDelays
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.failedOperation
 import com.emm.mybest.testing.succeededOperation
@@ -41,7 +40,9 @@ class WeightReminderSchedulerImplTest {
     private val policies = mutableListOf<ExistingPeriodicWorkPolicy>()
     private val requests = mutableListOf<PeriodicWorkRequest>()
     private val existingWork = mutableListOf<WorkInfo>()
-    private val scheduler = WeightReminderSchedulerImpl(workManager, ReminderDelays(FixedClock(FRIDAY_AT_NINE), LIMA))
+    private val scheduler = WeightReminderSchedulerImpl(
+        ReminderWorkScheduler(workManager, FixedClock(FRIDAY_AT_NINE), LIMA),
+    )
 
     init {
         every { workManager.cancelUniqueWork(any()) } returns succeededOperation()
@@ -65,6 +66,7 @@ class WeightReminderSchedulerImplTest {
         assertEquals(listOf(WEIGHT_REMINDER_WORK_NAME), names)
         assertEquals(TimeUnit.DAYS.toMillis(7), spec.intervalDuration)
         assertEquals(WeightReminderWorker::class.java.name, spec.workerClassName)
+        assertTrue("reminder-time:FRIDAY 10:00@America/Lima" in requests.single().tags)
     }
 
     @Test
@@ -99,7 +101,7 @@ class WeightReminderSchedulerImplTest {
 
     @Test
     fun `does not enqueue when already scheduled on the same day and time`() = runTest {
-        existingWork += workTagged(reminderDayTimeTag(DayOfWeek.FRIDAY, TEN, LIMA))
+        existingWork += workTagged("reminder-time:FRIDAY 10:00@America/Lima")
 
         scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
 
@@ -108,7 +110,7 @@ class WeightReminderSchedulerImplTest {
 
     @Test
     fun `re-enqueues work scheduled at the same time on another day`() = runTest {
-        existingWork += workTagged(reminderDayTimeTag(DayOfWeek.MONDAY, TEN, LIMA))
+        existingWork += workTagged("reminder-time:MONDAY 10:00@America/Lima")
 
         scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
 
@@ -129,7 +131,7 @@ class WeightReminderSchedulerImplTest {
         existingWork += WorkInfo(
             UUID.randomUUID(),
             WorkInfo.State.ENQUEUED,
-            setOf(reminderDayTimeTag(DayOfWeek.FRIDAY, TEN, LIMA)),
+            setOf("reminder-time:FRIDAY 10:00@America/Lima"),
             initialDelayMillis = STORED_DELAY_MILLIS,
         )
 

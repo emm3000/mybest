@@ -7,7 +7,7 @@ import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import com.emm.mybest.domain.reminder.ReminderDelays
+import com.emm.mybest.domain.reminder.ReminderHour
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalTime
@@ -31,9 +31,17 @@ class ReminderJobRecoveryTest {
     private val jobs = context.getSystemService(JobScheduler::class.java).forNamespace(WORK_MANAGER_NAMESPACE)
     private val timeZone = TimeZone.currentSystemDefault()
     private val inThreeHours: LocalTime = (Clock.System.now() + 3.hours).toLocalDateTime(timeZone).time
+        .let { time -> LocalTime(time.hour, time.minute) }
+    private val scheduler = ReminderWorkScheduler(workManager, Clock.System, timeZone)
+    private val work = ReminderWork(
+        WORK_NAME,
+        DebtReminderWorker::class.java,
+        ReminderHour.everyDay(inThreeHours),
+        "$inThreeHours",
+    )
 
     @After
-    fun tearDown() = runBlocking { workManager.cancelReminder(WORK_NAME) }
+    fun tearDown() = runBlocking { scheduler.cancel(WORK_NAME) }
 
     @Test
     fun a_reminder_whose_system_job_was_lost_gets_one_back_with_the_same_date() = runBlocking {
@@ -60,12 +68,7 @@ class ReminderJobRecoveryTest {
         assertEquals(dateBefore, reminder().nextScheduleTimeMillis)
     }
 
-    private suspend fun schedule(canJobBeLost: Boolean) = workManager.scheduleDailyReminder<DebtReminderWorker>(
-        WORK_NAME,
-        inThreeHours,
-        ReminderDelays(Clock.System, timeZone),
-        canJobBeLost,
-    )
+    private suspend fun schedule(canJobBeLost: Boolean) = scheduler.keepScheduled(work, canJobBeLost)
 
     private suspend fun reminder(): WorkInfo =
         workManager.getWorkInfosForUniqueWorkFlow(WORK_NAME).first().single { !it.state.isFinished }

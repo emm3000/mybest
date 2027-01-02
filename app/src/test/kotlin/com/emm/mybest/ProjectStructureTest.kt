@@ -38,7 +38,7 @@ class ProjectStructureTest {
         "data/media" to 5,
         "domain/media" to 3,
         "domain/models" to 54,
-        "domain/reminder" to 12,
+        "domain/reminder" to 9,
         "domain/repository" to 45,
         "domain/usecase" to 53,
         "domain/validation" to 10,

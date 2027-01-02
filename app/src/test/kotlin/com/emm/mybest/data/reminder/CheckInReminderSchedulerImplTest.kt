@@ -2,7 +2,6 @@ package com.emm.mybest.data.reminder
 
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
-import com.emm.mybest.domain.reminder.ReminderDelays
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.failedOperation
 import com.emm.mybest.testing.succeededOperation
@@ -16,6 +15,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private val LIMA = TimeZone.of("America/Lima")
@@ -27,8 +27,7 @@ class CheckInReminderSchedulerImplTest {
     private val names = mutableListOf<String>()
     private val requests = mutableListOf<PeriodicWorkRequest>()
     private val scheduler = CheckInReminderSchedulerImpl(
-        workManager,
-        ReminderDelays(FixedClock(NINE_IN_THE_MORNING), LIMA),
+        ReminderWorkScheduler(workManager, FixedClock(NINE_IN_THE_MORNING), LIMA),
     )
 
     init {
@@ -43,6 +42,7 @@ class CheckInReminderSchedulerImplTest {
 
         assertEquals(listOf(CHECK_IN_REMINDER_WORK_NAME), names)
         assertEquals(CheckInReminderWorker::class.java.name, requests.single().workSpec.workerClassName)
+        assertTrue("reminder-time:10:00@America/Lima" in requests.single().tags)
     }
 
     @Test
