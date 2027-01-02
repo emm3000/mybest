@@ -10,9 +10,11 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 private const val DAYS_IN_WEEK = 7
+private val FINEST_STEP_OF_A_REMINDER_TIME = 1.minutes
 
 class ReminderHour private constructor(
     private val days: Set<DayOfWeek>,
@@ -27,6 +29,13 @@ class ReminderHour private constructor(
             .filter { date -> date.dayOfWeek in days }
             .map { date -> LocalDateTime(date, time).toInstant(timeZone) }
             .first { occurrence -> occurrence > instant }
+    }
+
+    fun withoutDrift(date: Instant, timeZone: TimeZone): Instant {
+        val isOnTime = nextAfter(date - FINEST_STEP_OF_A_REMINDER_TIME, timeZone) <= date
+        if (isOnTime) return date
+
+        return nextAfter(date - period, timeZone)
     }
 
     companion object {

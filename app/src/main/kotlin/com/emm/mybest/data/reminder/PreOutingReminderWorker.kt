@@ -27,9 +27,11 @@ class PreOutingReminderWorker(
 ) : CoroutineWorker(context, workerParams), KoinComponent {
 
     private val reminderNotifier: ReminderNotifier by inject()
+    private val reminderWorkScheduler: ReminderWorkScheduler by inject()
 
     override suspend fun doWork(): Result {
         reminderNotifier.show(PRE_OUTING_NOTIFICATION)
+        reminderWorkScheduler.scheduleNext(id)
         return Result.success()
     }
 }

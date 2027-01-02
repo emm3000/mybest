@@ -12,7 +12,7 @@ class PreOutingReminderSchedulerImpl(
 ) : PreOutingReminderScheduler {
 
     override suspend fun schedule(time: LocalTime, canJobBeLost: Boolean) {
-        listOf(fridayReminderWork(time), saturdayReminderWork(time))
+        preOutingReminderWorks(time)
             .map { reminder -> attempt { scheduler.keepScheduled(reminder, canJobBeLost) } }
             .forEach { it.getOrThrow() }
     }

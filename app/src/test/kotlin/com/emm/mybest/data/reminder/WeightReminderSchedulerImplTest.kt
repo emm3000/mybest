@@ -4,8 +4,11 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.failedOperation
+import com.emm.mybest.testing.operationWorkManagerAccepts
+import com.emm.mybest.testing.scheduledDate
 import com.emm.mybest.testing.succeededOperation
 import io.mockk.every
 import io.mockk.mockk
@@ -22,16 +25,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import kotlin.time.Instant
 
 private val LIMA = TimeZone.of("America/Lima")
 private val FRIDAY_AT_NINE = LocalDateTime(2026, 10, 23, 9, 0).toInstant(LIMA)
 private val NINE = LocalTime(9, 0)
 private val TEN = LocalTime(10, 0)
 private val EIGHT = LocalTime(8, 0)
-private const val HOURS_TO_LATER_TODAY = 1L
-private const val HOURS_TO_EARLIER_TODAY_NEXT_WEEK = 7L * 24 - 1
-private const val HOURS_TO_SUNDAY = 2L * 24
-private const val STORED_DELAY_MILLIS = 12_345_000L
+private val TODAY_AT_TEN = Instant.parse("2026-10-23T15:00:00Z")
+private val NEXT_FRIDAY_AT_EIGHT = Instant.parse("2026-10-30T13:00:00Z")
+private val NEXT_FRIDAY_AT_TEN = Instant.parse("2026-10-30T15:00:00Z")
+private val SUNDAY_AT_NINE = Instant.parse("2026-10-25T14:00:00Z")
 
 class WeightReminderSchedulerImplTest {
 
@@ -40,23 +44,29 @@ class WeightReminderSchedulerImplTest {
     private val policies = mutableListOf<ExistingPeriodicWorkPolicy>()
     private val requests = mutableListOf<PeriodicWorkRequest>()
     private val existingWork = mutableListOf<WorkInfo>()
+    private val clock = FixedClock(FRIDAY_AT_NINE)
     private val scheduler = WeightReminderSchedulerImpl(
-        ReminderWorkScheduler(workManager, FixedClock(FRIDAY_AT_NINE), LIMA),
+        ReminderWorkScheduler(workManager, FakeSetupRepository(), clock) { LIMA },
     )
 
     init {
         every { workManager.cancelUniqueWork(any()) } returns succeededOperation()
         every {
             workManager.enqueueUniquePeriodicWork(capture(names), capture(policies), capture(requests))
-        } returns succeededOperation()
+        } answers { operationWorkManagerAccepts(secondArg(), thirdArg()) }
         every { workManager.getWorkInfosForUniqueWorkFlow(WEIGHT_REMINDER_WORK_NAME) } answers {
             flowOf(existingWork.toList())
         }
     }
 
-    private fun workTagged(vararg tags: String) = WorkInfo(UUID.randomUUID(), WorkInfo.State.ENQUEUED, tags.toSet())
+    private fun workTagged(vararg tags: String, date: Instant = NEXT_FRIDAY_AT_TEN) = WorkInfo(
+        UUID.randomUUID(),
+        WorkInfo.State.ENQUEUED,
+        tags.toSet(),
+        nextScheduleTimeMillis = date.toEpochMilliseconds(),
+    )
 
-    private fun hoursOfDelay(): Long = TimeUnit.MILLISECONDS.toHours(requests.last().workSpec.initialDelay)
+    private fun scheduledDate(): Instant = requests.last().scheduledDate(clock)
 
     @Test
     fun `schedules one unique weekly work with the weight worker`() = runTest {
@@ -73,21 +83,21 @@ class WeightReminderSchedulerImplTest {
     fun `on the weigh-in day before the time it waits until that time`() = runTest {
         scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
 
-        assertEquals(HOURS_TO_LATER_TODAY, hoursOfDelay())
+        assertEquals(TODAY_AT_TEN, scheduledDate())
     }
 
     @Test
     fun `on the weigh-in day after the time it waits until next week`() = runTest {
         scheduler.schedule(DayOfWeek.FRIDAY, EIGHT, canJobBeLost = false)
 
-        assertEquals(HOURS_TO_EARLIER_TODAY_NEXT_WEEK, hoursOfDelay())
+        assertEquals(NEXT_FRIDAY_AT_EIGHT, scheduledDate())
     }
 
     @Test
     fun `waits until the next weigh-in day`() = runTest {
         scheduler.schedule(DayOfWeek.SUNDAY, NINE, canJobBeLost = false)
 
-        assertEquals(HOURS_TO_SUNDAY, hoursOfDelay())
+        assertEquals(SUNDAY_AT_NINE, scheduledDate())
     }
 
     @Test
@@ -96,7 +106,7 @@ class WeightReminderSchedulerImplTest {
         scheduler.schedule(DayOfWeek.SUNDAY, NINE, canJobBeLost = false)
 
         assertEquals(List(2) { ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE }, policies)
-        assertEquals(HOURS_TO_SUNDAY, hoursOfDelay())
+        assertEquals(SUNDAY_AT_NINE, scheduledDate())
     }
 
     @Test
@@ -128,17 +138,25 @@ class WeightReminderSchedulerImplTest {
 
     @Test
     fun `a weigh-in reminder that lost its job gets it back and keeps its date`() = runTest {
-        existingWork += WorkInfo(
-            UUID.randomUUID(),
-            WorkInfo.State.ENQUEUED,
-            setOf("reminder-time:FRIDAY 10:00@America/Lima"),
-            initialDelayMillis = STORED_DELAY_MILLIS,
-        )
+        existingWork += workTagged("reminder-time:FRIDAY 10:00@America/Lima")
 
         scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = true)
 
         assertEquals(listOf(ExistingPeriodicWorkPolicy.UPDATE), policies)
-        assertEquals(STORED_DELAY_MILLIS, requests.single().workSpec.initialDelay)
+        assertEquals(NEXT_FRIDAY_AT_TEN, scheduledDate())
+    }
+
+    @Test
+    fun `brings a weigh-in reminder two days late back to its day and hour`() = runTest {
+        existingWork += workTagged(
+            "reminder-time:FRIDAY 10:00@America/Lima",
+            date = Instant.parse("2026-11-01T18:00:00Z"),
+        )
+
+        scheduler.schedule(DayOfWeek.FRIDAY, TEN, canJobBeLost = false)
+
+        assertEquals(listOf(ExistingPeriodicWorkPolicy.UPDATE), policies)
+        assertEquals(NEXT_FRIDAY_AT_TEN, scheduledDate())
     }
 
     @Test
