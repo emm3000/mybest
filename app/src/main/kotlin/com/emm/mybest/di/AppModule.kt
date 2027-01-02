@@ -409,7 +409,7 @@ val appModule = module {
     factory { ReminderSchedulers(get(), get(), get()) }
     single { ReminderRecovery { androidContext().noBackupFilesDir.usableSpace >= SPACE_TO_RECOVER_BYTES } }
     factory {
-        SyncRemindersUseCase(get(), get(), get()) { Log.e(TAG, "A reminder could not be scheduled", it) }
+        SyncRemindersUseCase(get(), get(), get()) { Log.e(TAG, "A reminder could not be synced", it) }
     }
     factory { IsPhotoReminderDueUseCase(get(), get(), get()) }
     factory { IsCheckInReminderDueUseCase(get(), get()) }
