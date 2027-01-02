@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 
 /**
  * Keeps the weekend, weigh-in and debt reminders in line with the setup.
@@ -21,15 +22,20 @@ class SyncRemindersUseCase(
     private val setupRepository: SetupRepository,
     private val schedulers: ReminderSchedulers,
     private val recovery: ReminderRecovery,
+    private val currentTimeZone: () -> TimeZone,
     private val logFailure: (Throwable) -> Unit,
 ) {
 
     /**
      * Never returns: schedules or cancels each reminder whenever its time changes, including the first emission at
-     * app start, and starts over when a recovery starts.
+     * app start, and starts over when a return to the app starts a recovery or finds another time zone.
      */
     suspend operator fun invoke() {
-        recovery.starts.map { true }.onStart { emit(false) }.collectLatest { canJobsBeLost -> syncAll(canJobsBeLost) }
+        recovery.isRecoveringOnReturn
+            .onStart { emit(false) }
+            .map { canJobsBeLost -> canJobsBeLost to currentTimeZone() }
+            .distinctUntilChanged { (_, syncedZone), (canJobsBeLost, zone) -> !canJobsBeLost && zone == syncedZone }
+            .collectLatest { (canJobsBeLost, _) -> syncAll(canJobsBeLost) }
     }
 
     private suspend fun syncAll(canJobsBeLost: Boolean) = coroutineScope {

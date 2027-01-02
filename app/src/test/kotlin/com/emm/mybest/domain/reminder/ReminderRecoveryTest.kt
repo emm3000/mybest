@@ -1,5 +1,6 @@
 package com.emm.mybest.domain.reminder
 
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.TestScope
@@ -19,7 +20,7 @@ class ReminderRecoveryTest {
     }
 
     private fun TestScope.countStarts() {
-        recovery.starts.onEach { starts++ }.launchIn(backgroundScope)
+        recovery.isRecoveringOnReturn.filter { it }.onEach { starts++ }.launchIn(backgroundScope)
         runCurrent()
     }
 
@@ -35,6 +36,19 @@ class ReminderRecoveryTest {
         returnToTheApp()
 
         assertEquals(0 to 0, starts to spaceChecks)
+    }
+
+    @Test
+    fun `every return says whether a recovery starts`() = runTest {
+        val answers = mutableListOf<Boolean>()
+        recovery.isRecoveringOnReturn.onEach(answers::add).launchIn(backgroundScope)
+        runCurrent()
+        returnToTheApp()
+        recovery.request()
+        returnToTheApp()
+        returnToTheApp()
+
+        assertEquals(listOf(false, true, false), answers)
     }
 
     @Test
