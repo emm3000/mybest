@@ -11,6 +11,8 @@ import com.emm.mybest.domain.outing.LiveOuting
 import com.emm.mybest.domain.reminder.ReturnReminderNotifier
 
 private const val RETURN_REMINDER_NOTIFICATION_ID = 1006
+private const val GROUP_SUMMARY_NOTIFICATION_ID = 1007
+private const val GROUP = "return_reminder"
 
 class ReturnReminderNotifierImpl(
     private val context: Context,
@@ -20,8 +22,19 @@ class ReturnReminderNotifierImpl(
     private val manager = NotificationManagerCompat.from(context)
 
     override fun show(outing: LiveOuting) {
+        val reminder = reminderOf(outing)
+        manager.notify(RETURN_REMINDER_NOTIFICATION_ID, reminder.build())
+        manager.notify(GROUP_SUMMARY_NOTIFICATION_ID, reminder.setGroupSummary(true).build())
+    }
+
+    override fun remove() {
+        manager.cancel(RETURN_REMINDER_NOTIFICATION_ID)
+        manager.cancel(GROUP_SUMMARY_NOTIFICATION_ID)
+    }
+
+    private fun reminderOf(outing: LiveOuting): NotificationCompat.Builder {
         val content = outing.toReturnReminderContent()
-        val notification = NotificationCompat.Builder(context, RETURN_REMINDER_CHANNEL_ID)
+        return NotificationCompat.Builder(context, RETURN_REMINDER_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_progress_monochrome)
             .setColor(colorOf(outing.id))
             .setContentTitle(content.titleIn(context))
@@ -29,12 +42,8 @@ class ReturnReminderNotifierImpl(
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(context.openAppIntent(ACTION_PRE_OUTING, RETURN_REMINDER_NOTIFICATION_ID))
             .setAutoCancel(true)
-            .build()
-        manager.notify(RETURN_REMINDER_NOTIFICATION_ID, notification)
-    }
-
-    override fun remove() {
-        manager.cancel(RETURN_REMINDER_NOTIFICATION_ID)
+            .setGroup(GROUP)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
     }
 
     private fun ReturnReminderContent.titleIn(context: Context): String {

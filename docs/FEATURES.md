@@ -102,6 +102,7 @@ Shown once per outing, a while before its return time, so the user can ask for a
 - It says the return time ("Vuelves a las 2:00") and the money left at that moment. With nothing left, or over the limit, it does not speak of money.
 - An outing planned too close to its return time has none.
 - A tap opens the live outing. The cut cancels it, and removes it when it is already on screen.
+- It stands on its own in the shade, next to the live notification and the other reminders, so they do not silence it or take its tap.
 - It follows a change of clock or time zone. After a reboot it is scheduled again; if its moment passed with the phone off, it is shown on the next start, unless the return time passed too.
 - It does not depend on the live notification: dismissing that one does not stop it. Without the notification permission it is not shown.
 - After a restore it starts over: an outing planned then, or one that came live with the backup, has its own.
