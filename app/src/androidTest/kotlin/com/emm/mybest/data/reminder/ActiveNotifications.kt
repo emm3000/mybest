@@ -1,5 +1,6 @@
 package com.emm.mybest.data.reminder
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.delay
@@ -18,3 +19,19 @@ internal suspend fun NotificationManager.awaitActiveNotifications(
     }
     active
 }
+
+internal suspend fun NotificationManager.postUntilActive(
+    isExpected: (StatusBarNotification) -> Boolean,
+    post: () -> Unit,
+): StatusBarNotification = withTimeout(NOTIFICATION_TIMEOUT_MS) {
+    var active: StatusBarNotification? = null
+    while (active == null) {
+        post()
+        delay(POLL_INTERVAL_MS)
+        active = activeNotifications.firstOrNull(isExpected)
+    }
+    active
+}
+
+internal val StatusBarNotification.isGroupSummary: Boolean
+    get() = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
