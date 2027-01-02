@@ -1,50 +1,52 @@
 package com.emm.mybest.data.reminder
 
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequest
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
-import androidx.work.await
-import kotlinx.coroutines.flow.first
+import androidx.work.ListenableWorker
+import com.emm.mybest.domain.reminder.ReminderHour
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import java.util.concurrent.TimeUnit
 
-internal suspend fun WorkManager.keepReminderScheduled(
-    workName: String,
-    timeTag: String,
-    request: PeriodicWorkRequest.Builder,
-    canJobBeLost: Boolean,
+internal class ReminderWork(
+    val name: String,
+    val worker: Class<out ListenableWorker>,
+    val hour: ReminderHour,
+    private val tagText: String,
 ) {
-    val scheduled = unfinishedWorkTagged(workName, timeTag)
-    if (scheduled != null && !canJobBeLost) return
 
-    request.addTag(timeTag)
-    if (scheduled == null) {
-        enqueueReminder(workName, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
-    } else {
-        request.setInitialDelay(scheduled.initialDelayMillis, TimeUnit.MILLISECONDS)
-        enqueueReminder(workName, ExistingPeriodicWorkPolicy.UPDATE, request)
-    }
+    fun timeTag(timeZone: TimeZone): String = "reminder-time:$tagText@${timeZone.id}"
 }
 
-internal suspend fun WorkManager.cancelReminder(workName: String) {
-    cancelUniqueWork(workName).await()
-}
+internal fun checkInReminderWork(time: LocalTime) = ReminderWork(
+    CHECK_IN_REMINDER_WORK_NAME,
+    CheckInReminderWorker::class.java,
+    ReminderHour.everyDay(time),
+    "$time",
+)
 
-internal fun reminderTimeTag(time: LocalTime, timeZone: TimeZone): String = "reminder-time:$time@${timeZone.id}"
+internal fun debtReminderWork(time: LocalTime) = ReminderWork(
+    DEBT_REMINDER_WORK_NAME,
+    DebtReminderWorker::class.java,
+    ReminderHour.everyDay(time),
+    "$time",
+)
 
-internal fun reminderDayTimeTag(day: DayOfWeek, time: LocalTime, timeZone: TimeZone): String =
-    "reminder-time:$day $time@${timeZone.id}"
+internal fun weighInReminderWork(day: DayOfWeek, time: LocalTime) = ReminderWork(
+    WEIGHT_REMINDER_WORK_NAME,
+    WeightReminderWorker::class.java,
+    ReminderHour.everyWeek(day, time),
+    "$day $time",
+)
 
-private suspend fun WorkManager.unfinishedWorkTagged(workName: String, tag: String): WorkInfo? =
-    getWorkInfosForUniqueWorkFlow(workName).first().firstOrNull { info -> !info.state.isFinished && tag in info.tags }
+internal fun fridayReminderWork(time: LocalTime) = ReminderWork(
+    PRE_OUTING_FRIDAY_WORK_NAME,
+    PreOutingReminderWorker::class.java,
+    ReminderHour.everyWeek(DayOfWeek.FRIDAY, time),
+    "$time",
+)
 
-private suspend fun WorkManager.enqueueReminder(
-    workName: String,
-    policy: ExistingPeriodicWorkPolicy,
-    request: PeriodicWorkRequest.Builder,
-) {
-    enqueueUniquePeriodicWork(workName, policy, request.build()).await()
-}
+internal fun saturdayReminderWork(time: LocalTime) = ReminderWork(
+    PRE_OUTING_SATURDAY_WORK_NAME,
+    PreOutingReminderWorker::class.java,
+    ReminderHour.everyWeek(DayOfWeek.SATURDAY, time),
+    "$time",
+)

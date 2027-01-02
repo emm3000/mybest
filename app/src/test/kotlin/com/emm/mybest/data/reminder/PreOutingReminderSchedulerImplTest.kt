@@ -4,7 +4,6 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import com.emm.mybest.domain.reminder.ReminderDelays
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.failedOperation
 import com.emm.mybest.testing.succeededOperation
@@ -41,8 +40,7 @@ class PreOutingReminderSchedulerImplTest {
     private val requests = mutableListOf<PeriodicWorkRequest>()
     private val existingWork = mutableMapOf<String, List<WorkInfo>>()
     private val scheduler = PreOutingReminderSchedulerImpl(
-        workManager,
-        ReminderDelays(FixedClock(THURSDAY_EVENING), LIMA),
+        ReminderWorkScheduler(workManager, FixedClock(THURSDAY_EVENING), LIMA),
     )
 
     init {
@@ -60,7 +58,7 @@ class PreOutingReminderSchedulerImplTest {
             WorkInfo(
                 UUID.randomUUID(),
                 state,
-                setOf(reminderTimeTag(time, zone)),
+                setOf("reminder-time:$time@${zone.id}"),
                 initialDelayMillis = STORED_DELAY_MILLIS,
             ),
         )
@@ -108,7 +106,7 @@ class PreOutingReminderSchedulerImplTest {
     fun `tags every work with its time`() = runTest {
         scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
-        requests.forEach { request -> assertTrue(reminderTimeTag(REMINDER_TIME, LIMA) in request.tags) }
+        requests.forEach { request -> assertTrue("reminder-time:19:00@America/Lima" in request.tags) }
     }
 
     @Test

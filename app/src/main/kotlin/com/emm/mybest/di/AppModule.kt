@@ -39,6 +39,7 @@ import com.emm.mybest.data.reminder.CheckInReminderSchedulerImpl
 import com.emm.mybest.data.reminder.DebtReminderSchedulerImpl
 import com.emm.mybest.data.reminder.PreOutingReminderSchedulerImpl
 import com.emm.mybest.data.reminder.ReminderNotifier
+import com.emm.mybest.data.reminder.ReminderWorkScheduler
 import com.emm.mybest.data.reminder.WeightReminderSchedulerImpl
 import com.emm.mybest.data.withAppMigrations
 import com.emm.mybest.domain.media.ArrivalImageFiles
@@ -50,7 +51,6 @@ import com.emm.mybest.domain.outing.OutingTransaction
 import com.emm.mybest.domain.reminder.CheckInReminderScheduler
 import com.emm.mybest.domain.reminder.DebtReminderScheduler
 import com.emm.mybest.domain.reminder.PreOutingReminderScheduler
-import com.emm.mybest.domain.reminder.ReminderDelays
 import com.emm.mybest.domain.reminder.ReminderRecovery
 import com.emm.mybest.domain.reminder.ReminderSchedulers
 import com.emm.mybest.domain.reminder.ReturnAlarm
@@ -400,12 +400,12 @@ val appModule = module {
         val handler = CoroutineExceptionHandler { _, error -> Log.e(TAG, "Unhandled error in the app scope", error) }
         CoroutineScope(SupervisorJob() + get<CoroutineDispatchers>().default + handler)
     }
-    single { ReminderDelays(Clock.System, TimeZone.currentSystemDefault()) }
+    single { ReminderWorkScheduler(get(), Clock.System, TimeZone.currentSystemDefault()) }
     single { ReminderNotifier(androidContext()) }
-    single<PreOutingReminderScheduler> { PreOutingReminderSchedulerImpl(get(), get()) }
-    single<CheckInReminderScheduler> { CheckInReminderSchedulerImpl(get(), get()) }
+    single<PreOutingReminderScheduler> { PreOutingReminderSchedulerImpl(get()) }
+    single<CheckInReminderScheduler> { CheckInReminderSchedulerImpl(get()) }
     factory { WeekendReminderSchedulers(get(), get()) }
-    single<WeightReminderScheduler> { WeightReminderSchedulerImpl(get(), get()) }
+    single<WeightReminderScheduler> { WeightReminderSchedulerImpl(get()) }
     factory { ReminderSchedulers(get(), get(), get()) }
     single { ReminderRecovery { androidContext().noBackupFilesDir.usableSpace >= SPACE_TO_RECOVER_BYTES } }
     factory {
@@ -413,6 +413,6 @@ val appModule = module {
     }
     factory { IsPhotoReminderDueUseCase(get(), get(), get()) }
     factory { IsCheckInReminderDueUseCase(get(), get()) }
-    single<DebtReminderScheduler> { DebtReminderSchedulerImpl(get(), get()) }
+    single<DebtReminderScheduler> { DebtReminderSchedulerImpl(get()) }
     factory { GetInstallmentRemindersUseCase(get(), get()) }
 }
