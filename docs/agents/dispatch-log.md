@@ -20,7 +20,7 @@ Totals of rows already folded out of Recent.
 | 4 | sonnet:high | 4 | 2 | 0 | 2 | 1 |
 | 4 | opus:medium | 6 | 4 | 0 | 2 | 0 |
 | 4 | opus:high | 2 | 0 | 2 | 0 | 0 |
-| 5 | opus:high | 40 | 28 | 4 | 8 | 0 |
+| 5 | opus:high | 42 | 29 | 5 | 8 | 0 |
 
 ## Escaped bugs
 
@@ -35,8 +35,6 @@ Last 20 PRs, oldest first. Model:effort is what actually ran, which may differ f
 
 | PR | Issue | Row | Model:effort | First review | Cause |
 |---|---|---|---|---|---|
-| #319 | #292 | 5 | opus:high | MERGE | - |
-| #320 | #297 | 5 | opus:high | FIX FIRST | checklist |
 | #321 | #295 | 5 | opus:high | MERGE | - |
 | #322 | #294 | 4 | opus:high | MERGE | - |
 | #323 | #303 | 5 | opus:high | MERGE | - |
@@ -55,3 +53,5 @@ Last 20 PRs, oldest first. Model:effort is what actually ran, which may differ f
 | #344 | #333 | 5 | opus:high | FIX FIRST | judgment |
 | #345 | #335 | 5 | opus:high | MERGE | - |
 | #347 | #336 | 5 | opus:high | MERGE | - |
+| #349 | #346 | 5 | opus:high | FIX FIRST | checklist |
+| #348 | #338 | 4 | opus:high | MERGE | - |
