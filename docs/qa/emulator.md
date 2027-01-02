@@ -38,7 +38,7 @@ adb -s $S shell am start -n $PKG/.MainActivity
 
 ## Clock
 
-The device clock is the only time source: `di/AppModule.kt` binds `Clock.System`, and there is no debug override. The app day follows a change of time zone at once; reminders follow it when the app comes to the front, or after their next run. Waits inside the app do not react to a clock jump.
+The device clock is the only time source: `di/AppModule.kt` binds `Clock.System`, and there is no debug override. The app day follows a change of time zone at once; reminders follow it when the process starts, when the app comes to the front, or after their next run. Waits inside the app do not react to a clock jump.
 
 **After every clock or time-zone change, force-stop and relaunch:** `adb -s $S shell am force-stop $PKG`. Only the cases that test a live rollover (A-001, C-007) skip this and wait in real time.
 

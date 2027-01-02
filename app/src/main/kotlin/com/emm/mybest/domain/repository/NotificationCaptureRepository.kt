@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
  */
 interface NotificationCaptureRepository {
     /**
-     * Emits the package names of the apps selected for capture; empty means capture is off.
+     * Emits the package names of the apps selected for capture, never MyBest itself; empty means capture is off.
      */
     fun observeSelectedApps(): Flow<Set<String>>
 

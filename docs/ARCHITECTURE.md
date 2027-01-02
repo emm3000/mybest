@@ -80,7 +80,7 @@ Version 10 is the v1 schema. Only older databases are recreated; every later cha
 3. When the work runs, the worker posts the notification. The check-in, debt and photo reminders first ask a use case in `domain/usecase/reminder/` whether they still apply.
 4. After showing it, the worker asks `ReminderWorkScheduler` for its next date: the next time the hour of Ajustes comes round, in the time zone of the phone. `ReminderHour` computes it from the local day and hour, so neither a late run nor daylight saving moves it.
 
-WorkManager alone would count one period from the end of each run, and every delay would stay. That is the date a run keeps when it fails before step 4. So each sync compares the stored date with the hour:
+WorkManager alone would count one period from the end of each run, and every delay would stay. That is the date a run keeps when it fails before step 4 ends. So each sync compares the stored date with the hour:
 
 - A reminder that is due or running is left alone: its own run sets the next date.
 - A date less than a minute after its hour is on time and stays, because Ajustes has no seconds. Any other goes back to the first hour since the last run. If that hour has passed, the reminder was missed and it is shown now.
