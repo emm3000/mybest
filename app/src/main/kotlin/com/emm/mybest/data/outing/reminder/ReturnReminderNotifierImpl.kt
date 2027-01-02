@@ -6,13 +6,13 @@ import androidx.core.app.NotificationManagerCompat
 import com.emm.mybest.R
 import com.emm.mybest.core.navigation.ACTION_PRE_OUTING
 import com.emm.mybest.core.notification.RETURN_REMINDER_CHANNEL_ID
+import com.emm.mybest.data.notification.cancelWithItsGroup
+import com.emm.mybest.data.notification.notifyInItsOwnGroup
 import com.emm.mybest.data.openAppIntent
 import com.emm.mybest.domain.outing.LiveOuting
 import com.emm.mybest.domain.reminder.ReturnReminderNotifier
 
 private const val RETURN_REMINDER_NOTIFICATION_ID = 1006
-private const val GROUP_SUMMARY_NOTIFICATION_ID = 1007
-private const val GROUP = "return_reminder"
 
 class ReturnReminderNotifierImpl(
     private val context: Context,
@@ -22,14 +22,11 @@ class ReturnReminderNotifierImpl(
     private val manager = NotificationManagerCompat.from(context)
 
     override fun show(outing: LiveOuting) {
-        val reminder = reminderOf(outing)
-        manager.notify(RETURN_REMINDER_NOTIFICATION_ID, reminder.build())
-        manager.notify(GROUP_SUMMARY_NOTIFICATION_ID, reminder.setGroupSummary(true).build())
+        manager.notifyInItsOwnGroup(RETURN_REMINDER_NOTIFICATION_ID, reminderOf(outing))
     }
 
     override fun remove() {
-        manager.cancel(RETURN_REMINDER_NOTIFICATION_ID)
-        manager.cancel(GROUP_SUMMARY_NOTIFICATION_ID)
+        manager.cancelWithItsGroup(RETURN_REMINDER_NOTIFICATION_ID)
     }
 
     private fun reminderOf(outing: LiveOuting): NotificationCompat.Builder {
@@ -42,8 +39,6 @@ class ReturnReminderNotifierImpl(
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(context.openAppIntent(ACTION_PRE_OUTING, RETURN_REMINDER_NOTIFICATION_ID))
             .setAutoCancel(true)
-            .setGroup(GROUP)
-            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
     }
 
     private fun ReturnReminderContent.titleIn(context: Context): String {

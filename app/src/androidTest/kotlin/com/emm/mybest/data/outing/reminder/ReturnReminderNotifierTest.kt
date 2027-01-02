@@ -13,12 +13,13 @@ import com.emm.mybest.core.navigation.ACTION_PRE_OUTING
 import com.emm.mybest.data.openAppIntent
 import com.emm.mybest.data.outing.notification.LiveOutingNotifierImpl
 import com.emm.mybest.data.reminder.awaitActiveNotifications
+import com.emm.mybest.data.reminder.isGroupSummary
+import com.emm.mybest.data.reminder.postUntilActive
 import com.emm.mybest.domain.models.Limits
 import com.emm.mybest.domain.outing.LiveOuting
 import com.emm.mybest.domain.outing.OutingExpense
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import org.junit.After
@@ -29,11 +30,8 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 private const val RETURN_REMINDER_NOTIFICATION_ID = 1006
-private const val GROUP_SUMMARY_NOTIFICATION_ID = 1007
 private const val LIVE_OUTING_NOTIFICATION_ID = 1005
 private const val SYSTEM_REGROUP_DELAY_MS = 4_000L
-private const val SHOW_TIMEOUT_MS = 5_000L
-private const val SHOW_INTERVAL_MS = 50L
 private val LIMA_CLOCK = AppDayClock(Clock.System) { TimeZone.of("America/Lima") }
 
 class ReturnReminderNotifierTest {
@@ -52,32 +50,21 @@ class ReturnReminderNotifierTest {
     @After
     fun tearDown() = system.cancelAll()
 
-    private fun isReminder(posted: StatusBarNotification): Boolean = posted.id == RETURN_REMINDER_NOTIFICATION_ID
+    private fun isReminder(posted: StatusBarNotification): Boolean =
+        posted.id == RETURN_REMINDER_NOTIFICATION_ID && !posted.isGroupSummary
 
-    private fun isGroupSummary(posted: StatusBarNotification): Boolean = posted.id == GROUP_SUMMARY_NOTIFICATION_ID
+    private fun isGroupSummary(posted: StatusBarNotification): Boolean =
+        posted.id == RETURN_REMINDER_NOTIFICATION_ID && posted.isGroupSummary
 
     private fun isLiveOuting(posted: StatusBarNotification): Boolean = posted.id == LIVE_OUTING_NOTIFICATION_ID
 
     private suspend fun shownAfterSpending(cents: Long, returnTime: LocalTime = LocalTime(2, 0)): Notification =
-        postUntilShown(::isReminder) { notifier.show(outingAfterSpending(cents, returnTime)) }.notification
+        system.postUntilActive(::isReminder) { notifier.show(outingAfterSpending(cents, returnTime)) }.notification
 
     private fun outingAfterSpending(cents: Long, returnTime: LocalTime = LocalTime(2, 0)): LiveOuting {
         val spent = OutingExpense(Money(cents), isDrink = false, loggedAt = Instant.parse("2026-11-07T02:00:00Z"))
         val limits = Limits(Money(100_00), drinks = 3, returnTime)
         return LiveOuting(id = 1, LIMA_CLOCK.today(), limits, listOf(spent))
-    }
-
-    private suspend fun postUntilShown(
-        isExpected: (StatusBarNotification) -> Boolean,
-        post: () -> Unit,
-    ): StatusBarNotification = withTimeout(SHOW_TIMEOUT_MS) {
-        var shown: StatusBarNotification? = null
-        while (shown == null) {
-            post()
-            delay(SHOW_INTERVAL_MS)
-            shown = system.activeNotifications.firstOrNull(isExpected)
-        }
-        shown
     }
 
     private fun Notification.words(): List<String> =
@@ -112,13 +99,13 @@ class ReturnReminderNotifierTest {
     fun it_stays_out_of_the_group_the_system_makes_with_the_live_notification() = runBlocking {
         val outing = outingAfterSpending(25_00)
         val liveNotifier = LiveOutingNotifierImpl(context, LIMA_CLOCK) { Color.GREEN }
-        postUntilShown(::isLiveOuting) { liveNotifier.show(outing, hasDrinkFailed = false) }
+        system.postUntilActive(::isLiveOuting) { liveNotifier.show(outing, hasDrinkFailed = false) }
 
-        postUntilShown(::isReminder) { notifier.show(outing) }
+        system.postUntilActive(::isReminder) { notifier.show(outing) }
         delay(SYSTEM_REGROUP_DELAY_MS)
 
         val reminder = system.activeNotifications.first(::isReminder)
-        assertEquals("0|${context.packageName}|g:return_reminder", reminder.groupKey)
+        assertEquals("0|${context.packageName}|g:reminder_1006", reminder.groupKey)
     }
 
     @Test
