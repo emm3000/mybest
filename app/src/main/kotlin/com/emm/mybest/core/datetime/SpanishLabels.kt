@@ -66,6 +66,8 @@ fun DayOfWeek.narrowEs(): String = when (this) {
     DayOfWeek.SUNDAY -> "D"
 }
 
+fun LocalDate.formatEsShortDate(): String = "${dayOfWeek.shortEs()} $day ${MONTH_ABBR_ES.getValue(month.ordinal + 1)}"
+
 fun LocalDate.formatEsLongDate(): String = "$day de ${monthNameEs(month.ordinal + 1)}, $year"
 
 fun LocalDate.formatEsWeekdayDayMonth(): String {

@@ -2,8 +2,7 @@ package com.emm.mybest.features.summary.presentation
 
 import androidx.annotation.StringRes
 import com.emm.mybest.R
-import com.emm.mybest.core.datetime.MONTH_ABBR_ES
-import com.emm.mybest.core.datetime.shortEs
+import com.emm.mybest.core.datetime.formatEsShortDate
 import com.emm.mybest.domain.models.ReturnTime
 import com.emm.mybest.domain.models.WeekRelapses
 import com.emm.mybest.ui.theme.AtelierInk
@@ -38,7 +37,7 @@ private fun ReturnTime.toHeadlineText(today: LocalDate): SummaryText = when (day
 }
 
 private fun ReturnTime.toHistoryRow(): SummaryRowState = SummaryRowState.Line(
-    label = SummaryText(R.string.summary_relapses_history_label, listOf(relapseAppDay.toDayLabel())),
+    label = SummaryText(R.string.summary_relapses_history_label, listOf(relapseAppDay.formatEsShortDate())),
     value = days?.let { daysText(it, HISTORY_TEXTS) }
         ?: SummaryText(R.string.summary_relapses_history_open),
     valueColor = AtelierInk,
@@ -46,5 +45,3 @@ private fun ReturnTime.toHistoryRow(): SummaryRowState = SummaryRowState.Line(
 
 private fun daysText(days: Int, texts: DaysTexts): SummaryText =
     SummaryText(if (days == SINGULAR_DAYS) texts.oneRes else texts.otherRes, listOf(days))
-
-private fun LocalDate.toDayLabel(): String = "${dayOfWeek.shortEs()} $day ${MONTH_ABBR_ES.getValue(month.ordinal + 1)}"
