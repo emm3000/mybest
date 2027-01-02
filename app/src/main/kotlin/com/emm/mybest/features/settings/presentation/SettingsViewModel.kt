@@ -56,8 +56,8 @@ class SettingsViewModel(
             when (intent) {
                 is SettingsIntent.GoalIntent -> announce(goalEditor.applyIntent(intent))
                 is SettingsIntent.ReminderIntent -> announce(reminderEditor.applyIntent(intent))
-                is SettingsIntent.OnExportBackup -> announce(backupTransfer.exportTo(intent.targetUri))
-                is SettingsIntent.OnImportBackup -> announce(backupTransfer.restoreFrom(intent.sourceUri))
+                is SettingsIntent.OnExportBackup -> announce(backupTransfer.exportOrRefusal(intent.targetUri))
+                is SettingsIntent.OnImportBackup -> announce(backupTransfer.restoreOrRefusal(intent.sourceUri))
                 SettingsIntent.OnBackupTapWhileInProgress -> announce(SettingsEffect.BackupInProgress)
             }
         }
