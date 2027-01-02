@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -62,6 +63,9 @@ private class RecordingWeightScheduler : WeightReminderScheduler {
     }
 }
 
+private val LIMA = TimeZone.of("America/Lima")
+private val MADRID = TimeZone.of("Europe/Madrid")
+
 private val WEIGH_IN = Setup(weighInDay = DayOfWeek.FRIDAY, weighInReminderTime = MORNING)
 
 private val EVERY_REMINDER = WEIGH_IN.copy(
@@ -90,6 +94,7 @@ class SyncRemindersUseCaseTest {
 
     private val recovery = ReminderRecovery { true }
     private val logged = mutableListOf<Throwable>()
+    private var timeZone = LIMA
 
     private fun TestScope.startSync(setups: SetupRepository = repository) {
         backgroundScope.launch {
@@ -97,6 +102,7 @@ class SyncRemindersUseCaseTest {
                 setups,
                 ReminderSchedulers(WeekendReminderSchedulers(preOuting, checkIn), weighIn, debt),
                 recovery,
+                { timeZone },
                 logged::add,
             )()
         }
@@ -279,6 +285,46 @@ class SyncRemindersUseCaseTest {
 
         assertEquals(listOf(EVENING), preOuting.recovered)
         assertEquals(callsAfterRecovery, preOuting.calls)
+    }
+
+    @Test
+    fun `coming back in another zone syncs every reminder once`() = runTest {
+        startSync()
+        save(EVERY_REMINDER)
+        timeZone = MADRID
+
+        returnToTheApp()
+        returnToTheApp()
+
+        assertEquals(listOf(null, EVENING, EVENING), preOuting.calls)
+        assertEquals(listOf(null, MORNING, MORNING), checkIn.calls)
+        assertEquals(listOf(null, DayOfWeek.FRIDAY to MORNING, DayOfWeek.FRIDAY to MORNING), weighIn.calls)
+        assertEquals(listOf(null, LATE_EVENING, LATE_EVENING), debt.calls)
+        assertEquals(emptyList<LocalTime>(), preOuting.recovered)
+    }
+
+    @Test
+    fun `coming back in the same zone schedules nothing`() = runTest {
+        startSync()
+        save(EVERY_REMINDER)
+
+        returnToTheApp()
+
+        assertEquals(listOf(null, EVENING), preOuting.calls)
+    }
+
+    @Test
+    fun `a zone change and a recovery in the same return sync once and recover`() = runTest {
+        startSync()
+        save(EVERY_REMINDER)
+        timeZone = MADRID
+        recovery.request()
+
+        returnToTheApp()
+
+        assertEquals(listOf(null, EVENING, EVENING), preOuting.calls)
+        assertEquals(listOf(EVENING), preOuting.recovered)
+        assertEquals(listOf(LATE_EVENING), debt.recovered)
     }
 
     @Test
