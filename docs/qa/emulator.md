@@ -38,7 +38,7 @@ adb -s $S shell am start -n $PKG/.MainActivity
 
 ## Clock
 
-The device clock is the only time source: `di/AppModule.kt` binds `Clock.System`, and there is no debug override. The app day follows a change of time zone at once; reminder times in Ajustes read it once per process. Waits inside the app do not react to a clock jump.
+The device clock is the only time source: `di/AppModule.kt` binds `Clock.System`, and there is no debug override. The app day follows a change of time zone at once; reminders follow it when the app comes to the front, or after their next run. Waits inside the app do not react to a clock jump.
 
 **After every clock or time-zone change, force-stop and relaunch:** `adb -s $S shell am force-stop $PKG`. Only the cases that test a live rollover (A-001, C-007) skip this and wait in real time.
 
@@ -83,7 +83,7 @@ The device clock is the only time source: `di/AppModule.kt` binds `Clock.System`
 
 ## Reminders
 
-Each reminder is unique periodic work named `pre_outing_reminder_friday`, `pre_outing_reminder_saturday`, `check_in_reminder`, `weight_reminder` or `debt_reminder`. It is scheduled at app start and when its time changes. Work already queued for the same time and zone is kept, so after a clock jump the old delay stays until the time is changed in Ajustes. The check-in, debt and photo reminders check their condition again when they run.
+Each reminder is unique periodic work named `pre_outing_reminder_friday`, `pre_outing_reminder_saturday`, `check_in_reminder`, `weight_reminder` or `debt_reminder`. It is scheduled at app start, when its time changes, and when the app comes to the front in another time zone. Its date is at the hour of Ajustes, also after a late run. A date that is already right is kept, so after a clock jump the reminder waits for its old date until the time is changed in Ajustes. The check-in, debt and photo reminders check their condition again when they run.
 
 | ID | Method | Status |
 |---|---|---|
@@ -96,7 +96,7 @@ See what was posted with `adb -s $S shell dumpsys notification --noredact` (look
 
 `uiautomator dump` fails while the countdown of the live notification is on screen: take its coordinates from a screenshot.
 
-A reboot puts the emulator back on the host's clock and on the time zone of its boot flag. To test one during a live outing, plan it on the real app day. Before 05:00, boot with a zone where it is already later.
+A reboot puts the emulator back on the time zone of its boot flag. With `auto_time 1` it also goes back to the host's clock. With `auto_time 0` it keeps the clock that was set (proven). To miss a reminder with the phone off, set the clock 20 minutes behind the host, schedule the reminder 5 minutes ahead, and run `adb -s $S shell 'settings put global auto_time 1; sleep 3; reboot'` before it is due. Without the pause the setting can be lost, and the old clock stays. To test one during a live outing, plan it on the real app day. Before 05:00, boot with a zone where it is already later.
 
 Moving the clock past 05:00 makes the app remove the live notification. To see the system remove it without the app, set the clock first, let the app post it, and wait.
 
