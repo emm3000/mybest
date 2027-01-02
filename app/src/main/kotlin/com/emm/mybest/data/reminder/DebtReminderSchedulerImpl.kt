@@ -12,12 +12,12 @@ class DebtReminderSchedulerImpl(
     private val reminderDelays: ReminderDelays,
 ) : DebtReminderScheduler {
 
-    override suspend fun schedule(time: LocalTime, isJobLost: Boolean) {
+    override suspend fun schedule(time: LocalTime, canJobBeLost: Boolean) {
         workManager.scheduleDailyReminder<DebtReminderWorker>(
             DEBT_REMINDER_WORK_NAME,
             time,
             reminderDelays,
-            isJobLost,
+            canJobBeLost,
         )
     }
 

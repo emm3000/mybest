@@ -39,7 +39,7 @@ class DebtReminderSchedulerImplTest {
 
     @Test
     fun `schedules the debt worker daily under its own work name`() = runTest {
-        scheduler.schedule(LocalTime(10, 0), isJobLost = false)
+        scheduler.schedule(LocalTime(10, 0), canJobBeLost = false)
 
         assertEquals(listOf(DEBT_REMINDER_WORK_NAME), names)
         assertEquals(DebtReminderWorker::class.java.name, requests.single().workSpec.workerClassName)

@@ -6,7 +6,7 @@ import kotlinx.datetime.LocalTime
  * Schedules and cancels one recurring reminder.
  */
 interface ReminderScheduler {
-    suspend fun schedule(time: LocalTime, isJobLost: Boolean)
+    suspend fun schedule(time: LocalTime, canJobBeLost: Boolean)
 
     /**
      * Cancels the reminder; does nothing when none is scheduled.

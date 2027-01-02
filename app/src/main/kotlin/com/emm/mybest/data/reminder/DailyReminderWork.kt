@@ -14,10 +14,10 @@ internal suspend inline fun <reified W : ListenableWorker> WorkManager.scheduleD
     workName: String,
     time: LocalTime,
     reminderDelays: ReminderDelays,
-    isJobLost: Boolean,
+    canJobBeLost: Boolean,
 ) {
     val untilNext = reminderDelays.untilNext(DayOfWeek.entries.toSet(), time)
     val request = PeriodicWorkRequestBuilder<W>(DAILY_REMINDER_PERIOD_DAYS, TimeUnit.DAYS)
         .setInitialDelay(untilNext.inWholeMilliseconds, TimeUnit.MILLISECONDS)
-    keepReminderScheduled(workName, reminderTimeTag(time, reminderDelays.timeZone), request, isJobLost)
+    keepReminderScheduled(workName, reminderTimeTag(time, reminderDelays.timeZone), request, canJobBeLost)
 }

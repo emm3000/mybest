@@ -15,10 +15,10 @@ internal suspend fun WorkManager.keepReminderScheduled(
     workName: String,
     timeTag: String,
     request: PeriodicWorkRequest.Builder,
-    isJobLost: Boolean,
+    canJobBeLost: Boolean,
 ) {
     val scheduled = unfinishedWorkTagged(workName, timeTag)
-    if (scheduled != null && !isJobLost) return
+    if (scheduled != null && !canJobBeLost) return
 
     request.addTag(timeTag)
     if (scheduled == null) {

@@ -39,7 +39,7 @@ class CheckInReminderSchedulerImplTest {
 
     @Test
     fun `schedules the check-in worker daily under its own work name`() = runTest {
-        scheduler.schedule(LocalTime(10, 0), isJobLost = false)
+        scheduler.schedule(LocalTime(10, 0), canJobBeLost = false)
 
         assertEquals(listOf(CHECK_IN_REMINDER_WORK_NAME), names)
         assertEquals(CheckInReminderWorker::class.java.name, requests.single().workSpec.workerClassName)
