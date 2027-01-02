@@ -267,11 +267,11 @@ val appModule = module {
     factory { DeleteNoteUseCase(get()) }
 
     single { get<AppDatabase>().notificationCaptureDao() }
-    single<NotificationCaptureRepository> { NotificationCaptureRepositoryImpl(get()) }
+    single<NotificationCaptureRepository> { NotificationCaptureRepositoryImpl(get(), androidContext().packageName) }
     single<InstalledAppsRepository> { InstalledAppsRepositoryImpl(androidContext().packageManager, get()) }
     single<NotificationAccessChecker> { NotificationAccessCheckerImpl(androidContext()) }
     factory { CaptureNotificationUseCase(get()) }
-    factory { ObserveCaptureOverviewUseCase(get(), get()) }
+    factory { ObserveCaptureOverviewUseCase(get(), get(), androidContext().packageName) }
     factory { ObserveCaptureSummaryUseCase(get()) }
     factory { NotificationCaptureUseCases(get(), get(), get()) }
     viewModel { NotificationCaptureViewModel(get(), get()) }

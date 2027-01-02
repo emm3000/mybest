@@ -3,8 +3,11 @@ package com.emm.mybest.data
 import com.emm.mybest.data.entities.CaptureAppEntity
 import com.emm.mybest.data.entities.CapturedNotificationEntity
 import com.emm.mybest.data.entities.NotificationCaptureDao
+import com.emm.mybest.domain.models.CaptureSummary
 import com.emm.mybest.domain.models.CapturedNotification
 import com.emm.mybest.domain.models.PostedNotification
+import com.emm.mybest.domain.usecase.capture.CaptureNotificationUseCase
+import com.emm.mybest.domain.usecase.capture.ObserveCaptureSummaryUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -18,11 +21,14 @@ import org.junit.Test
 import kotlin.time.Instant
 
 private const val YAPE = "com.bcp.innovacxion.yapeapp"
+private const val MY_BEST = "com.emm.mybest.any_build"
+private const val MY_BEST_KEY = "0|$MY_BEST|1005|null|10100"
+private val POSTED_AT = Instant.fromEpochMilliseconds(1_000)
 
 class NotificationCaptureRepositoryImplTest {
 
     private val dao = mockk<NotificationCaptureDao>(relaxUnitFun = true)
-    private val repository = NotificationCaptureRepositoryImpl(dao)
+    private val repository = NotificationCaptureRepositoryImpl(dao, ownPackageName = MY_BEST)
 
     @Test
     fun `selecting an app stores it`() = runTest {
@@ -43,6 +49,33 @@ class NotificationCaptureRepositoryImplTest {
         every { dao.observeAppPackageNames() } returns flowOf(listOf(YAPE, "com.interbank.plin"))
 
         assertEquals(setOf(YAPE, "com.interbank.plin"), repository.observeSelectedApps().first())
+    }
+
+    @Test
+    fun `MyBest does not count as selected when an earlier version let the user select it`() = runTest {
+        every { dao.observeAppPackageNames() } returns flowOf(listOf(MY_BEST, YAPE))
+
+        assertEquals(setOf(YAPE), repository.observeSelectedApps().first())
+    }
+
+    @Test
+    fun `capture is off when MyBest was the only app selected`() = runTest {
+        every { dao.observeAppPackageNames() } returns flowOf(listOf(MY_BEST))
+
+        assertEquals(CaptureSummary(selectedAppCount = 0), ObserveCaptureSummaryUseCase(repository)().first())
+    }
+
+    @Test
+    fun `a notification of MyBest is not stored while MyBest is still selected`() = runTest {
+        every { dao.observeAppPackageNames() } returns flowOf(listOf(MY_BEST, YAPE))
+        coEvery { dao.findLatestByKey(any()) } returns null
+        coEvery { dao.insertCaptured(any()) } returns 1
+
+        CaptureNotificationUseCase(repository)(
+            PostedNotification(MY_BEST, MY_BEST_KEY, "Te quedan S/ 75", "2 tragos.", POSTED_AT),
+        )
+
+        coVerify(exactly = 0) { dao.insertCaptured(any()) }
     }
 
     @Test

@@ -167,8 +167,9 @@ Goals and limits, reminder times, the weigh-in day, the photo reminder switch an
 
 ## Notification capture (`capture`)
 
-- Needs the system notification access, then the user picks apps from those with a launcher icon.
-- Not stored: other apps, group summaries, empty notifications, and a repost with the same key, title and text. A changed text is a new row.
+- Needs the system notification access, then the user picks apps from those with a launcher icon, except MyBest.
+- Not stored: other apps, MyBest itself, group summaries, empty notifications, and a repost with the same key, title and text. A changed text is a new row.
+- If MyBest was selected in an earlier version, it no longer counts: with no other app, capture is off. What was stored of it stays in the list.
 - The user can delete everything or turn capture off, which keeps what is stored.
 
 ## Backup

@@ -45,7 +45,7 @@ Covers daily checks, weigh-ins, photos, the calendar, notification capture and r
 | C-033 | Rotation with day detail open | P2 | X | C-029 | Rotate | Detail stays open on the same day | — |
 | C-034 | Calendar at font scale 2.0 | P2 | X | FX-C, font 2.0 | Open Historia | Day numbers and marks legible; no overlap that hides a mark | C-034 |
 | C-035 | Capture without access | P1 | F | S0, listener not granted | Más > "Captura de notificaciones" | Privacy text; "ACCESO A NOTIFICACIONES" + "Abrir ajustes" opens the system list containing MyBest (§10) | C-035 |
-| C-036 | Grant access and list apps | P1 | F | C-035 | Grant the [listener](emulator.md#notification-capture); back to the app | Access block gone on resume; "APPS A CAPTURAR" alphabetical launcher apps incl. Messages and MyBest | — |
+| C-036 | Grant access and list apps | P1 | F | C-035 | Grant the [listener](emulator.md#notification-capture); back to the app | Access block gone on resume; "APPS A CAPTURAR" alphabetical launcher apps incl. Messages, without MyBest | — |
 | C-037 | Capture from a selected app | P0 | F | C-036 | Select Messages; N1 SMS | Más "Activa · 1 app"; entry "MESSAGES" (app label) with title, text and date/time under "NOTIFICACIONES GUARDADAS" (§10) | C-037 |
 | C-038 | Stored unmodified | P1 | F | C-037 | N1 with `"Yapeaste S/ 12.50 a José — ¡gracias! 😀"` and a 300-char text; read the [database](emulator.md#read-or-replace-the-database) | `title` and `text` columns equal the posted strings byte for byte (ADR 0002) | — |
 | C-039 | Unselected apps ignored | P1 | N | C-037 | N2 shell post; deselect Messages and send SMS | Neither stored | — |

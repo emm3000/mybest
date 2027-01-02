@@ -28,7 +28,7 @@ class NotificationCaptureDaoIntegrationTest {
         database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-        repository = NotificationCaptureRepositoryImpl(database.notificationCaptureDao())
+        repository = NotificationCaptureRepositoryImpl(database.notificationCaptureDao(), context.packageName)
     }
 
     @After

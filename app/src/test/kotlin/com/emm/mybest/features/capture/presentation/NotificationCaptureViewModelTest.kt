@@ -44,6 +44,7 @@ class NotificationCaptureViewModelTest {
             observeOverview = ObserveCaptureOverviewUseCase(
                 FakeInstalledAppsRepository(listOf(PLIN_APP, YAPE_APP)),
                 repository,
+                ownPackageName = "com.emm.mybest",
             ),
             repository = repository,
             accessChecker = checker,

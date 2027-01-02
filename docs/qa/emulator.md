@@ -123,7 +123,7 @@ The capture list only shows apps with a launcher icon, so a test notification mu
 |---|---|---|
 | N1 | SMS: `adb -s $S emu sms send 5551234 "Yapeaste S/ 12.50 a José"`. Open Messages once first (`adb -s $S shell am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING`, "Use Messages without an account"). The stored title is `555-1234` | Proven. Use this one |
 | N2 | Shell: `adb -s $S shell cmd notification post -S bigtext -t "Plin" qa1 "Recibiste S/ 30.00"`. Shell has no launcher icon, so this only serves "not selected, not captured" | Unconfirmed |
-| N3 | MyBest: select it in the capture list and fire one of its reminders | Unconfirmed |
+| N3 | MyBest: fire one of its reminders. The capture list does not offer it, so this only serves "never captured". To test a selection of an earlier version: revoke the listener, add `INSERT INTO capture_app (package_name) VALUES ('com.emm.mybest')` ([replace the database](#read-or-replace-the-database)), open the app and only then grant the listener. With the listener granted, the system starts the app halfway and it keeps writing to the old file | Proven |
 | N4 | Clock timer: `adb -s $S shell am start -a android.intent.action.SET_TIMER --ei android.intent.extra.alarm.LENGTH 5 --ez android.intent.extra.alarm.SKIP_UI true`. Clock posts an ongoing "Firing" notification after 5 s. Stop it with `adb -s $S shell am force-stop com.google.android.deskclock` | Proven |
 
 ## Other device controls
