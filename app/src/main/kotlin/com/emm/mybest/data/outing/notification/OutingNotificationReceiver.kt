@@ -33,14 +33,14 @@ class OutingNotificationReceiver : BroadcastReceiver(), KoinComponent {
         val broadcast = goAsync()
         appScope.launch {
             try {
-                run(intent)
+                applyAction(intent)
             } finally {
                 broadcast.finish()
             }
         }
     }
 
-    private suspend fun run(intent: Intent) {
+    private suspend fun applyAction(intent: Intent) {
         when (intent.action) {
             ACTION_LOG_DRINK -> logDrink()
             ACTION_UPDATE_RETURN_REMINDER -> updateReturnReminder()
