@@ -69,7 +69,7 @@ class NoteEditor(
         val typed = _draft.value ?: return null
         return attempt { saveNote(typed) }.fold(
             onSuccess = { error ->
-                closeUnlessRejected(error)
+                closeOrShowError(error)
                 null
             },
             onFailure = { HistoryEffect.NoteActionFailed },
@@ -81,7 +81,7 @@ class NoteEditor(
         return updateNoteUseCase(noteId, typed.text)
     }
 
-    private fun closeUnlessRejected(error: NoteValidationError?) {
+    private fun closeOrShowError(error: NoteValidationError?) {
         _draft.update { draft -> if (error == null) null else draft?.copy(error = error) }
     }
 
