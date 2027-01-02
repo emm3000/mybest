@@ -121,7 +121,7 @@ private fun DecisionButtons(
 }
 
 @Composable
-private fun LimitsOnFriday(contextLine: ContextLine, outingNumber: Long = 1, canStayIn: Boolean = true) {
+private fun LimitsPreview(contextLine: ContextLine, outingNumber: Long = 1, canStayIn: Boolean = true) {
     LimitsContent(
         decision = PreOutingDecisionState.Undecided(
             appDay = LocalDate(year = 2026, month = 10, day = 23),
@@ -139,23 +139,23 @@ private fun LimitsOnFriday(contextLine: ContextLine, outingNumber: Long = 1, can
 @Preview
 @Composable
 private fun LimitsContentGoalPromptPreview() {
-    LimitsOnFriday(ContextLine.GoalPrompt)
+    LimitsPreview(ContextLine.GoalPrompt)
 }
 
 @Preview
 @Composable
 private fun LimitsContentWeekdayPreview() {
-    LimitsOnFriday(ContextLine.GoalShare("Zapatillas", percent = 25), outingNumber = 2, canStayIn = false)
+    LimitsPreview(ContextLine.GoalShare("Zapatillas", percent = 25), outingNumber = 2, canStayIn = false)
 }
 
 @Preview(widthDp = 914, heightDp = 411)
 @Composable
 private fun LimitsContentLandscapePreview() {
-    LimitsOnFriday(ContextLine.GoalPrompt)
+    LimitsPreview(ContextLine.GoalPrompt)
 }
 
 @Preview(fontScale = 2f)
 @Composable
 private fun LimitsContentLargeFontPreview() {
-    LimitsOnFriday(ContextLine.InstallmentPart("Banco", paymentDay = 15, percent = 30))
+    LimitsPreview(ContextLine.InstallmentPart("Banco", paymentDay = 15, percent = 30))
 }
