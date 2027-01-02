@@ -99,12 +99,12 @@ class ReminderWorkScheduler(
 }
 
 private suspend fun <T> ListenableFuture<T>.awaitResult(): T = suspendCancellableCoroutine { continuation ->
-    val resume = Runnable {
+    val deliverResult = Runnable {
         try {
             continuation.resume(get())
         } catch (failure: ExecutionException) {
             continuation.resumeWithException(failure.cause ?: failure)
         }
     }
-    addListener(resume) { command -> command.run() }
+    addListener(deliverResult) { command -> command.run() }
 }
