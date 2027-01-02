@@ -26,7 +26,7 @@ class BackupTransferTest {
     )
 
     private suspend fun TestScope.outcomeOfExport(): SettingsEffect {
-        backupTransfer.exportTo("content://backup")
+        backupTransfer.exportOrRefusal("content://backup")
         return outcomes().single()
     }
 
@@ -68,11 +68,11 @@ class BackupTransferTest {
     @Test
     fun `a result nobody saw is not told once another export has started`() = runTest {
         coEvery { exportUseCase("content://backup") } returns Result.failure(IOException("No space left on device"))
-        backupTransfer.exportTo("content://backup")
+        backupTransfer.exportOrRefusal("content://backup")
         val running = CompletableDeferred<Result<ExportResult>>()
         coEvery { exportUseCase("content://backup") } coAnswers { running.await() }
 
-        backgroundScope.launch { backupTransfer.exportTo("content://backup") }
+        backgroundScope.launch { backupTransfer.exportOrRefusal("content://backup") }
         runCurrent()
         val told = outcomes()
         assertEquals(emptyList<SettingsEffect>(), told)

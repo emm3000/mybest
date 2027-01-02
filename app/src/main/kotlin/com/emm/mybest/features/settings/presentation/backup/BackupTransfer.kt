@@ -24,12 +24,12 @@ class BackupTransfer(
     val isInProgress: StateFlow<Boolean> = _isInProgress.asStateFlow()
     val outcome = PendingRequest<SettingsEffect>()
 
-    suspend fun exportTo(targetUri: String): SettingsEffect? = runAlone {
+    suspend fun exportOrRefusal(targetUri: String): SettingsEffect? = runAlone {
         val result = exportDatabaseBackupUseCase(targetUri)
         outcome.make(result.fold(onSuccess = ::toEffect, onFailure = { SettingsEffect.BackupExportFailed }))
     }
 
-    suspend fun restoreFrom(sourceUri: String): SettingsEffect? = runAlone {
+    suspend fun restoreOrRefusal(sourceUri: String): SettingsEffect? = runAlone {
         val result = restoreDatabaseBackupUseCase(sourceUri).getOrElse {
             return@runAlone outcome.make(SettingsEffect.BackupImportFailed)
         }
