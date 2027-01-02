@@ -12,8 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.emm.mybest.core.datetime.MONTH_ABBR_ES
-import com.emm.mybest.core.datetime.shortEs
+import com.emm.mybest.core.datetime.formatEsShortDate
 import com.emm.mybest.ui.components.wristband.WristbandEnd
 import com.emm.mybest.ui.components.wristband.WristbandStrip
 import com.emm.mybest.ui.components.wristband.fittedText
@@ -52,7 +51,10 @@ internal fun PrintedBand(
                 val largest = WristbandType.number(HEADLINE_LENGTH).copy(fontSize = HEADLINE_SIZE.toSp())
                 val maxWidth = length - left - RIGHT_MARGIN.toPx()
                 val headlineText = fittedText(measurer, headline, largest, maxWidth)
-                val dayText = measurer.measure(day.toPrint(), WristbandType.print.copy(fontSize = DAY_SIZE.toSp()))
+                val dayText = measurer.measure(
+                    day.formatEsShortDate(),
+                    WristbandType.print.copy(fontSize = DAY_SIZE.toSp()),
+                )
                 val top = (size.height - headlineText.size.height - dayText.size.height) / 2
                 onDrawBehind {
                     strip.draw(this) {
@@ -63,5 +65,3 @@ internal fun PrintedBand(
             },
     )
 }
-
-private fun LocalDate.toPrint(): String = "${dayOfWeek.shortEs()} $day ${MONTH_ABBR_ES.getValue(month.ordinal + 1)}"
