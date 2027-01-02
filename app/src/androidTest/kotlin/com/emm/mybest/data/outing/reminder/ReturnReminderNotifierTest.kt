@@ -34,7 +34,7 @@ private const val LIVE_OUTING_NOTIFICATION_ID = 1005
 private const val SYSTEM_REGROUP_DELAY_MS = 4_000L
 private const val SHOW_TIMEOUT_MS = 5_000L
 private const val SHOW_INTERVAL_MS = 50L
-private val TONIGHT = AppDayClock(Clock.System) { TimeZone.of("America/Lima") }
+private val LIMA_CLOCK = AppDayClock(Clock.System) { TimeZone.of("America/Lima") }
 
 class ReturnReminderNotifierTest {
 
@@ -64,7 +64,7 @@ class ReturnReminderNotifierTest {
     private fun outingAfterSpending(cents: Long, returnTime: LocalTime = LocalTime(2, 0)): LiveOuting {
         val spent = OutingExpense(Money(cents), isDrink = false, loggedAt = Instant.parse("2026-11-07T02:00:00Z"))
         val limits = Limits(Money(100_00), drinks = 3, returnTime)
-        return LiveOuting(id = 1, TONIGHT.today(), limits, listOf(spent))
+        return LiveOuting(id = 1, LIMA_CLOCK.today(), limits, listOf(spent))
     }
 
     private suspend fun postUntilShown(
@@ -111,7 +111,7 @@ class ReturnReminderNotifierTest {
     @Test
     fun it_stays_out_of_the_group_the_system_makes_with_the_live_notification() = runBlocking {
         val outing = outingAfterSpending(25_00)
-        val liveNotifier = LiveOutingNotifierImpl(context, TONIGHT) { Color.GREEN }
+        val liveNotifier = LiveOutingNotifierImpl(context, LIMA_CLOCK) { Color.GREEN }
         postUntilShown(::isLiveOuting) { liveNotifier.show(outing, hasDrinkFailed = false) }
 
         postUntilShown(::isReminder) { notifier.show(outing) }
@@ -122,12 +122,14 @@ class ReturnReminderNotifierTest {
     }
 
     @Test
-    fun a_tap_on_its_group_opens_the_live_outing_too() = runBlocking {
+    fun the_summary_of_its_group_alerts_nothing_and_a_tap_on_it_opens_the_live_outing_too() = runBlocking {
         val reminder = shownAfterSpending(25_00)
 
         val summary = system.awaitActiveNotifications { it.any(::isGroupSummary) }.first(::isGroupSummary).notification
 
         assertEquals(reminder.contentIntent, summary.contentIntent)
+        assertEquals(Notification.GROUP_ALERT_CHILDREN, summary.groupAlertBehavior)
+        assertEquals(Notification.FLAG_AUTO_CANCEL, summary.flags and Notification.FLAG_AUTO_CANCEL)
     }
 
     @Test
