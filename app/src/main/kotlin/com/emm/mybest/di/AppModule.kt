@@ -400,7 +400,7 @@ val appModule = module {
         val handler = CoroutineExceptionHandler { _, error -> Log.e(TAG, "Unhandled error in the app scope", error) }
         CoroutineScope(SupervisorJob() + get<CoroutineDispatchers>().default + handler)
     }
-    single { ReminderWorkScheduler(get(), Clock.System, TimeZone.currentSystemDefault()) }
+    single { ReminderWorkScheduler(get(), get(), Clock.System) { TimeZone.currentSystemDefault() } }
     single { ReminderNotifier(androidContext()) }
     single<PreOutingReminderScheduler> { PreOutingReminderSchedulerImpl(get()) }
     single<CheckInReminderScheduler> { CheckInReminderSchedulerImpl(get()) }

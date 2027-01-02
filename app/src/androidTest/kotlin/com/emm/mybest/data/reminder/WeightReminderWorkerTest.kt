@@ -50,6 +50,7 @@ class WeightReminderWorkerTest {
             modules(
                 module {
                     single { ReminderNotifier(context) }
+                    single { noReminderWorkScheduler(context) }
                     single {
                         IsPhotoReminderDueUseCase(
                             FakeSetupRepository(Setup(isPhotoReminderEnabled = true)),

@@ -32,7 +32,7 @@ class ReminderJobRecoveryTest {
     private val timeZone = TimeZone.currentSystemDefault()
     private val inThreeHours: LocalTime = (Clock.System.now() + 3.hours).toLocalDateTime(timeZone).time
         .let { time -> LocalTime(time.hour, time.minute) }
-    private val scheduler = ReminderWorkScheduler(workManager, Clock.System, timeZone)
+    private val scheduler = noReminderWorkScheduler(context)
     private val work = ReminderWork(
         WORK_NAME,
         DebtReminderWorker::class.java,

@@ -42,12 +42,14 @@ class WeightReminderWorker(
 
     private val reminderNotifier: ReminderNotifier by inject()
     private val isPhotoReminderDue: IsPhotoReminderDueUseCase by inject()
+    private val reminderWorkScheduler: ReminderWorkScheduler by inject()
 
     override suspend fun doWork(): Result {
         reminderNotifier.show(WEIGH_IN_NOTIFICATION)
         if (isPhotoReminderDue()) {
             reminderNotifier.show(PHOTO_NOTIFICATION)
         }
+        reminderWorkScheduler.scheduleNext(id)
         return Result.success()
     }
 }

@@ -4,8 +4,11 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.emm.mybest.testing.FakeSetupRepository
 import com.emm.mybest.testing.FixedClock
 import com.emm.mybest.testing.failedOperation
+import com.emm.mybest.testing.operationWorkManagerAccepts
+import com.emm.mybest.testing.scheduledDate
 import com.emm.mybest.testing.succeededOperation
 import io.mockk.every
 import io.mockk.mockk
@@ -21,16 +24,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import kotlin.time.Instant
 
 private val LIMA = TimeZone.of("America/Lima")
 private val MADRID = TimeZone.of("Europe/Madrid")
 private val THURSDAY_EVENING = LocalDateTime(2026, 10, 22, 20, 0).toInstant(LIMA)
 private val REMINDER_TIME = LocalTime(19, 0)
 private val LATER_REMINDER_TIME = LocalTime(21, 0)
-private const val HOURS_TO_FRIDAY_REMINDER = 23L
-private const val HOURS_TO_SATURDAY_REMINDER = 47L
-private const val HOURS_TO_LATER_FRIDAY_REMINDER = 25L
-private const val STORED_DELAY_MILLIS = 12_345_000L
+private val FRIDAY_AT_SEVEN = Instant.parse("2026-10-24T00:00:00Z")
+private val SATURDAY_AT_SEVEN = Instant.parse("2026-10-25T00:00:00Z")
+private val FRIDAY_AT_NINE_AT_NIGHT = Instant.parse("2026-10-24T02:00:00Z")
 
 class PreOutingReminderSchedulerImplTest {
 
@@ -39,34 +42,38 @@ class PreOutingReminderSchedulerImplTest {
     private val policies = mutableListOf<ExistingPeriodicWorkPolicy>()
     private val requests = mutableListOf<PeriodicWorkRequest>()
     private val existingWork = mutableMapOf<String, List<WorkInfo>>()
+    private val clock = FixedClock(THURSDAY_EVENING)
     private val scheduler = PreOutingReminderSchedulerImpl(
-        ReminderWorkScheduler(workManager, FixedClock(THURSDAY_EVENING), LIMA),
+        ReminderWorkScheduler(workManager, FakeSetupRepository(), clock) { LIMA },
     )
 
     init {
         every { workManager.cancelUniqueWork(any()) } returns succeededOperation()
         every {
             workManager.enqueueUniquePeriodicWork(capture(names), capture(policies), capture(requests))
-        } returns succeededOperation()
+        } answers { operationWorkManagerAccepts(secondArg(), thirdArg()) }
         every { workManager.getWorkInfosForUniqueWorkFlow(any()) } answers {
             flowOf(existingWork[firstArg()].orEmpty())
         }
     }
 
-    private fun workAt(time: LocalTime, state: WorkInfo.State, zone: TimeZone = LIMA) =
-        listOf(
-            WorkInfo(
-                UUID.randomUUID(),
-                state,
-                setOf("reminder-time:$time@${zone.id}"),
-                initialDelayMillis = STORED_DELAY_MILLIS,
-            ),
-        )
+    private fun workAt(
+        time: LocalTime,
+        state: WorkInfo.State,
+        zone: TimeZone = LIMA,
+        date: Instant = FRIDAY_AT_SEVEN,
+    ) = listOf(
+        WorkInfo(
+            UUID.randomUUID(),
+            state,
+            setOf("reminder-time:$time@${zone.id}"),
+            nextScheduleTimeMillis = date.toEpochMilliseconds(),
+        ),
+    )
 
     private fun requestNamed(name: String): PeriodicWorkRequest = requests[names.lastIndexOf(name)]
 
-    private fun delayHours(name: String): Long =
-        TimeUnit.MILLISECONDS.toHours(requestNamed(name).workSpec.initialDelay)
+    private fun dateOf(name: String): Instant = requestNamed(name).scheduledDate(clock)
 
     @Test
     fun `schedules one unique work for friday and one for saturday`() = runTest {
@@ -76,11 +83,11 @@ class PreOutingReminderSchedulerImplTest {
     }
 
     @Test
-    fun `delays each work to the next occurrence of its day`() = runTest {
+    fun `dates each work at the next occurrence of its day`() = runTest {
         scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
-        assertEquals(HOURS_TO_FRIDAY_REMINDER, delayHours(PRE_OUTING_FRIDAY_WORK_NAME))
-        assertEquals(HOURS_TO_SATURDAY_REMINDER, delayHours(PRE_OUTING_SATURDAY_WORK_NAME))
+        assertEquals(FRIDAY_AT_SEVEN, dateOf(PRE_OUTING_FRIDAY_WORK_NAME))
+        assertEquals(SATURDAY_AT_SEVEN, dateOf(PRE_OUTING_SATURDAY_WORK_NAME))
     }
 
     @Test
@@ -99,7 +106,7 @@ class PreOutingReminderSchedulerImplTest {
         scheduler.schedule(LATER_REMINDER_TIME, canJobBeLost = false)
 
         assertEquals(List(4) { ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE }, policies)
-        assertEquals(HOURS_TO_LATER_FRIDAY_REMINDER, delayHours(PRE_OUTING_FRIDAY_WORK_NAME))
+        assertEquals(FRIDAY_AT_NINE_AT_NIGHT, dateOf(PRE_OUTING_FRIDAY_WORK_NAME))
     }
 
     @Test
@@ -128,13 +135,15 @@ class PreOutingReminderSchedulerImplTest {
     }
 
     @Test
-    fun `re-enqueues work scheduled at the same time in another time zone`() = runTest {
-        existingWork[PRE_OUTING_FRIDAY_WORK_NAME] = workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED, MADRID)
+    fun `moves a day scheduled at the same time in another zone without cancelling it`() = runTest {
+        existingWork[PRE_OUTING_FRIDAY_WORK_NAME] =
+            workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED, MADRID, Instant.parse("2026-10-23T17:00:00Z"))
 
         scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
 
-        assertEquals(listOf(PRE_OUTING_FRIDAY_WORK_NAME, PRE_OUTING_SATURDAY_WORK_NAME), names)
-        assertEquals(List(2) { ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE }, policies)
+        val policyByName = names.zip(policies).toMap()
+        assertEquals(ExistingPeriodicWorkPolicy.UPDATE, policyByName[PRE_OUTING_FRIDAY_WORK_NAME])
+        assertEquals(ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, policyByName[PRE_OUTING_SATURDAY_WORK_NAME])
     }
 
     @Test
@@ -165,7 +174,29 @@ class PreOutingReminderSchedulerImplTest {
         val policyByName = names.zip(policies).toMap()
         assertEquals(ExistingPeriodicWorkPolicy.UPDATE, policyByName[PRE_OUTING_FRIDAY_WORK_NAME])
         assertEquals(ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, policyByName[PRE_OUTING_SATURDAY_WORK_NAME])
-        assertEquals(STORED_DELAY_MILLIS, requestNamed(PRE_OUTING_FRIDAY_WORK_NAME).workSpec.initialDelay)
+        assertEquals(FRIDAY_AT_SEVEN, dateOf(PRE_OUTING_FRIDAY_WORK_NAME))
+    }
+
+    @Test
+    fun `brings a drifted friday reminder back to its hour`() = runTest {
+        existingWork[PRE_OUTING_FRIDAY_WORK_NAME] =
+            workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED, date = Instant.parse("2026-10-24T04:00:00Z"))
+
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
+
+        assertEquals(ExistingPeriodicWorkPolicy.UPDATE, names.zip(policies).toMap()[PRE_OUTING_FRIDAY_WORK_NAME])
+        assertEquals(FRIDAY_AT_SEVEN, dateOf(PRE_OUTING_FRIDAY_WORK_NAME))
+    }
+
+    @Test
+    fun `brings a drifted saturday reminder back to its hour`() = runTest {
+        existingWork[PRE_OUTING_SATURDAY_WORK_NAME] =
+            workAt(REMINDER_TIME, WorkInfo.State.ENQUEUED, date = Instant.parse("2026-10-25T03:00:00Z"))
+
+        scheduler.schedule(REMINDER_TIME, canJobBeLost = false)
+
+        assertEquals(ExistingPeriodicWorkPolicy.UPDATE, names.zip(policies).toMap()[PRE_OUTING_SATURDAY_WORK_NAME])
+        assertEquals(SATURDAY_AT_SEVEN, dateOf(PRE_OUTING_SATURDAY_WORK_NAME))
     }
 
     @Test

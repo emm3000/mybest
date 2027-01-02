@@ -50,6 +50,7 @@ class DebtReminderWorkerTest {
             modules(
                 module {
                     single { ReminderNotifier(context) }
+                    single { noReminderWorkScheduler(context) }
                     single {
                         GetInstallmentRemindersUseCase(
                             UnpaidDebtRepository(listOf(CARD, LOAN)),

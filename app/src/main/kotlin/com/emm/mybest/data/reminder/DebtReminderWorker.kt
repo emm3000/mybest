@@ -14,9 +14,11 @@ class DebtReminderWorker(
 
     private val getInstallmentReminders: GetInstallmentRemindersUseCase by inject()
     private val reminderNotifier: ReminderNotifier by inject()
+    private val reminderWorkScheduler: ReminderWorkScheduler by inject()
 
     override suspend fun doWork(): Result {
         getInstallmentReminders().forEach { reminder -> reminderNotifier.show(reminder.toReminderNotification()) }
+        reminderWorkScheduler.scheduleNext(id)
         return Result.success()
     }
 }
