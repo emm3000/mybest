@@ -193,4 +193,6 @@ Each one is scheduled only after its time is set in Ajustes.
 | Photo | With the weigh-in reminder, if switched on and there is no photo from the last 28 days |
 | Installment | Three days before an unpaid installment |
 
+Each one alerts when it arrives, also with the live notification or another reminder in the shade. Those that arrive together can share one sound, and all of them are seen. A tap opens the screen of that reminder and removes only it.
+
 The [return reminder](#return-reminder) has no time of its own: it follows the return time of each outing.

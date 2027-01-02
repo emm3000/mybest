@@ -73,8 +73,8 @@ class DebtReminderWorkerTest {
 
         val result = worker.doWork()
 
-        val active = notificationManager().awaitActiveNotifications { active -> active.size == 2 }
-        val texts = active.map { it.notification.extras.getString(Notification.EXTRA_TEXT) }
+        val active = notificationManager().awaitActiveNotifications { active -> active.count { !it.isGroupSummary } == 2 }
+        val texts = active.filterNot { it.isGroupSummary }.map { it.notification.extras.getString(Notification.EXTRA_TEXT) }
         assertEquals(ListenableWorker.Result.success(), result)
         assertEquals(
             setOf("Tu cuota de Tarjeta (S/ 150.00) vence el 15", "Tu cuota de Préstamo (S/ 300.00) vence el 15"),

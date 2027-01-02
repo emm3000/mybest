@@ -92,12 +92,16 @@ The sync runs when the process starts, when a time changes, and when the app com
 
 So both failures request a `ReminderRecovery`, and so does a sync that cannot enqueue a reminder, cannot cancel one or cannot read the setup. It starts when `MainActivity` comes to the front with space to write, and `SyncRemindersUseCase` then starts over: a reminder that is still in the database gets its system job back with the date a sync would leave it, one that is not there is scheduled from now, and one that is off is cancelled. Without a request and in the same time zone, coming to the front does nothing.
 
-The return reminder is the exception: it happens once, at an exact moment of an outing, so it uses `AlarmManager` and not WorkManager.
+Every reminder, the return reminder included, is posted with `notifyInItsOwnGroup`: in a group of its own, followed by a summary with the same content, which alerts nothing. The summary has the id of its reminder plus a tag, and no reminder has a tag, so neither can take the place of another.
+
+- Without that, Android 16 puts the notifications of an app that have no group, or a group without a summary, in one group of the system, whose tap only opens the app. One without a group is also silenced when another notification of MyBest is already in the shade, because then it is grouped before it sounds.
+- Six of these groups at once are still joined by Android 16, some seconds after they arrive. By then they have alerted, and the row of each one still opens its screen, but a tap on the closed group opens only the app.
+
+The return reminder is the exception in how it is scheduled: it happens once, at an exact moment of an outing, so it uses `AlarmManager` and not WorkManager.
 
 - `UpdateReturnReminderUseCase` decides everything from the stored outing: it sets the alarm, shows the reminder when it is due, or withdraws both when no outing is live. Every event runs the same update: its own alarm, a change of the live outing (`SyncReturnReminderUseCase`), and the system events that `OutingNotificationReceiver` hears.
 - The alarm is inexact and allowed in Doze, so it needs no permission. Android may deliver such an alarm late in proportion to its wait, up to an hour. So the update sets it for half of the time left, and again each time it fires, until the wait is short enough.
 - `ReturnReminderStatusesImpl` keeps in a preferences file whether the reminder of an app day is pending or shown. Shown means it is never repeated, also when the clock moves back. Pending tells a reminder missed with the phone off, which is still shown, from an outing planned too late for one. [A restore](#backup) forgets it.
-- `ReturnReminderNotifierImpl` posts the reminder in a group of its own, with a summary. Android 16 puts the notifications of an app that have no group, or a group without a summary, in one group of the system, whose tap only opens the app. One without a group is also silenced, because that happens before it sounds.
 - If the outing cannot be read while its reminder is pending, the update sets a near alarm to try again, so one failed read does not lose the reminder.
 - Android keeps the alarms of an app through its update, and drops them on a reboot and on a force-stop. After a force-stop the reminder is scheduled again when the app is opened.
 
