@@ -136,7 +136,7 @@ class ObserveCheckInTaskUseCaseTest {
         ObserveCheckInTaskUseCase(repository, FakeOutingExpenseRepository(), appDayClock).invoke().test {
             assertEquals(true, (awaitItem() as CheckInTask.PendingOuting).isFromEveningBefore)
             clock.instant = morningOf(SUNDAY)
-            appDayClock.noticeReturn()
+            appDayClock.noticeResume()
             assertEquals(false, (awaitItem() as CheckInTask.PendingOuting).isFromEveningBefore)
             cancelAndIgnoreRemainingEvents()
         }

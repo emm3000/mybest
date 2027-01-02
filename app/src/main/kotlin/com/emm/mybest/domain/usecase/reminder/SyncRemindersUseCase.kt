@@ -31,7 +31,7 @@ class SyncRemindersUseCase(
      * app start, and starts over when a return to the app starts a recovery or finds another time zone.
      */
     suspend operator fun invoke() {
-        recovery.isRecoveringOnReturn
+        recovery.isRecoveringOnResume
             .onStart { emit(false) }
             .map { canJobsBeLost -> canJobsBeLost to currentTimeZone() }
             .distinctUntilChanged { (_, syncedZone), (canJobsBeLost, zone) -> !canJobsBeLost && zone == syncedZone }

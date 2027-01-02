@@ -145,7 +145,7 @@ class PreOutingViewModelLiveOutingTest {
         runCurrent()
 
         systemClock.instant = eveningOf(FRIDAY) + 4.hours + 40.minutes
-        clock.noticeReturn()
+        clock.noticeResume()
         runCurrent()
 
         assertEquals(ReturnAdvice.TimeLeft("20\u00A0min"), liveOutingNow(viewModel).advice)

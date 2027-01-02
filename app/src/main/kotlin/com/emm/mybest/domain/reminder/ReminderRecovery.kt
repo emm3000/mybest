@@ -10,13 +10,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 class ReminderRecovery(private val hasSpaceToWrite: () -> Boolean) {
 
     private val isRequested = AtomicBoolean(false)
-    private val returns = MutableStateFlow(0)
+    private val resumes = MutableStateFlow(0)
 
-    val isRecoveringOnReturn: Flow<Boolean> = returns.drop(1).map { takeRequest() }
+    val isRecoveringOnResume: Flow<Boolean> = resumes.drop(1).map { takeRequest() }
 
     fun request() = isRequested.set(true)
 
-    fun noticeReturn() = returns.update { it + 1 }
+    fun noticeResume() = resumes.update { it + 1 }
 
     private fun takeRequest(): Boolean =
         isRequested.get() && hasSpaceToWrite() && isRequested.compareAndSet(true, false)

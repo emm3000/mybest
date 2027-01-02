@@ -61,7 +61,7 @@ class HomeViewModel(
             is HomeIntent.ToggleDailyCheck -> toggle(intent.type)
             HomeIntent.ShowHome -> showHome()
             HomeIntent.Resume -> {
-                appDayClock.noticeReturn()
+                appDayClock.noticeResume()
                 resumes.update { it + 1 }
             }
         }

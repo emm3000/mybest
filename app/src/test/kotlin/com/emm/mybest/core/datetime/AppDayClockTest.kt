@@ -140,7 +140,7 @@ class AppDayClockTest {
     }
 
     @Test
-    fun `a return on a later app day gives the new day to every active collector`() = runTest {
+    fun `a resume on a later app day gives the new day to every active collector`() = runTest {
         val systemClock = MutableClock(lima(FRIDAY, 18))
         val clock = AppDayClock(systemClock, LIMA)
         val first = mutableListOf<LocalDate>()
@@ -150,7 +150,7 @@ class AppDayClockTest {
         runCurrent()
 
         systemClock.instant = lima(SATURDAY, 9)
-        clock.noticeReturn()
+        clock.noticeResume()
         runCurrent()
 
         assertEquals(listOf(FRIDAY, SATURDAY), first)
@@ -158,7 +158,7 @@ class AppDayClockTest {
     }
 
     @Test
-    fun `a return on the same app day emits nothing`() = runTest {
+    fun `a resume on the same app day emits nothing`() = runTest {
         val systemClock = MutableClock(lima(FRIDAY, 18))
         val clock = AppDayClock(systemClock, LIMA)
         val days = mutableListOf<LocalDate>()
@@ -166,7 +166,7 @@ class AppDayClockTest {
         runCurrent()
 
         systemClock.instant = lima(SATURDAY, 4, 59)
-        clock.noticeReturn()
+        clock.noticeResume()
         runCurrent()
 
         assertEquals(listOf(FRIDAY), days)
@@ -191,7 +191,7 @@ class AppDayClockTest {
     }
 
     @Test
-    fun `observeMinutes emits at once when the app returns after the phone slept`() = runTest {
+    fun `observeMinutes emits at once when the app resumes after the phone slept`() = runTest {
         val systemClock = MutableClock(lima(FRIDAY, 23))
         val clock = AppDayClock(systemClock, LIMA)
         val instants = mutableListOf<Instant>()
@@ -199,7 +199,7 @@ class AppDayClockTest {
         runCurrent()
 
         systemClock.instant = lima(SATURDAY, 1, 40)
-        clock.noticeReturn()
+        clock.noticeResume()
         runCurrent()
 
         assertEquals(listOf(lima(FRIDAY, 23), lima(SATURDAY, 1, 40)), instants)
@@ -236,7 +236,7 @@ class AppDayClockTest {
     }
 
     @Test
-    fun `observeLocalDateTime emits at once when the app returns after the phone slept`() = runTest {
+    fun `observeLocalDateTime emits at once when the app resumes after the phone slept`() = runTest {
         val systemClock = MutableClock(lima(FRIDAY, 11))
         val clock = AppDayClock(systemClock, LIMA)
         val times = mutableListOf<LocalDateTime>()
@@ -244,7 +244,7 @@ class AppDayClockTest {
         runCurrent()
 
         systemClock.instant = lima(FRIDAY, 19)
-        clock.noticeReturn()
+        clock.noticeResume()
         runCurrent()
 
         assertEquals(listOf(LocalDateTime(2026, 10, 23, 11, 0), LocalDateTime(2026, 10, 23, 19, 0)), times)

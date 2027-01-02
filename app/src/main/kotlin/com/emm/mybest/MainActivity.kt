@@ -66,8 +66,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        appDayClock.noticeReturn()
-        reminderRecovery.noticeReturn()
+        appDayClock.noticeResume()
+        reminderRecovery.noticeResume()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

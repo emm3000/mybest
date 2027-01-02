@@ -164,7 +164,7 @@ class CheckInViewModelLoggedOutingTest {
         viewModel.onIntent(CheckInIntent.OnSpentChange("80"))
 
         clock.instant = SATURDAY_MORNING + 1.days
-        appDayClock.noticeReturn()
+        appDayClock.noticeResume()
         runCurrent()
 
         assertFalse(viewModel.state.value.isWristbandOnSinceLastNight)
