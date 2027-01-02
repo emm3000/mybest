@@ -19,17 +19,23 @@ import kotlin.time.Instant
 private const val YAPE = "com.bcp.innovacxion.yapeapp"
 private const val PLIN = "com.interbank.plin"
 private const val REMOVED = "com.removed.app"
+private const val MY_BEST = "com.emm.mybest.any_build"
 private val YAPE_APP = InstalledApp(YAPE, "Yape")
 private val PLIN_APP = InstalledApp(PLIN, "Plin")
+private val MY_BEST_APP = InstalledApp(MY_BEST, "MyBest")
 private val POSTED_AT = Instant.parse("2026-10-23T23:15:00Z")
 
 class ObserveCaptureOverviewUseCaseTest {
 
     private fun useCase(repository: FakeNotificationCaptureRepository) =
-        ObserveCaptureOverviewUseCase(FakeInstalledAppsRepository(listOf(PLIN_APP, YAPE_APP)), repository)
+        ObserveCaptureOverviewUseCase(
+            FakeInstalledAppsRepository(listOf(MY_BEST_APP, PLIN_APP, YAPE_APP)),
+            repository,
+            ownPackageName = MY_BEST,
+        )
 
     @Test
-    fun `lists every installed app with its selection`() = runTest {
+    fun `lists every installed app but MyBest with its selection`() = runTest {
         val repository = FakeNotificationCaptureRepository(selectedApps = setOf(YAPE))
 
         val overview = useCase(repository)().first()
@@ -62,6 +68,16 @@ class ObserveCaptureOverviewUseCaseTest {
             entries.map { it.notification.title to it.notification.text },
         )
         assertEquals(listOf("Yape"), entries.map { it.appLabel })
+    }
+
+    @Test
+    fun `what was stored of MyBest stays and keeps its name`() = runTest {
+        val repository = FakeNotificationCaptureRepository()
+        repository.saveCaptured(PostedNotification(MY_BEST, "key", "Te quedan S/ 75", null, POSTED_AT))
+
+        val entries = useCase(repository)().first().entries
+
+        assertEquals(listOf("MyBest"), entries.map { it.appLabel })
     }
 
     @Test
@@ -102,7 +118,7 @@ class ObserveCaptureOverviewUseCaseTest {
             override suspend fun list(): List<InstalledApp> = error("boom")
         }
 
-        val overview = ObserveCaptureOverviewUseCase(failingApps, repository)().first()
+        val overview = ObserveCaptureOverviewUseCase(failingApps, repository, MY_BEST)().first()
 
         assertEquals(emptyList<CaptureAppOption>(), overview.apps)
         assertEquals(listOf(YAPE), overview.entries.map { it.appLabel })
@@ -118,6 +134,7 @@ class ObserveCaptureOverviewUseCaseTest {
             ObserveCaptureOverviewUseCase(
                 cancellingApps,
                 FakeNotificationCaptureRepository(),
+                MY_BEST,
             )().first()
         }
 

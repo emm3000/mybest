@@ -12,10 +12,11 @@ import kotlinx.coroutines.flow.map
 
 class NotificationCaptureRepositoryImpl(
     private val notificationCaptureDao: NotificationCaptureDao,
+    private val ownPackageName: String,
 ) : NotificationCaptureRepository {
 
     override fun observeSelectedApps(): Flow<Set<String>> =
-        notificationCaptureDao.observeAppPackageNames().map { it.toSet() }
+        notificationCaptureDao.observeAppPackageNames().map { it.toSet() - ownPackageName }
 
     override suspend fun setAppSelected(packageName: String, isSelected: Boolean) {
         if (isSelected) {

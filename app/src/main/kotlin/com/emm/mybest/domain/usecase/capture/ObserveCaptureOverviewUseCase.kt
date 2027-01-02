@@ -17,19 +17,17 @@ import kotlinx.coroutines.flow.flow
 class ObserveCaptureOverviewUseCase(
     private val installedApps: InstalledAppsRepository,
     private val repository: NotificationCaptureRepository,
+    private val ownPackageName: String,
 ) {
 
-    /**
-     * Emits the installed apps with their selection and the captured notifications with their app label, newest first.
-     * When the installed apps cannot be listed, the apps list is empty and each notification shows its package name.
-     */
     operator fun invoke(): Flow<CaptureOverview> = flow {
-        val apps = listInstalledApps()
+        val installed = listInstalledApps()
+        val capturable = installed.filter { it.packageName != ownPackageName }
         emitAll(
             combine(repository.observeSelectedApps(), repository.observeCaptured()) { selected, captured ->
                 CaptureOverview(
-                    apps = apps.map { CaptureAppOption(it, it.packageName in selected) },
-                    entries = captured.map { it.withAppLabel(apps) },
+                    apps = capturable.map { CaptureAppOption(it, it.packageName in selected) },
+                    entries = captured.map { it.withAppLabel(installed) },
                     summary = CaptureSummary(selected.size),
                 )
             },

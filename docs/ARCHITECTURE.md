@@ -102,7 +102,7 @@ The return reminder is the exception: it happens once, at an exact moment of an 
 
 ## Notification capture
 
-`NotificationCaptureService` receives every posted notification and hands it to `CaptureNotificationUseCase`, which keeps those from the selected apps. They are stored unmodified and nothing parses them ([ADR 0002](adr/0002-capture-notifications-now-parse-later.md)).
+`NotificationCaptureService` receives every posted notification and hands it to `CaptureNotificationUseCase`, which keeps those from the selected apps. They are stored unmodified and nothing parses them ([ADR 0002](adr/0002-capture-notifications-now-parse-later.md)). `NotificationCaptureRepositoryImpl` leaves MyBest out of the selected apps, so a row of it in `capture_app` stores nothing and is not counted.
 
 ## Backup
 

@@ -18,7 +18,7 @@ Run this first on a new build. How to read a case: [README](README.md).
 | P0-10 | Reminder fires (W2) | P0 | F | Seed S-A1 (planned outing on Fri 6 Nov, pending), Clock K6 − 10 min (08:50); check-in reminder 09:00 | Advance clock to 09:01, `cmd jobscheduler run -f` the job | Notification "¿Cómo te fue anoche?" / "Completa tu check-in." If W2 fails, use W1 | P0-10 |
 | P0-11 | Notification tap routes | P0 | F | P0-10 | Expand shade, tap the notification | App opens on the check-in form for "VIE · 6 NOV" | — |
 | P0-12 | Listener grant | P0 | F | S0 | `allow_listener` ([listener](emulator.md#notification-capture)); open Más > "Captura de notificaciones" | The "ACCESO A NOTIFICACIONES" block is gone; "APPS A CAPTURAR" lists apps. `pm clear` drops the grant | P0-12 |
-| P0-13 | SMS capture | P0 | F | P0-12; Messages opened once | Select Messages; `emu sms send` (N1) | Entry under "NOTIFICACIONES GUARDADAS" with the SMS text. If N1 fails, use N3 or N4 | P0-13 |
+| P0-13 | SMS capture | P0 | F | P0-12; Messages opened once | Select Messages; `emu sms send` (N1) | Entry under "NOTIFICACIONES GUARDADAS" with the SMS text. If N1 fails, use N4 | P0-13 |
 | P0-14 | Shell post | P2 | F | P0-13 | N2 | Notification visible in shade; not stored in MyBest | — |
 | P0-15 | run-as DB read | P1 | F | P0-13 | [Read the database](emulator.md#read-or-replace-the-database) | Query returns the captured row | — |
 | P0-16 | Backup export to Downloads | P0 | F | S0 | Ajustes > BACKUP "Exportar" > save the file in Downloads with the name it proposes, `mybest-backup-<yyyy-MM-dd-HHmmss>.db`; `adb pull` it | Snackbar "Backup exportado correctamente"; the name carries the local date and time of the tap; file starts with `SQLite format 3` | — |
